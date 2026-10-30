@@ -1,0 +1,15 @@
+<section class="permission-card" [attr.dir]="language() === 'fa' ? 'rtl' : 'ltr'">
+  <header class="module-heading">
+    <div><h3>{{ moduleLabel() }}</h3><span>{{ selectedCount() }} / {{ permissions().length }}</span></div>
+    <button type="button" (click)="toggleModule()">{{ selectLabel() }}</button>
+  </header>
+  <div class="permission-list">
+    @for (permission of permissions(); track permission.id) {
+      <label class="permission-option" [class.is-selected]="selectedIds().includes(permission.id)">
+        <input type="checkbox" [checked]="selectedIds().includes(permission.id)" (change)="togglePermission(permission.id, $event)" />
+        <span class="permission-check" aria-hidden="true"></span>
+        <span>{{ permissionLabel(permission) }}</span>
+      </label>
+    }
+  </div>
+</section>

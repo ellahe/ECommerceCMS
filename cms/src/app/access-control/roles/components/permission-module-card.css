@@ -1,0 +1,15 @@
+.permission-card { min-width: 0; border: 1px solid #e1e8e2; border-radius: 5px; background: #fff; }
+.module-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 11px; border-bottom: 1px solid #edf0ed; }
+.module-heading > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.module-heading h3 { margin: 0; color: #35483a; font-size: 11px; font-weight: 650; }
+.module-heading span { color: #829087; font-size: 8px; white-space: nowrap; }
+.module-heading button { min-height: 27px; padding: 0 7px; border: 0; border-radius: 3px; color: #4c7658; background: #f0f6f1; font: inherit; font-size: 8px; white-space: nowrap; cursor: pointer; }
+.module-heading button:hover { background: #e4f0e5; }
+.permission-list { display: grid; padding: 5px 10px 8px; }
+.permission-option { display: flex; align-items: center; gap: 8px; min-height: 31px; color: #526258; font-size: 9px; cursor: pointer; }
+.permission-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.permission-check { display: grid; flex: 0 0 15px; place-items: center; width: 15px; height: 15px; border: 1px solid #cbd6cd; border-radius: 3px; background: #fff; }
+.permission-option.is-selected .permission-check { border-color: #3d7b50; background: #3d7b50; }
+.permission-option.is-selected .permission-check::after { width: 7px; height: 4px; border-bottom: 1.5px solid white; border-left: 1.5px solid white; content: ""; transform: translateY(-1px) rotate(-45deg); }
+.permission-option input:focus-visible + .permission-check { outline: 2px solid #6b9b7a; outline-offset: 2px; }
+.permission-option:hover { color: #2b5938; }

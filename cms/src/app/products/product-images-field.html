@@ -1,0 +1,65 @@
+<section class="form-section" aria-labelledby="images-heading" [attr.dir]="i18n.direction()">
+  <header class="section-heading">
+    <span class="section-icon"><svg lucideImage [size]="18" aria-hidden="true"></svg></span>
+    <div>
+      <h2 id="images-heading">{{ text('images') }}</h2>
+      <p>{{ text('imagesDescription') }}</p>
+    </div>
+  </header>
+
+  <div class="image-fields">
+    <div class="image-group">
+      <div class="image-group-heading">
+        <div>
+          <h3>{{ text('mainImage') }}</h3>
+          <p>{{ text('mainImageDescription') }}</p>
+        </div>
+        <span>{{ text('optional') }}</span>
+      </div>
+
+      @if (mainImage(); as image) {
+        <div class="main-preview">
+          <img [src]="image.previewUrl" [alt]="text('mainImageAlt')" />
+          <div class="preview-info">
+            <strong>{{ image.file.name }}</strong>
+            <small>{{ formatFileSize(image.file) }} {{ text('fileSizeUnit') }}</small>
+          </div>
+          <button class="remove-image" type="button" [attr.aria-label]="text('removeMainImage')" (click)="mainImageRemoved.emit()">
+            <svg lucideTrash2 [size]="16" aria-hidden="true"></svg>
+          </button>
+        </div>
+      }
+      <label class="upload-zone" for="main-image-input">
+        <input id="main-image-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onMainImageInput($event)" />
+        <span class="upload-icon"><svg lucideUpload [size]="18" aria-hidden="true"></svg></span>
+        <span class="upload-copy"><strong>{{ mainImage() ? text('changeMainImage') : text('chooseImage') }}</strong><small>{{ text('imageFormats') }}</small></span>
+      </label>
+    </div>
+
+    <div class="image-group">
+      <div class="image-group-heading">
+        <div>
+          <h3>{{ text('galleryImages') }}</h3>
+          <p>{{ text('galleryDescription') }}</p>
+        </div>
+        <span>{{ text('optional') }}</span>
+      </div>
+      <div class="gallery-grid">
+        @for (image of galleryImages(); track image.id) {
+          <div class="gallery-preview">
+            <img [src]="image.previewUrl" [alt]="text('galleryImages') + ': ' + image.file.name" />
+            <button class="remove-image" type="button" [attr.aria-label]="text('removeImage') + ' ' + image.file.name" (click)="galleryImageRemoved.emit(image.id)">
+              <svg lucideTrash2 [size]="14" aria-hidden="true"></svg>
+            </button>
+          </div>
+        }
+        <label class="gallery-upload" for="gallery-images-input">
+          <input id="gallery-images-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple (change)="onGalleryImagesInput($event)" />
+          <svg lucidePlus [size]="19" aria-hidden="true"></svg>
+          <span>{{ text('addImage') }}</span>
+        </label>
+      </div>
+    </div>
+    @if (imageError()) { <p class="field-error image-error" role="alert">{{ imageError() }}</p> }
+  </div>
+</section>

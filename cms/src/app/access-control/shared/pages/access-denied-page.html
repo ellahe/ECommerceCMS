@@ -1,0 +1,9 @@
+<main class="denied-page" [attr.dir]="i18n.direction()">
+  <section class="denied-content">
+    <span class="denied-icon"><svg lucideShieldX [size]="27" aria-hidden="true"></svg></span>
+    <p class="eyebrow">{{ text(i18n.language(), 'accessDenied') }}</p>
+    <h1>{{ text(i18n.language(), 'accessDenied') }}</h1>
+    <p class="description">{{ text(i18n.language(), 'accessDeniedMessage') }}</p>
+    <a routerLink="/">{{ text(i18n.language(), 'returnToDashboard') }}</a>
+  </section>
+</main>

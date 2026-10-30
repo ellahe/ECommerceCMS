@@ -1,0 +1,16 @@
+@if (open()) {
+  <div class="dialog-backdrop" (click)="dismiss.emit()">
+    <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" [attr.dir]="'auto'" (click)="$event.stopPropagation()">
+      <button class="dialog-close" type="button" [attr.aria-label]="cancelLabel()" (click)="dismiss.emit()">
+        <svg lucideX [size]="17" aria-hidden="true"></svg>
+      </button>
+      <span class="dialog-icon"><svg lucideTriangleAlert [size]="20" aria-hidden="true"></svg></span>
+      <h2 id="confirm-title">{{ title() }}</h2>
+      <p>{{ message() }}</p>
+      <div class="dialog-actions">
+        <button class="cancel-button" type="button" (click)="dismiss.emit()">{{ cancelLabel() }}</button>
+        <button class="confirm-button" type="button" (click)="confirm.emit()">{{ confirmLabel() }}</button>
+      </div>
+    </section>
+  </div>
+}

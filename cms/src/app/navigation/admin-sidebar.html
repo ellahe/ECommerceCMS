@@ -1,0 +1,96 @@
+@if (mobileOpen()) {
+  <button class="drawer-backdrop" type="button" [attr.aria-label]="i18n.text('closeNavigation')" (click)="dismissMobile()"></button>
+}
+
+  <aside
+  class="sidebar"
+  [class.is-collapsed]="collapsed()"
+  [class.is-mobile-open]="mobileOpen()"
+  [attr.dir]="isRtl() ? 'rtl' : 'ltr'"
+    [attr.aria-label]="i18n.text('navigation')"
+  >
+  <div class="sidebar-header">
+    <a class="brand" routerLink="/" (click)="dismissMobile()" [attr.aria-label]="i18n.text('home')">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-copy">
+        <strong>CMS</strong>
+        <small>{{ i18n.text('brandSubtitle') }}</small>
+      </span>
+    </a>
+    <button class="collapse-button" type="button" (click)="toggleCollapsed()" [attr.aria-label]="collapsed() ? i18n.text('expandSidebar') : i18n.text('collapseSidebar')">
+      <svg lucideChevronLeft [size]="17" aria-hidden="true"></svg>
+    </button>
+  </div>
+
+  <div class="workspace-switcher">
+    <span class="workspace-avatar">M</span>
+    <span class="workspace-copy">
+      <strong>{{ i18n.text('storeName') }}</strong>
+      <small>{{ i18n.text('workspaceSubtitle') }}</small>
+    </span>
+    <span class="workspace-status" aria-hidden="true"></span>
+  </div>
+
+  <p class="section-label">{{ i18n.text('storeManagement') }}</p>
+
+  <nav class="menu-list">
+    @for (item of menu(); track item.id) {
+      @if (item.children?.length) {
+        <section class="menu-group" [class.is-active]="isParentActive(item)" [class.is-expanded]="isExpanded(item)">
+          <button
+            class="menu-link parent-link"
+            type="button"
+            [attr.aria-expanded]="isExpanded(item)"
+            [attr.title]="collapsed() ? item.label[language()] : null"
+            (click)="toggleSection(item)"
+          >
+            <span class="menu-icon"><ng-container [ngComponentOutlet]="item.icon" [ngComponentOutletInputs]="iconInputs" /></span>
+            <span class="menu-label">{{ item.label[language()] }}</span>
+            <svg lucideChevronDown class="expand-icon" [size]="15" aria-hidden="true"></svg>
+          </button>
+
+          @if (isExpanded(item)) {
+            <div class="submenu">
+              @for (child of item.children; track child.id) {
+                <a
+                  class="menu-link submenu-link"
+                  [routerLink]="itemPath(child)"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="matchOptions"
+                  ariaCurrentWhenActive="page"
+                  [attr.title]="collapsed() ? child.label[language()] : null"
+                  (click)="dismissMobile()"
+                >
+                  <span class="menu-icon"><ng-container [ngComponentOutlet]="child.icon" [ngComponentOutletInputs]="iconInputs" /></span>
+                  <span class="menu-label">{{ child.label[language()] }}</span>
+                </a>
+              }
+            </div>
+          }
+        </section>
+      } @else {
+        <a
+          class="menu-link top-level-link"
+          [routerLink]="itemPath(item)"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="matchOptions"
+          ariaCurrentWhenActive="page"
+          [attr.title]="collapsed() ? item.label[language()] : null"
+          (click)="dismissMobile()"
+        >
+          <span class="menu-icon"><ng-container [ngComponentOutlet]="item.icon" [ngComponentOutletInputs]="iconInputs" /></span>
+          <span class="menu-label">{{ item.label[language()] }}</span>
+        </a>
+      }
+    }
+  </nav>
+
+  <footer class="sidebar-footer">
+    <div class="profile-avatar">AM</div>
+    <div class="profile-copy">
+      <strong>{{ i18n.text('administrator') }}</strong>
+      <small>{{ i18n.text('administratorRole') }}</small>
+    </div>
+    <span class="profile-presence" [attr.aria-label]="i18n.text('online')"></span>
+  </footer>
+</aside>

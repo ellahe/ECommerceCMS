@@ -1,0 +1,153 @@
+<main class="access-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">{{ text('users') }} / CMS</p>
+      <h1>{{ text('userListTitle') }}</h1>
+      <p class="page-subtitle">{{ text('userListSubtitle') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/users/create" *appHasPermission="'Users.Create'">
+      <svg lucidePlus [size]="17" aria-hidden="true"></svg>
+      {{ text('addUser') }}
+    </a>
+  </header>
+
+  <section class="list-panel" aria-label="{{ text('userListTitle') }}">
+    <div class="filter-bar">
+      <label class="search-field">
+        <span class="visually-hidden">{{ text('search') }}</span>
+        <svg lucideSearch [size]="17" aria-hidden="true"></svg>
+        <input type="search" [value]="searchTerm()" [placeholder]="text('searchUsersPlaceholder')" (input)="updateSearch($event)" />
+      </label>
+      <label class="filter-field">
+        <span>{{ text('roleFilter') }}</span>
+        <select [value]="roleFilter()" (change)="updateRoleFilter($event)">
+          <option value="all">{{ text('allRoles') }}</option>
+          @for (role of roles(); track role.id) {
+            <option [value]="role.id">{{ roleName(role) }}</option>
+          }
+        </select>
+      </label>
+      <label class="filter-field status-filter">
+        <span>{{ text('statusFilter') }}</span>
+        <select [value]="statusFilter()" (change)="updateStatusFilter($event)">
+          <option value="all">{{ text('allStatuses') }}</option>
+          <option value="active">{{ text('active') }}</option>
+          <option value="inactive">{{ text('inactive') }}</option>
+        </select>
+      </label>
+      @if (searchTerm() || roleFilter() !== 'all' || statusFilter() !== 'all') {
+        <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+      }
+    </div>
+
+    @if (visibleUsers().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('fullName') }}</th>
+              <th>{{ text('email') }}</th>
+              <th>{{ text('phoneNumber') }}</th>
+              <th>{{ text('assignedRoles') }}</th>
+              <th>{{ text('accountStatus') }}</th>
+              <th>{{ text('createdAt') }}</th>
+              <th><span class="visually-hidden">{{ text('actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of visibleUsers(); track user.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <span class="user-avatar">{{ user.fullName.slice(0, 1) }}</span>
+                    <strong>{{ user.fullName }}</strong>
+                  </div>
+                </td>
+                <td><span class="email-cell" dir="ltr">{{ user.email }}</span></td>
+                <td><span class="phone-cell" dir="ltr">{{ user.phoneNumber || '—' }}</span></td>
+                <td>
+                  <div class="role-chips">
+                    @for (role of user.roles.slice(0, 2); track role.id) {
+                      <span class="role-chip">{{ roleName(role) }}</span>
+                    }
+                    @if (user.roles.length > 2) { <span class="role-overflow">+{{ user.roles.length - 2 }}</span> }
+                  </div>
+                </td>
+                <td>
+                  <span class="status-pill" [class.is-active]="user.isActive" [class.is-inactive]="!user.isActive">
+                    <span></span>{{ user.isActive ? text('active') : text('inactive') }}
+                  </span>
+                </td>
+                <td class="date-cell">{{ formatDate(user.createdAt) }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-action" type="button" [attr.aria-label]="text('viewDetails')" [title]="text('viewDetails')" (click)="detailsUser.set(user)">
+                      <svg lucideEye [size]="16" aria-hidden="true"></svg>
+                    </button>
+                    <a class="icon-action" [routerLink]="['/users', user.id, 'edit']" *appHasPermission="'Users.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')">
+                      <svg lucidePencil [size]="15" aria-hidden="true"></svg>
+                    </a>
+                    <button class="icon-action" type="button" *appHasPermission="'Users.Edit'" [attr.aria-label]="user.isActive ? text('deactivate') : text('activate')" [title]="user.isActive ? text('deactivate') : text('activate')" (click)="toggleStatus(user)">
+                      <svg lucideUserRoundCheck [size]="16" aria-hidden="true"></svg>
+                    </button>
+                    <button class="icon-action danger-action" type="button" *appHasPermission="'Users.Delete'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="pendingDelete.set(user)">
+                      <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-icon"><svg lucideUserRoundCheck [size]="22" aria-hidden="true"></svg></span>
+        <h2>{{ hasUsers() ? text('noUsersMatch') : text('noUsers') }}</h2>
+        @if (hasUsers()) { <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button> }
+        @else {
+          <a class="primary-action" routerLink="/users/create" *appHasPermission="'Users.Create'">
+            <svg lucidePlus [size]="16" aria-hidden="true"></svg>{{ text('addUser') }}
+          </a>
+        }
+      </div>
+    }
+
+    <footer class="pagination-bar">
+      <span>{{ text('showing') }} {{ firstVisible() }}–{{ lastVisible() }} {{ text('of') }} {{ filteredUsers().length }}</span>
+      <div class="pagination-controls">
+        <button type="button" [disabled]="page() <= 1" [attr.aria-label]="text('previous')" (click)="goToPage(page() - 1)">‹</button>
+        <span>{{ page() }} / {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() >= totalPages()" [attr.aria-label]="text('next')" (click)="goToPage(page() + 1)">›</button>
+      </div>
+    </footer>
+  </section>
+
+  @if (detailsUser(); as user) {
+    <div class="details-backdrop" (click)="detailsUser.set(null)">
+      <section class="details-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('userDetails')" (click)="$event.stopPropagation()">
+        <header>
+          <div class="details-avatar">{{ user.fullName.slice(0, 1) }}</div>
+          <div><h2>{{ user.fullName }}</h2><p dir="ltr">{{ user.email }}</p></div>
+          <button class="icon-action" type="button" [attr.aria-label]="text('close')" (click)="detailsUser.set(null)">×</button>
+        </header>
+        <dl>
+          <div><dt>{{ text('phoneNumber') }}</dt><dd dir="ltr">{{ user.phoneNumber || '—' }}</dd></div>
+          <div><dt>{{ text('accountStatus') }}</dt><dd>{{ user.isActive ? text('active') : text('inactive') }}</dd></div>
+          <div><dt>{{ text('assignedRoles') }}</dt><dd class="detail-roles">@for (role of user.roles; track role.id) { <span class="role-chip">{{ roleName(role) }}</span> }</dd></div>
+          <div><dt>{{ text('createdAt') }}</dt><dd>{{ formatDate(user.createdAt) }}</dd></div>
+        </dl>
+      </section>
+    </div>
+  }
+
+  <app-confirm-dialog
+    [open]="pendingDelete() !== null"
+    [title]="text('delete')"
+    [message]="text('confirmDeleteUser')"
+    [cancelLabel]="text('cancelAction')"
+    [confirmLabel]="text('delete')"
+    (dismiss)="pendingDelete.set(null)"
+    (confirm)="confirmDelete()"
+  />
+</main>

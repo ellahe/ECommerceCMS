@@ -1,15 +1,15 @@
 <main class="product-page" [attr.dir]="i18n.direction()" aria-labelledby="page-title">
   <header class="page-heading">
     <div class="heading-copy">
-      <nav class="breadcrumbs" [attr.aria-label]="text('breadcrumbsAddProduct')">
+      <nav class="breadcrumbs" [attr.aria-label]="text(isEditing ? 'breadcrumbsEditProduct' : 'breadcrumbsAddProduct')">
         <a routerLink="/products/product-list">{{ text('breadcrumbsProducts') }}</a>
         <span aria-hidden="true">/</span>
-        <span>{{ text('breadcrumbsAddProduct') }}</span>
+        <span>{{ text(isEditing ? 'breadcrumbsEditProduct' : 'breadcrumbsAddProduct') }}</span>
       </nav>
-      <h1 id="page-title">{{ text('pageTitle') }}</h1>
-      <p>{{ text('pageDescription') }}</p>
+      <h1 id="page-title">{{ text(isEditing ? 'editProductTitle' : 'pageTitle') }}</h1>
+      <p>{{ text(isEditing ? 'editProductDescription' : 'pageDescription') }}</p>
     </div>
-    <span class="draft-indicator"><span></span> {{ text('draftNew') }}</span>
+    <span class="draft-indicator"><span></span> {{ text(isEditing ? 'editProductTitle' : 'draftNew') }}</span>
   </header>
 
   @if (successMessage()) {
@@ -285,7 +285,7 @@
           <button class="draft-button" type="button" [disabled]="form.invalid" (click)="saveDraft()">{{ text('saveDraft') }}</button>
           <button class="save-button" type="submit" [disabled]="form.invalid">
             <svg lucideCheck [size]="16" aria-hidden="true"></svg>
-            {{ text('saveProduct') }}
+            {{ text(isEditing ? 'updateProduct' : 'saveProduct') }}
           </button>
         </div>
       </footer>

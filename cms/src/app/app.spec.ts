@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { PermissionService } from './access-control/services/permission.service';
+import { ProductsService } from './products/products.service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -118,6 +119,49 @@ describe('App', () => {
     expect(compiled.querySelector('.product-page')?.getAttribute('dir')).toBe('ltr');
     expect(compiled.querySelector('#page-title')?.textContent).toContain('Neues Produkt hinzufügen');
     expect(compiled.querySelector('#category option[value="electronics"]')?.textContent).toContain('Mobilgeräte');
+  });
+
+  it('should render and filter the shared product catalog', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/products/product-list');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const search = compiled.querySelector<HTMLInputElement>('.search-field input');
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Product list');
+    expect(compiled.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(search).toBeTruthy();
+    search!.value = 'NAVA-1001';
+    search!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(compiled.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(compiled.querySelector('tbody')?.textContent).toContain('NAVA-1001');
+  });
+
+  it('should update publication status and delete products through the local list actions', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const productsService = TestBed.inject(ProductsService);
+    await router.navigateByUrl('/products/product-list');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const productId = 'product-001';
+    const statusSelect = compiled.querySelector<HTMLSelectElement>(`#status-${productId}`);
+
+    expect(statusSelect).toBeTruthy();
+    statusSelect!.value = 'draft';
+    statusSelect!.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(productsService.getById(productId)?.publicationStatus).toBe('draft');
+
+    compiled.querySelector<HTMLButtonElement>('.danger-action')?.click();
+    fixture.detectChanges();
+    compiled.querySelector<HTMLButtonElement>('app-confirm-dialog .confirm-button')?.click();
+    fixture.detectChanges();
+    expect(productsService.getById(productId)).toBeUndefined();
   });
 
   it('should load user and role management from the existing sidebar routes', async () => {

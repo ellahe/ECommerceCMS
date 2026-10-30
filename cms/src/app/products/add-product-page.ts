@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   LucideArrowUpFromLine,
   LucideCheck,
@@ -10,18 +10,20 @@ import {
   LucidePackage,
   LucideWarehouse
 } from '@lucide/angular';
-import { PRODUCT_BRANDS, PRODUCT_CATEGORIES, PRODUCT_WAREHOUSES, EXISTING_PRODUCT_SKUS } from './product-mock-data';
+import { PRODUCT_BRANDS, PRODUCT_CATEGORIES, PRODUCT_WAREHOUSES } from './product-mock-data';
 import type { ProductImagePreview } from './product-image';
 import { ProductImagesField } from './product-images-field';
 import type {
   CurrencyCode,
-  Product,
+  ProductDraft,
   ProductType,
   PublicationStatus,
   StockStatus
 } from './product.models';
 import { AdminLanguageService } from '../admin-language.service';
 import { PRODUCT_PAGE_COPY, type ProductPageCopyKey } from './product-page.copy';
+import { ProductsService } from './products.service';
+import { NotificationService } from '../access-control/services/notification.service';
 
 interface ProductFormControls {
   name: FormControl<string>;
@@ -44,10 +46,9 @@ interface ProductFormControls {
   featured: FormControl<boolean>;
 }
 
-const uniqueSkuValidator = (existingSkus: readonly string[]): ValidatorFn => control => {
+const uniqueSkuValidator = (skuExists: (sku: string) => boolean): ValidatorFn => control => {
   const value = String(control.value ?? '').trim().toLocaleLowerCase();
-  const duplicate = existingSkus.some(sku => sku.toLocaleLowerCase() === value);
-  return value && duplicate ? { skuTaken: true } : null;
+  return value && skuExists(value) ? { skuTaken: true } : null;
 };
 
 const salePriceValidator: ValidatorFn = control => {
@@ -81,8 +82,14 @@ const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'i
 export class AddProductPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly productsService = inject(ProductsService);
+  private readonly notifications = inject(NotificationService);
   protected readonly i18n = inject(AdminLanguageService);
   private readonly objectUrls = new Set<string>();
+  protected readonly productId = this.route.snapshot.paramMap.get('id');
+  protected readonly isEditing = this.productId !== null;
 
   protected readonly categories = PRODUCT_CATEGORIES;
   protected readonly brands = PRODUCT_BRANDS;
@@ -95,7 +102,7 @@ export class AddProductPage {
 
   protected readonly form: FormGroup<ProductFormControls> = this.formBuilder.group<ProductFormControls>({
     name: this.formBuilder.nonNullable.control('', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]),
-    sku: this.formBuilder.nonNullable.control('', [Validators.required, Validators.maxLength(50), Validators.pattern(/^[a-zA-Z0-9._-]+$/), uniqueSkuValidator(EXISTING_PRODUCT_SKUS)]),
+    sku: this.formBuilder.nonNullable.control('', [Validators.required, Validators.maxLength(50), Validators.pattern(/^[a-zA-Z0-9._-]+$/), uniqueSkuValidator(sku => this.productsService.skuExists(sku, this.productId ?? undefined))]),
     categoryId: this.formBuilder.nonNullable.control('', Validators.required),
     brandId: this.formBuilder.nonNullable.control(''),
     productType: this.formBuilder.nonNullable.control<ProductType>('physical', Validators.required),
@@ -146,6 +153,38 @@ export class AddProductPage {
   });
 
   constructor() {
+    const product = this.productId ? this.productsService.getById(this.productId) : undefined;
+    if (this.productId && !product) {
+      void this.router.navigateByUrl('/products/product-list');
+    }
+    if (product) {
+      this.form.patchValue({
+        name: product.name,
+        sku: product.sku,
+        categoryId: product.categoryId,
+        brandId: product.brandId ?? '',
+        productType: product.type,
+        shortDescription: product.shortDescription,
+        fullDescription: product.fullDescription,
+        regularPrice: product.regularPrice,
+        salePrice: product.salePrice,
+        purchasePrice: product.purchasePrice,
+        currency: product.currency,
+        stockQuantity: product.inventory?.quantity ?? null,
+        minimumStock: product.inventory?.minimumQuantity ?? null,
+        warehouseId: product.inventory?.warehouseId ?? '',
+        stockStatus: product.inventory?.status ?? 'in-stock',
+        publicationStatus: product.publicationStatus,
+        showOnHomepage: product.showOnHomepage,
+        featured: product.featured
+      });
+      if (product.mainImage) {
+        this.mainImage.set(this.createPreview(product.mainImage));
+      }
+      if (product.galleryImages.length) {
+        this.galleryImages.set(product.galleryImages.map(file => this.createPreview(file)));
+      }
+    }
     this.destroyRef.onDestroy(() => {
       for (const url of this.objectUrls) {
         URL.revokeObjectURL(url);
@@ -242,7 +281,7 @@ export class AddProductPage {
     }
 
     const values = this.form.getRawValue();
-    const product: Product = {
+    const product: ProductDraft = {
       name: values.name.trim(),
       sku: values.sku.trim(),
       categoryId: values.categoryId,
@@ -267,7 +306,13 @@ export class AddProductPage {
       featured: values.featured
     };
 
-    console.info('Product payload (mock only)', product);
+    const savedProduct = this.productId
+      ? this.productsService.update(this.productId, product)
+      : this.productsService.create(product);
+    if (savedProduct) {
+      console.info('Product saved locally (mock only)', savedProduct);
+      this.notifications.success(this.text('success'));
+    }
     this.successMessageKey.set('success');
   }
 

@@ -10,7 +10,7 @@
 .section-icon { display: grid; flex: 0 0 34px; place-items: center; width: 34px; height: 34px; border-radius: 5px; color: #3e7654; background: #edf5ef; }
 .section-heading h2 { margin: 0; color: #283a2f; font-size: 14px; font-weight: 650; }
 .section-heading p { margin: 4px 0 0; color: #86928a; font-size: 10px; }
-.fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 13px; }
+.fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
 .field { display: grid; align-content: start; gap: 6px; min-width: 0; }
 .field label { color: #36473c; font-size: 11px; font-weight: 600; }
 .field label b { color: #ca6047; }

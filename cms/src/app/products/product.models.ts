@@ -28,6 +28,7 @@ export interface ProductInventory {
 }
 
 export interface Product {
+  id: string;
   name: string;
   sku: string;
   categoryId: string;
@@ -46,3 +47,5 @@ export interface Product {
   showOnHomepage: boolean;
   featured: boolean;
 }
+
+export type ProductDraft = Omit<Product, 'id'>;

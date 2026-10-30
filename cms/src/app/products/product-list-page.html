@@ -1,0 +1,178 @@
+<main class="product-list-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" [attr.aria-label]="text('title')">
+        <a routerLink="/">CMS</a><span aria-hidden="true">/</span><span>{{ text('title') }}</span>
+      </nav>
+      <h1>{{ text('title') }}</h1>
+      <p>{{ text('subtitle') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/products/add-product" *appHasPermission="'Products.Create'">
+      <svg lucidePlus [size]="17" aria-hidden="true"></svg>{{ text('addProduct') }}
+    </a>
+  </header>
+
+  <section class="catalog-panel" [attr.aria-label]="text('title')">
+    <div class="filter-bar">
+      <label class="search-field">
+        <span class="visually-hidden">{{ text('searchLabel') }}</span>
+        <svg lucideSearch [size]="17" aria-hidden="true"></svg>
+        <input type="search" [value]="searchTerm()" [placeholder]="text('searchPlaceholder')" (input)="updateSearch($event)" />
+      </label>
+      <label class="filter-field">
+        <span>{{ text('categoryFilter') }}</span>
+        <select [value]="categoryFilter()" (change)="updateCategory($event)">
+          <option value="all">{{ text('allCategories') }}</option>
+          @for (category of categories; track category.id) {
+            <option [value]="category.id">{{ category.name[i18n.language()] }}</option>
+          }
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>{{ text('brandFilter') }}</span>
+        <select [value]="brandFilter()" (change)="updateBrand($event)">
+          <option value="all">{{ text('allBrands') }}</option>
+          @for (brand of brands; track brand.id) {
+            <option [value]="brand.id">{{ brand.name[i18n.language()] }}</option>
+          }
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>{{ text('statusFilter') }}</span>
+        <select [value]="statusFilter()" (change)="updateStatusFilter($event)">
+          <option value="all">{{ text('allStatuses') }}</option>
+          <option value="published">{{ text('published') }}</option>
+          <option value="draft">{{ text('draft') }}</option>
+          <option value="inactive">{{ text('inactive') }}</option>
+        </select>
+      </label>
+      @if (searchTerm() || categoryFilter() !== 'all' || brandFilter() !== 'all' || statusFilter() !== 'all') {
+        <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+      }
+    </div>
+
+    @if (visibleProducts().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('product') }}</th>
+              <th>{{ text('sku') }}</th>
+              <th>{{ text('category') }}</th>
+              <th>{{ text('brand') }}</th>
+              <th>{{ text('regularPrice') }}</th>
+              <th>{{ text('salePrice') }}</th>
+              <th>{{ text('stock') }}</th>
+              <th>{{ text('status') }}</th>
+              <th><span class="visually-hidden">{{ text('actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of visibleProducts(); track product.id) {
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    @if (imageUrl(product); as url) {
+                      <img class="product-image" [src]="url" [alt]="product.name" />
+                    } @else {
+                      <span class="product-image image-placeholder"><svg lucideImage [size]="18" aria-hidden="true"></svg></span>
+                    }
+                    <div class="product-copy">
+                      <strong>{{ product.name }}</strong>
+                      @if (product.featured) { <small>{{ text('featured') }}</small> }
+                    </div>
+                  </div>
+                </td>
+                <td><span class="sku-cell" dir="ltr">{{ product.sku }}</span></td>
+                <td>{{ categoryName(product.categoryId) }}</td>
+                <td>{{ brandName(product.brandId) }}</td>
+                <td class="price-cell">{{ formatPrice(product.regularPrice, product.currency) }}</td>
+                <td class="price-cell">{{ formatPrice(product.salePrice, product.currency) }}</td>
+                <td class="stock-cell">{{ product.inventory?.quantity ?? text('notApplicable') }}</td>
+                <td class="status-cell">
+                  @if (canChangePublicationStatus()) {
+                    <label class="visually-hidden" [for]="'status-' + product.id">{{ text('status') }}</label>
+                    <select class="status-select" [id]="'status-' + product.id" [value]="product.publicationStatus" (change)="updatePublicationStatus(product, $event)">
+                      <option value="published">{{ text('published') }}</option>
+                      <option value="draft">{{ text('draft') }}</option>
+                      <option value="inactive">{{ text('inactive') }}</option>
+                    </select>
+                  } @else {
+                    <span class="status-pill" [class.status-published]="product.publicationStatus === 'published'" [class.status-draft]="product.publicationStatus === 'draft'" [class.status-inactive]="product.publicationStatus === 'inactive'">
+                      <span></span>{{ statusLabel(product.publicationStatus) }}
+                    </span>
+                  }
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-action" type="button" [attr.aria-label]="text('view')" [title]="text('view')" (click)="selectedProduct.set(product)">
+                      <svg lucideEye [size]="16" aria-hidden="true"></svg>
+                    </button>
+                    <a class="icon-action" [routerLink]="['/products', product.id, 'edit']" *appHasPermission="'Products.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')">
+                      <svg lucidePencil [size]="15" aria-hidden="true"></svg>
+                    </a>
+                    <button class="icon-action danger-action" type="button" *appHasPermission="'Products.Delete'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="pendingDelete.set(product)">
+                      <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-icon"><svg lucidePackageSearch [size]="23" aria-hidden="true"></svg></span>
+        <h2>{{ products().length ? text('emptyTitle') : text('noProducts') }}</h2>
+        @if (products().length) {
+          <p>{{ text('emptyDescription') }}</p>
+          <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+        } @else {
+          <a class="primary-action" routerLink="/products/add-product" *appHasPermission="'Products.Create'"><svg lucidePlus [size]="16" aria-hidden="true"></svg>{{ text('addProduct') }}</a>
+        }
+      </div>
+    }
+
+    <footer class="pagination-bar">
+      <span>{{ text('showing') }} {{ firstVisible() }}–{{ lastVisible() }} {{ text('of') }} {{ filteredProducts().length }}</span>
+      <div class="pagination-controls">
+        <button type="button" [disabled]="page() <= 1" [attr.aria-label]="text('previous')" (click)="goToPage(page() - 1)">‹</button>
+        <span>{{ text('pageCount') }} {{ page() }} / {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() >= totalPages()" [attr.aria-label]="text('next')" (click)="goToPage(page() + 1)">›</button>
+      </div>
+    </footer>
+  </section>
+
+  @if (selectedProduct(); as product) {
+    <div class="details-backdrop" (click)="selectedProduct.set(null)">
+      <section class="details-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('detailsTitle')" [attr.dir]="i18n.direction()" (click)="$event.stopPropagation()">
+        <header>
+          @if (imageUrl(product); as url) { <img class="details-image" [src]="url" [alt]="product.name" /> }
+          @else { <span class="details-image image-placeholder"><svg lucideImage [size]="20" aria-hidden="true"></svg></span> }
+          <div><h2>{{ product.name }}</h2><p class="sku-cell" dir="ltr">{{ product.sku }}</p></div>
+          <button class="icon-action" type="button" [attr.aria-label]="text('close')" (click)="selectedProduct.set(null)">×</button>
+        </header>
+        <dl>
+          <div><dt>{{ text('category') }}</dt><dd>{{ categoryName(product.categoryId) }}</dd></div>
+          <div><dt>{{ text('brand') }}</dt><dd>{{ brandName(product.brandId) }}</dd></div>
+          <div><dt>{{ text('regularPrice') }}</dt><dd>{{ formatPrice(product.regularPrice, product.currency) }}</dd></div>
+          <div><dt>{{ text('salePrice') }}</dt><dd>{{ formatPrice(product.salePrice, product.currency) }}</dd></div>
+          <div><dt>{{ text('stock') }}</dt><dd>{{ product.inventory?.quantity ?? text('notApplicable') }}</dd></div>
+          <div><dt>{{ text('productType') }}</dt><dd>{{ text(product.type) }}</dd></div>
+          <div><dt>{{ text('status') }}</dt><dd>{{ statusLabel(product.publicationStatus) }}</dd></div>
+        </dl>
+      </section>
+    </div>
+  }
+
+  <app-confirm-dialog
+    [open]="pendingDelete() !== null"
+    [title]="text('confirmDeleteTitle')"
+    [message]="text('confirmDeleteMessage')"
+    [cancelLabel]="text('cancel')"
+    [confirmLabel]="text('confirmDelete')"
+    (dismiss)="pendingDelete.set(null)"
+    (confirm)="confirmDelete()"
+  />
+</main>

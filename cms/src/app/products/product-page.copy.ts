@@ -3,8 +3,11 @@ import type { AdminLanguage } from '../navigation/admin-menu.config';
 const english = {
   breadcrumbsProducts: 'Products',
   breadcrumbsAddProduct: 'Add product',
+  breadcrumbsEditProduct: 'Edit product',
   pageTitle: 'Add new product',
   pageDescription: 'Enter the product details and choose its publishing settings.',
+  editProductTitle: 'Edit product',
+  editProductDescription: 'Update the product details and publishing settings.',
   draftNew: 'New draft',
   basicHeading: 'Basic information',
   basicDescription: 'Name, category, and product details',
@@ -96,7 +99,8 @@ const english = {
   cancel: 'Cancel',
   saveDraft: 'Save as draft',
   saveProduct: 'Save product',
-  success: 'Product saved. Form data was logged to the console.'
+  updateProduct: 'Save changes',
+  success: 'Product saved locally.'
 } satisfies Record<string, string>;
 
 export type ProductPageCopyKey = keyof typeof english;
@@ -106,8 +110,11 @@ export const PRODUCT_PAGE_COPY: Record<AdminLanguage, Record<ProductPageCopyKey,
   fa: {
     breadcrumbsProducts: 'محصولات',
     breadcrumbsAddProduct: 'افزودن کالا',
+    breadcrumbsEditProduct: 'ویرایش کالا',
     pageTitle: 'افزودن کالای جدید',
     pageDescription: 'اطلاعات کالا را وارد و تنظیمات انتشار را مشخص کنید.',
+    editProductTitle: 'ویرایش کالا',
+    editProductDescription: 'اطلاعات کالا و تنظیمات انتشار را به‌روزرسانی کنید.',
     draftNew: 'پیش‌نویس جدید',
     basicHeading: 'اطلاعات اصلی',
     basicDescription: 'نام، دسته‌بندی و مشخصات پایه کالا',
@@ -199,13 +206,17 @@ export const PRODUCT_PAGE_COPY: Record<AdminLanguage, Record<ProductPageCopyKey,
     cancel: 'انصراف',
     saveDraft: 'ذخیره پیش‌نویس',
     saveProduct: 'ثبت کالا',
-    success: 'کالا با موفقیت ثبت شد. اطلاعات فرم در کنسول ثبت شد.'
+    updateProduct: 'ذخیره تغییرات',
+    success: 'کالا در فهرست محلی ذخیره شد.'
   },
   de: {
     breadcrumbsProducts: 'Produkte',
     breadcrumbsAddProduct: 'Produkt hinzufügen',
+    breadcrumbsEditProduct: 'Produkt bearbeiten',
     pageTitle: 'Neues Produkt hinzufügen',
     pageDescription: 'Geben Sie die Produktdetails ein und legen Sie die Veröffentlichung fest.',
+    editProductTitle: 'Produkt bearbeiten',
+    editProductDescription: 'Produktdetails und Veröffentlichungseinstellungen aktualisieren.',
     draftNew: 'Neuer Entwurf',
     basicHeading: 'Grundinformationen',
     basicDescription: 'Name, Kategorie und Produktdetails',
@@ -297,6 +308,7 @@ export const PRODUCT_PAGE_COPY: Record<AdminLanguage, Record<ProductPageCopyKey,
     cancel: 'Abbrechen',
     saveDraft: 'Als Entwurf speichern',
     saveProduct: 'Produkt speichern',
-    success: 'Produkt gespeichert. Die Formulardaten wurden in der Konsole ausgegeben.'
+    updateProduct: 'Änderungen speichern',
+    success: 'Produkt lokal gespeichert.'
   }
 };

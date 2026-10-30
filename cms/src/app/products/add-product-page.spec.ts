@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AddProductPage } from './add-product-page';
+import { ProductsService } from './products.service';
 
 const createPage = async () => {
   await TestBed.configureTestingModule({
@@ -52,7 +53,7 @@ describe('AddProductPage', () => {
         hasError: (error: string) => boolean;
       };
     };
-    page.form.controls['sku'].setValue('sample-001');
+    page.form.controls['sku'].setValue('nava-1001');
     page.form.controls['regularPrice'].setValue(1000);
     page.form.controls['salePrice'].setValue(1000);
 
@@ -75,6 +76,8 @@ describe('AddProductPage', () => {
 
   it('shows a success notification after valid mock submission', async () => {
     const fixture = await createPage();
+    const productsService = TestBed.inject(ProductsService);
+    const initialCount = productsService.products().length;
     const page = fixture.componentInstance as unknown as {
       form: { controls: Record<string, { setValue: (value: unknown) => void }> };
       successMessage: () => string;
@@ -90,5 +93,7 @@ describe('AddProductPage', () => {
 
     expect(page.successMessage()).toContain('Product saved');
     expect((fixture.nativeElement as HTMLElement).querySelector('.success-notice')).toBeTruthy();
+    expect(productsService.products()).toHaveLength(initialCount + 1);
+    expect(productsService.products()[0].sku).toBe('LAMP-2042');
   });
 });

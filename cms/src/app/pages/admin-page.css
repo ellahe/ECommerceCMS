@@ -1,0 +1,54 @@
+.page-view {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: clamp(36px, 6vw, 70px) 0 56px;
+  animation: page-arrive 360ms ease-out both;
+}
+
+.page-heading { margin-bottom: 36px; }
+.page-eyebrow { display: flex; align-items: center; gap: 9px; color: #64736a; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; }
+.page-eyebrow span { width: 21px; height: 2px; background: #e9775a; }
+.page-heading h1 { margin: 16px 0 7px; color: #192821; font-size: clamp(27px, 3vw, 36px); font-weight: 650; line-height: 1.35; }
+.page-heading p { margin: 0; color: #74817a; font-size: 13px; }
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metric-item {
+  min-width: 0;
+  min-height: 136px;
+  padding: 17px 18px 15px;
+  border: 1px solid #e1e8e2;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(22 46 33 / 3%);
+}
+
+.metric-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #68766d; font-size: 11px; }
+.metric-icon { display: grid; flex: 0 0 31px; place-items: center; width: 31px; height: 31px; border-radius: 5px; color: #45745a; background: #edf5ef; }
+.metric-item strong { display: block; margin-top: 12px; color: #20372b; font-family: Georgia, serif; font-size: 23px; font-weight: 500; }
+.metric-item small { color: #9aa59e; font-size: 9px; }
+.page-rule { position: relative; width: 100%; height: 1px; margin-top: 35px; background: #e2e8e3; }
+.page-rule span { position: absolute; inset-block-start: -1px; inset-inline-start: 0; width: 48px; height: 3px; background: #19382f; }
+
+@keyframes page-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 1050px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .page-view { padding-top: 34px; }
+  .page-heading { margin-bottom: 26px; }
+  .metric-grid { gap: 9px; }
+  .metric-item { min-height: 122px; padding: 13px; }
+  .metric-heading { font-size: 10px; }
+  .metric-icon { flex-basis: 27px; width: 27px; height: 27px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-view { animation: none; }
+}

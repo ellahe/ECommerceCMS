@@ -1,0 +1,26 @@
+<section class="page-view" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div class="page-eyebrow"><span></span>{{ i18n.text('dashboardEyebrow') }}</div>
+    <h1>{{ pageLabel() }}</h1>
+    @if (isDashboard()) {
+      <p>{{ i18n.text('dashboardDescription') }}</p>
+    }
+  </header>
+
+  @if (isDashboard()) {
+    <section class="metric-grid" aria-label="Store summary">
+      @for (metric of metrics(); track metric.key) {
+        <article class="metric-item">
+          <div class="metric-heading">
+            <span>{{ metric.label }}</span>
+            <span class="metric-icon"><ng-container [ngComponentOutlet]="metric.icon" [ngComponentOutletInputs]="iconInputs" /></span>
+          </div>
+          <strong>—</strong>
+          <small>{{ i18n.text('noData') }}</small>
+        </article>
+      }
+    </section>
+  }
+
+  <div class="page-rule" aria-hidden="true"><span></span></div>
+</section>

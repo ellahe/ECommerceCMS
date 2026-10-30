@@ -1,0 +1,294 @@
+<main class="product-page" [attr.dir]="i18n.direction()" aria-labelledby="page-title">
+  <header class="page-heading">
+    <div class="heading-copy">
+      <nav class="breadcrumbs" [attr.aria-label]="text('breadcrumbsAddProduct')">
+        <a routerLink="/products/product-list">{{ text('breadcrumbsProducts') }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ text('breadcrumbsAddProduct') }}</span>
+      </nav>
+      <h1 id="page-title">{{ text('pageTitle') }}</h1>
+      <p>{{ text('pageDescription') }}</p>
+    </div>
+    <span class="draft-indicator"><span></span> {{ text('draftNew') }}</span>
+  </header>
+
+  @if (successMessage()) {
+    <div class="success-notice" role="status">
+      <svg lucideCheck [size]="17" aria-hidden="true"></svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  <form class="product-form" [formGroup]="form" (ngSubmit)="saveProduct()" novalidate>
+    <div class="form-layout">
+      <div class="form-main-column">
+        <section class="form-section" aria-labelledby="basic-heading">
+          <header class="section-heading">
+            <span class="section-icon"><svg lucidePackage [size]="18" aria-hidden="true"></svg></span>
+            <div>
+              <h2 id="basic-heading">{{ text('basicHeading') }}</h2>
+              <p>{{ text('basicDescription') }}</p>
+            </div>
+          </header>
+
+          <div class="fields-grid">
+            <div class="field">
+              <label for="product-name">{{ text('name') }} <span class="required-mark">*</span></label>
+              <input id="product-name" type="text" formControlName="name" [placeholder]="text('namePlaceholder')" autocomplete="off" />
+              @if (hasError('name', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('name', 'minlength')) { <small class="field-error">{{ text('nameMin') }}</small> }
+              @else if (hasError('name', 'maxlength')) { <small class="field-error">{{ text('nameMax') }}</small> }
+            </div>
+
+            <div class="field">
+              <label for="product-sku">{{ text('sku') }} <span class="required-mark">*</span></label>
+              <input id="product-sku" type="text" formControlName="sku" dir="ltr" [placeholder]="text('skuPlaceholder')" autocomplete="off" />
+              @if (hasError('sku', 'required')) { <small class="field-error">{{ text('skuRequired') }}</small> }
+              @else if (hasError('sku', 'skuTaken')) { <small class="field-error">{{ text('skuTaken') }}</small> }
+              @else if (hasError('sku', 'pattern')) { <small class="field-error">{{ text('skuPattern') }}</small> }
+              @else if (hasError('sku', 'maxlength')) { <small class="field-error">{{ text('skuMax') }}</small> }
+            </div>
+
+            <div class="field">
+              <label for="category">{{ text('category') }} <span class="required-mark">*</span></label>
+              <div class="select-wrap">
+                <select id="category" formControlName="categoryId">
+                  <option value="">{{ text('chooseCategory') }}</option>
+                  @for (category of categories; track category.id) {
+                    <option [value]="category.id">{{ category.name[i18n.language()] }}</option>
+                  }
+                </select>
+                <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+              </div>
+              @if (hasError('categoryId', 'required')) { <small class="field-error">{{ text('categoryRequired') }}</small> }
+            </div>
+
+            <div class="field">
+              <label for="brand">{{ text('brand') }} <span class="optional-mark">{{ text('optional') }}</span></label>
+              <div class="select-wrap">
+                <select id="brand" formControlName="brandId">
+                  <option value="">{{ text('noBrand') }}</option>
+                  @for (brand of brands; track brand.id) {
+                    <option [value]="brand.id">{{ brand.name[i18n.language()] }}</option>
+                  }
+                </select>
+                <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="product-type">{{ text('productType') }} <span class="required-mark">*</span></label>
+              <div class="select-wrap">
+                <select id="product-type" formControlName="productType">
+                  <option value="physical">{{ text('physical') }}</option>
+                  <option value="digital">{{ text('digital') }}</option>
+                  <option value="service">{{ text('service') }}</option>
+                </select>
+                <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+              </div>
+            </div>
+
+            <div class="field field-wide">
+              <label for="short-description">{{ text('shortDescription') }} <span class="optional-mark">{{ text('optional') }}</span></label>
+              <textarea id="short-description" formControlName="shortDescription" rows="2" maxlength="240" [placeholder]="text('shortPlaceholder')"></textarea>
+              <div class="field-meta">
+                @if (hasError('shortDescription', 'maxlength')) { <small class="field-error">{{ text('shortMax') }}</small> }
+                <small class="character-count">{{ form.controls.shortDescription.value.length }} {{ text('of') }} 240</small>
+              </div>
+            </div>
+
+            <div class="field field-wide">
+              <label for="full-description">{{ text('fullDescription') }} <span class="optional-mark">{{ text('optional') }}</span></label>
+              <textarea id="full-description" formControlName="fullDescription" rows="5" maxlength="5000" [placeholder]="text('fullPlaceholder')"></textarea>
+              <div class="field-meta">
+                @if (hasError('fullDescription', 'maxlength')) { <small class="field-error">{{ text('fullMax') }}</small> }
+                <small class="character-count">{{ form.controls.fullDescription.value.length }} {{ text('of') }} 5000</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="pricing-heading">
+          <header class="section-heading">
+            <span class="section-icon"><svg lucideCreditCard [size]="18" aria-hidden="true"></svg></span>
+            <div>
+              <h2 id="pricing-heading">{{ text('pricing') }}</h2>
+              <p>{{ text('pricingDescription') }}</p>
+            </div>
+          </header>
+
+          <div class="fields-grid pricing-grid">
+            <div class="field">
+              <label for="regular-price">{{ text('regularPrice') }} <span class="required-mark">*</span></label>
+              <div class="input-with-unit">
+                <input id="regular-price" type="number" min="0.01" step="any" formControlName="regularPrice" inputmode="decimal" placeholder="0" />
+                <span>{{ currencyLabel() }}</span>
+              </div>
+              @if (hasError('regularPrice', 'required')) { <small class="field-error">{{ text('regularRequired') }}</small> }
+              @else if (hasError('regularPrice', 'min')) { <small class="field-error">{{ text('pricePositive') }}</small> }
+              @if (form.controls.regularPrice.value; as regularPrice) {
+                <small class="formatted-price">{{ text('priceDisplay') }}: {{ formatPrice(regularPrice) }} {{ currencyLabel() }}</small>
+              }
+            </div>
+
+            <div class="field">
+              <label for="sale-price">{{ text('salePrice') }} <span class="optional-mark">{{ text('optional') }}</span></label>
+              <div class="input-with-unit">
+                <input id="sale-price" type="number" min="0.01" step="any" formControlName="salePrice" inputmode="decimal" placeholder="0" />
+                <span>{{ currencyLabel() }}</span>
+              </div>
+              @if (hasError('salePrice', 'min')) { <small class="field-error">{{ text('salePositive') }}</small> }
+              @else if (showSalePriceError()) { <small class="field-error">{{ text('saleMustBeLower') }}</small> }
+              @if (form.controls.salePrice.value; as salePrice) {
+                <small class="formatted-price">{{ text('priceDisplay') }}: {{ formatPrice(salePrice) }} {{ currencyLabel() }}</small>
+              }
+            </div>
+
+            <div class="field">
+              <label for="purchase-price">{{ text('purchasePrice') }} <span class="optional-mark">{{ text('optional') }}</span></label>
+              <div class="input-with-unit">
+                <input id="purchase-price" type="number" min="0.01" step="any" formControlName="purchasePrice" inputmode="decimal" placeholder="0" />
+                <span>{{ currencyLabel() }}</span>
+              </div>
+              @if (hasError('purchasePrice', 'min')) { <small class="field-error">{{ text('purchasePositive') }}</small> }
+              @if (form.controls.purchasePrice.value; as purchasePrice) {
+                <small class="formatted-price">{{ text('priceDisplay') }}: {{ formatPrice(purchasePrice) }} {{ currencyLabel() }}</small>
+              }
+            </div>
+
+            <div class="field">
+              <label for="currency">{{ text('currency') }} <span class="required-mark">*</span></label>
+              <div class="select-wrap">
+                <select id="currency" formControlName="currency">
+                  <option value="IRR">{{ text('currencyToman') }}</option>
+                  <option value="USD">{{ text('currencyUsd') }}</option>
+                  <option value="EUR">{{ text('currencyEur') }}</option>
+                </select>
+                <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+              </div>
+            </div>
+
+            @if (discountPercent() !== null) {
+              <div class="discount-summary" role="status">
+                <span>{{ text('discountPercent') }}</span>
+                <strong>{{ discountPercent() }}%</strong>
+              </div>
+            }
+          </div>
+        </section>
+
+        @if (showInventory()) {
+          <section class="form-section" aria-labelledby="inventory-heading">
+            <header class="section-heading">
+              <span class="section-icon"><svg lucideWarehouse [size]="18" aria-hidden="true"></svg></span>
+              <div>
+                <h2 id="inventory-heading">{{ text('inventory') }}</h2>
+                <p>{{ text('inventoryDescription') }}</p>
+              </div>
+            </header>
+
+            <div class="fields-grid">
+              <div class="field">
+                <label for="stock-quantity">{{ text('stockQuantity') }} <span class="optional-mark">{{ text('optional') }}</span></label>
+                <input id="stock-quantity" type="number" min="0" step="1" formControlName="stockQuantity" inputmode="numeric" placeholder="0" />
+                @if (hasError('stockQuantity', 'min')) { <small class="field-error">{{ text('nonnegativeStock') }}</small> }
+              </div>
+
+              <div class="field">
+                <label for="minimum-stock">{{ text('minimumStock') }} <span class="optional-mark">{{ text('optional') }}</span></label>
+                <input id="minimum-stock" type="number" min="0" step="1" formControlName="minimumStock" inputmode="numeric" placeholder="0" />
+                @if (hasError('minimumStock', 'min')) { <small class="field-error">{{ text('nonnegativeStock') }}</small> }
+              </div>
+
+              <div class="field">
+                <label for="warehouse">{{ text('warehouse') }} <span class="optional-mark">{{ text('optional') }}</span></label>
+                <div class="select-wrap">
+                  <select id="warehouse" formControlName="warehouseId">
+                    <option value="">{{ text('chooseWarehouse') }}</option>
+                    @for (warehouse of warehouses; track warehouse.id) {
+                      <option [value]="warehouse.id">{{ warehouse.name[i18n.language()] }}</option>
+                    }
+                  </select>
+                  <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="stock-status">{{ text('stockStatus') }} <span class="required-mark">*</span></label>
+                <div class="select-wrap">
+                  <select id="stock-status" formControlName="stockStatus">
+                    <option value="in-stock">{{ text('inStock') }}</option>
+                    <option value="out-of-stock">{{ text('outOfStock') }}</option>
+                    <option value="preorder">{{ text('preorder') }}</option>
+                  </select>
+                  <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <app-product-images-field
+          [mainImage]="mainImage()"
+          [galleryImages]="galleryImages()"
+          [imageError]="imageError()"
+          (mainImageSelected)="onMainImageSelected($event)"
+          (galleryImagesSelected)="onGalleryImagesSelected($event)"
+          (mainImageRemoved)="removeMainImage()"
+          (galleryImageRemoved)="removeGalleryImage($event)"
+        />
+      </div>
+
+      <aside class="form-side-column">
+        <section class="form-section publish-section" aria-labelledby="publish-heading">
+          <header class="section-heading">
+            <span class="section-icon"><svg lucideArrowUpFromLine [size]="18" aria-hidden="true"></svg></span>
+            <div>
+              <h2 id="publish-heading">{{ text('publicationSettings') }}</h2>
+              <p>{{ text('publicationDescription') }}</p>
+            </div>
+          </header>
+
+          <div class="field">
+            <label for="publication-status">{{ text('publicationStatus') }}</label>
+            <div class="select-wrap">
+              <select id="publication-status" formControlName="publicationStatus">
+                <option value="draft">{{ text('draft') }}</option>
+                <option value="published">{{ text('published') }}</option>
+                <option value="inactive">{{ text('inactive') }}</option>
+              </select>
+              <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+            </div>
+          </div>
+
+          <label class="toggle-row" for="show-on-homepage">
+            <span class="toggle-copy"><strong>{{ text('showOnHomepage') }}</strong><small>{{ text('homepageDescription') }}</small></span>
+            <input id="show-on-homepage" type="checkbox" formControlName="showOnHomepage" />
+            <span class="toggle-control" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row" for="featured-product">
+            <span class="toggle-copy"><strong>{{ text('featured') }}</strong><small>{{ text('featuredDescription') }}</small></span>
+            <input id="featured-product" type="checkbox" formControlName="featured" />
+            <span class="toggle-control" aria-hidden="true"></span>
+          </label>
+        </section>
+
+        <section class="form-section form-note" [attr.aria-label]="text('note')">
+          <span class="note-mark">i</span>
+          <p>{{ text('requiredNote') }}</p>
+        </section>
+      </aside>
+
+      <footer class="form-actions">
+        <a class="cancel-button" routerLink="/products/product-list">{{ text('cancel') }}</a>
+        <div class="action-group">
+          <button class="draft-button" type="button" [disabled]="form.invalid" (click)="saveDraft()">{{ text('saveDraft') }}</button>
+          <button class="save-button" type="submit" [disabled]="form.invalid">
+            <svg lucideCheck [size]="16" aria-hidden="true"></svg>
+            {{ text('saveProduct') }}
+          </button>
+        </div>
+      </footer>
+    </div>
+  </form>
+</main>

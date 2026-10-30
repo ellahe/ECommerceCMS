@@ -1,0 +1,11 @@
+:host { position: fixed; z-index: 70; top: 88px; inset-inline-end: 30px; width: min(390px, calc(100vw - 32px)); pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; border: 1px solid #dfe6e0; border-radius: 5px; color: #43564a; background: #fff; box-shadow: 0 8px 26px rgb(22 46 33 / 12%); font-size: 11px; pointer-events: auto; animation: toast-enter 180ms ease-out both; }
+.toast.success { border-color: #cfe5d4; color: #28603b; background: #f5fbf6; }
+.toast.error { border-color: #eed1ce; color: #9c3e36; background: #fff8f7; }
+.toast > svg { flex: 0 0 auto; }
+.toast span { flex: 1; line-height: 1.7; }
+.toast button { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 4px; color: inherit; background: transparent; cursor: pointer; }
+.toast button:hover { background: rgb(0 0 0 / 5%); }
+@keyframes toast-enter { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 520px) { :host { top: 74px; inset-inline-end: 16px; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

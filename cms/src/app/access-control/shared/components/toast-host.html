@@ -1,0 +1,13 @@
+@if (notifications.current(); as notification) {
+  <div class="toast" [class.success]="notification.kind === 'success'" [class.error]="notification.kind === 'error'" [attr.dir]="i18n.direction()" [attr.role]="notification.kind === 'error' ? 'alert' : 'status'" aria-live="polite">
+    @if (notification.kind === 'success') {
+      <svg lucideCheck [size]="17" aria-hidden="true"></svg>
+    } @else {
+      <svg lucideTriangleAlert [size]="17" aria-hidden="true"></svg>
+    }
+    <span>{{ notification.message }}</span>
+    <button type="button" [attr.aria-label]="i18n.text('close')" (click)="notifications.dismiss()">
+      <svg lucideX [size]="15" aria-hidden="true"></svg>
+    </button>
+  </div>
+}

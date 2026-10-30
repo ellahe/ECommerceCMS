@@ -1,0 +1,62 @@
+<div class="admin-layout" [class.sidebar-is-collapsed]="sidebarCollapsed()" [attr.lang]="i18n.language()" [attr.dir]="i18n.direction()">
+  <app-admin-sidebar
+    [language]="i18n.language()"
+    [mobileOpen]="mobileMenuOpen()"
+    (closeMobile)="closeMobileMenu()"
+    (collapsedChange)="setSidebarCollapsed($event)"
+  />
+
+  <main class="content-area">
+    <header class="topbar">
+      <div class="topbar-start">
+        <button class="mobile-menu-button" type="button" [attr.aria-label]="i18n.text('mobileMenu')" (click)="toggleMobileMenu()">
+          <svg lucideMenu [size]="19"></svg>
+        </button>
+        <div class="topbar-brand">
+          <span class="topbar-kicker">{{ i18n.text('adminKicker') }}</span>
+          <strong>{{ i18n.text('storeName') }}</strong>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="language-picker">
+          <span class="visually-hidden">{{ i18n.text('language') }}</span>
+          <select [value]="i18n.language()" (change)="changeLanguage($event)" [attr.aria-label]="i18n.text('language')">
+            <option value="en">{{ i18n.text('englishOption') }}</option>
+            <option value="fa">{{ i18n.text('persianOption') }}</option>
+            <option value="de">{{ i18n.text('germanOption') }}</option>
+          </select>
+        </label>
+        <button class="account-button" type="button" (click)="openLogin()">
+          <svg lucideCircleUserRound [size]="18"></svg>
+          <span>{{ i18n.text('login') }}</span>
+        </button>
+      </div>
+    </header>
+
+    <router-outlet />
+  </main>
+
+  @if (loginOpen()) {
+    <div class="modal-backdrop" (click)="closeLogin()">
+      <section class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="login-title" [attr.dir]="i18n.direction()" (click)="$event.stopPropagation()">
+        <button class="close-button" type="button" [attr.aria-label]="i18n.text('close')" (click)="closeLogin()">×</button>
+        <div class="dialog-mark" aria-hidden="true">C</div>
+        <p class="dialog-kicker">{{ i18n.text('accountKicker') }}</p>
+        <h2 id="login-title">{{ i18n.text('loginTitle') }}</h2>
+        <p class="dialog-copy">{{ i18n.text('loginDescription') }}</p>
+        <form class="login-form" (submit)="submitLogin($event)">
+          <label for="email">{{ i18n.text('email') }}</label>
+          <input id="email" name="email" type="email" autocomplete="email" [placeholder]="i18n.text('emailPlaceholder')" dir="ltr" required />
+          <label for="password">{{ i18n.text('password') }}</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" [placeholder]="i18n.text('passwordPlaceholder')" dir="ltr" required />
+          <button class="submit-button" type="submit">{{ i18n.text('submitLogin') }}</button>
+        </form>
+        @if (loginMessage()) {
+          <p class="login-message" role="status">{{ loginMessage() }}</p>
+        }
+      </section>
+    </div>
+  }
+  <app-toast-host />
+</div>

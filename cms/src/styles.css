@@ -1,0 +1,15 @@
+html,
+body {
+	min-width: 320px;
+	min-height: 100%;
+	margin: 0;
+}
+
+body {
+	background: #f3f5f2;
+}
+
+button,
+input {
+	font: inherit;
+}

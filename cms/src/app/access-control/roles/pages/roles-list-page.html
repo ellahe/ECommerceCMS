@@ -1,0 +1,82 @@
+<main class="access-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">{{ text('roles') }} / CMS</p>
+      <h1>{{ text('roleListTitle') }}</h1>
+      <p class="page-subtitle">{{ text('roleListSubtitle') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/roles/create" *appHasPermission="'Roles.Create'">
+      <svg lucidePlus [size]="17" aria-hidden="true"></svg>
+      {{ text('createRole') }}
+    </a>
+  </header>
+
+  <section class="list-panel" [attr.aria-label]="text('roleListTitle')">
+    <div class="filter-bar">
+      <label class="search-field">
+        <span class="visually-hidden">{{ text('search') }}</span>
+        <svg lucideSearch [size]="17" aria-hidden="true"></svg>
+        <input type="search" [value]="searchTerm()" [placeholder]="text('searchRolesPlaceholder')" (input)="updateSearch($event)" />
+      </label>
+      <span class="record-count">{{ roles().length }} {{ text('roles') }}</span>
+    </div>
+
+    @if (roles().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('roleName') }}</th>
+              <th>{{ text('description') }}</th>
+              <th>{{ text('assignedUsers') }}</th>
+              <th>{{ text('permissionCount') }}</th>
+              <th>{{ text('systemRole') }}</th>
+              <th><span class="visually-hidden">{{ text('actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (role of roles(); track role.id) {
+              <tr>
+                <td><strong class="role-name">{{ roleName(role) }}</strong></td>
+                <td><span class="role-description">{{ roleDescription(role) }}</span></td>
+                <td><span class="count-value">{{ assignedUsers(role) }}</span></td>
+                <td><span class="count-value">{{ role.permissions.length }}</span></td>
+                <td>
+                  <span class="role-type" [class.system-type]="role.isSystemRole" [class.custom-type]="!role.isSystemRole">
+                    @if (role.isSystemRole) { <svg lucideLockKeyhole [size]="13" aria-hidden="true"></svg> }
+                    {{ role.isSystemRole ? text('systemRole') : text('customRole') }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <a class="icon-action" [routerLink]="['/roles', role.id, 'edit']" *appHasPermission="'Roles.Edit'" [attr.aria-label]="text('editRole')" [title]="text('editRole')">
+                      <svg lucidePencil [size]="15" aria-hidden="true"></svg>
+                    </a>
+                    <button class="icon-action danger-action" type="button" *appHasPermission="'Roles.Delete'" [disabled]="role.isSystemRole" [attr.aria-label]="role.isSystemRole ? text('systemRoleProtected') : text('delete')" [title]="role.isSystemRole ? text('systemRoleProtected') : text('delete')" (click)="requestDelete(role)">
+                      <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-icon"><svg lucideLockKeyhole [size]="22" aria-hidden="true"></svg></span>
+        <h2>{{ text('noRolesMatch') }}</h2>
+      </div>
+    }
+  </section>
+
+  <app-confirm-dialog
+    [open]="pendingDelete() !== null"
+    [title]="text('delete')"
+    [message]="text('confirmDeleteRole')"
+    [cancelLabel]="text('cancelAction')"
+    [confirmLabel]="text('delete')"
+    (dismiss)="pendingDelete.set(null)"
+    (confirm)="confirmDelete()"
+  />
+</main>

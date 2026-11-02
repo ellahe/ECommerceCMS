@@ -220,7 +220,13 @@ const requiredPermissionById: Record<string, string> = {
 
 const routePathById: Record<string, string> = {
   adminUsers: '/users',
-  roles: '/roles'
+  roles: '/roles',
+  orders: '/orders',
+  allOrders: '/orders',
+  pendingOrders: '/orders/pending',
+  completedOrders: '/orders/completed',
+  cancelledOrders: '/orders/cancelled',
+  returnsRefunds: '/orders/returns'
 };
 
 const addAccessMetadata = (item: AdminMenuItem): AdminMenuItem => ({

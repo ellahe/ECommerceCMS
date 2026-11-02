@@ -1,0 +1,109 @@
+<main class="inventory-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">{{ text('inventory') }}</p>
+      <h1>{{ text('title') }}</h1>
+      <p class="page-subtitle">{{ text('subtitle') }}</p>
+    </div>
+  </header>
+
+  <section class="summary-grid" [attr.aria-label]="text('title')">
+    <article class="summary-card">
+      <span class="summary-icon product-icon"><svg lucidePackage [size]="18" aria-hidden="true"></svg></span>
+      <div><p>{{ text('totalProducts') }}</p><strong>{{ stockNumber(totalProducts()) }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon stock-icon"><svg lucideBoxes [size]="18" aria-hidden="true"></svg></span>
+      <div><p>{{ text('totalStock') }}</p><strong>{{ stockNumber(totalStockQuantity()) }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon low-icon"><svg lucideTriangleAlert [size]="18" aria-hidden="true"></svg></span>
+      <div><p>{{ text('lowStockProducts') }}</p><strong>{{ stockNumber(lowStockCount()) }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon empty-icon"><svg lucidePackage [size]="18" aria-hidden="true"></svg></span>
+      <div><p>{{ text('outOfStockProducts') }}</p><strong>{{ stockNumber(outOfStockCount()) }}</strong></div>
+    </article>
+  </section>
+
+  <section class="inventory-panel" [attr.aria-label]="text('title')">
+    <div class="filter-bar">
+      <label class="search-field">
+        <span class="visually-hidden">{{ text('searchLabel') }}</span>
+        <svg lucideSearch [size]="17" aria-hidden="true"></svg>
+        <input type="search" [value]="searchTerm()" [placeholder]="text('searchPlaceholder')" (input)="updateSearch($event)" />
+      </label>
+      <label class="filter-field">
+        <span>{{ text('categoryFilter') }}</span>
+        <select [value]="categoryFilter()" (change)="updateCategory($event)">
+          <option value="all">{{ text('allCategories') }}</option>
+          @for (category of categories; track category.id) {
+            <option [value]="category.id">{{ category.name[i18n.language()] }}</option>
+          }
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>{{ text('statusFilter') }}</span>
+        <select [value]="statusFilter()" (change)="updateStatus($event)">
+          <option value="all">{{ text('allStatuses') }}</option>
+          <option value="in-stock">{{ text('inStock') }}</option>
+          <option value="low-stock">{{ text('lowStock') }}</option>
+          <option value="out-of-stock">{{ text('outOfStock') }}</option>
+        </select>
+      </label>
+      @if (searchTerm() || categoryFilter() !== 'all' || statusFilter() !== 'all') {
+        <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+      }
+    </div>
+
+    @if (filteredRows().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('product') }}</th>
+              <th>{{ text('sku') }}</th>
+              <th>{{ text('category') }}</th>
+              <th>{{ text('availableStock') }}</th>
+              <th>{{ text('status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filteredRows(); track row.product.id) {
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    @if (imageUrl(row); as url) {
+                      <img class="product-image" [src]="url" [alt]="row.product.name" />
+                    } @else {
+                      <span class="product-image image-placeholder" [attr.aria-label]="text('noImage')"><svg lucidePackage [size]="17" aria-hidden="true"></svg></span>
+                    }
+                    <strong>{{ row.product.name }}</strong>
+                  </div>
+                </td>
+                <td><span class="sku-cell" dir="ltr">{{ row.product.sku }}</span></td>
+                <td>{{ categoryName(row.product.categoryId) }}</td>
+                <td class="stock-value">{{ stockNumber(row.availableStock) }}</td>
+                <td>
+                  @switch (row.status) {
+                    @case ('in-stock') { <span class="status-pill status-in-stock"><i></i>{{ text('inStock') }}</span> }
+                    @case ('low-stock') { <span class="status-pill status-low-stock"><i></i>{{ text('lowStock') }}</span> }
+                    @case ('out-of-stock') { <span class="status-pill status-out-of-stock"><i></i>{{ text('outOfStock') }}</span> }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-state-icon"><svg lucidePackageSearch [size]="23" aria-hidden="true"></svg></span>
+        <h2>{{ hasProducts() ? text('noResults') : text('noProducts') }}</h2>
+        @if (hasProducts()) {
+          <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+        }
+      </div>
+    }
+  </section>
+</main>

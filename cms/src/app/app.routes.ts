@@ -3,6 +3,8 @@ import { ADMIN_MENU, type AdminMenuItem } from './navigation/admin-menu.config';
 import { AdminPage } from './pages/admin-page';
 import { AddProductPage } from './products/add-product-page';
 import { ProductListPage } from './products/product-list-page';
+import { OrdersListPage } from './orders/orders-list-page';
+import { OrderFormPage } from './orders/order-form-page';
 import { permissionGuard } from './access-control/guards/permission.guard';
 import { AccessDeniedPage } from './access-control/shared/pages/access-denied-page';
 import { UsersListPage } from './access-control/users/pages/users-list-page';
@@ -12,7 +14,9 @@ import { RoleFormPage } from './access-control/roles/pages/role-form-page';
 
 const pageRoute = (item: AdminMenuItem): Route => ({
 	path: item.path ?? '',
-	component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : AdminPage,
+	...(item.id === 'productStock'
+		? { loadComponent: () => import('./inventory/stock-overview-page').then(module => module.StockOverviewPage) }
+		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : AdminPage }),
 	...(item.requiredPermission ? { canActivate: [permissionGuard] } : {}),
 	...(item.path ? {} : { pathMatch: 'full' as const }),
 	data: { menuId: item.id, menuLabel: item.label, permission: item.requiredPermission }
@@ -27,6 +31,13 @@ export const routes: Routes = [
 	{ path: 'roles/create', component: RoleFormPage, canActivate: [permissionGuard], data: { permission: 'Roles.Create' } },
 	{ path: 'roles/:id/edit', component: RoleFormPage, canActivate: [permissionGuard], data: { permission: 'Roles.Edit' } },
 	{ path: 'products/:id/edit', component: AddProductPage, canActivate: [permissionGuard], data: { permission: 'Products.Edit' } },
+	{ path: 'orders', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View' } },
+	{ path: 'orders/pending', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View', statusFilter: 'pending' } },
+	{ path: 'orders/completed', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View', statusFilter: 'completed' } },
+	{ path: 'orders/cancelled', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View', statusFilter: 'cancelled' } },
+	{ path: 'orders/returns', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View', statusFilter: 'refunded' } },
+	{ path: 'orders/create', component: OrderFormPage, canActivate: [permissionGuard], data: { permission: 'Orders.Edit' } },
+	{ path: 'orders/:id/edit', component: OrderFormPage, canActivate: [permissionGuard], data: { permission: 'Orders.Edit' } },
 	...ADMIN_MENU.flatMap(item => {
 		if (!item.children?.length) {
 			if (item.routePath) return [];

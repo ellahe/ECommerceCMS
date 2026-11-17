@@ -48,7 +48,8 @@
   border-radius: 12px 12px 12px 4px;
   color: #172a24;
   background: #b7dcc4;
-  font-family: Georgia, serif;
+ font-family: Arial, sans-serif;
+font-variant-numeric: tabular-nums;
   font-size: 21px;
   font-weight: 700;
 }
@@ -61,7 +62,7 @@
   gap: 3px;
 }
 
-.brand-copy strong { font-family: Georgia, serif; font-size: 17px; font-weight: 700; }
+.brand-copy strong { font-family: Arial, sans-serif; font-size: 17px; font-weight: 700; }
 .brand-copy small { color: #9eafa7; font: 9px Arial, sans-serif; letter-spacing: 0.7px; white-space: nowrap; }
 
 .collapse-button {

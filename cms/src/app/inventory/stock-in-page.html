@@ -1,0 +1,134 @@
+<main class="stock-in-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" [attr.aria-label]="text('stockInTitle')"><a routerLink="/inventory/stock">{{ text('inventory') }}</a><span>/</span><span>{{ text('stockInTitle') }}</span></nav>
+      <h1>{{ text('stockInTitle') }}</h1>
+      <p class="page-subtitle">{{ text('stockInSubtitle') }}</p>
+    </div>
+  </header>
+
+  <form class="stock-in-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucidePackagePlus [size]="18" aria-hidden="true"></svg></span>
+        <div>
+          <h2>{{ isEditing() ? text('editTransaction') : text('stockInTitle') }}</h2>
+          <p>{{ text('product') }}, {{ text('quantity') }}</p>
+        </div>
+      </header>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="stock-in-product">{{ text('selectProduct') }} <b>*</b></label>
+          <div class="select-wrap">
+            <select id="stock-in-product" formControlName="productId" [disabled]="isEditing()">
+              <option value="">{{ text('selectProduct') }}</option>
+              @for (product of trackableProducts(); track product.id) {
+                <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
+              }
+            </select>
+            <svg lucideArrowDownToLine [size]="15" aria-hidden="true"></svg>
+          </div>
+          @if (hasError('productId', 'required')) { <small class="field-error">{{ text('productRequired') }}</small> }
+        </div>
+        <div class="field">
+          <label for="stock-in-quantity">{{ text('quantity') }} <b>*</b></label>
+          <input id="stock-in-quantity" type="number" min="1" step="1" formControlName="quantity" inputmode="numeric" dir="ltr" />
+          @if (hasError('quantity', 'required')) { <small class="field-error">{{ text('quantityRequired') }}</small> }
+          @else if (hasError('quantity', 'min')) { <small class="field-error">{{ text('quantityMin') }}</small> }
+        </div>
+        <div class="field">
+          <label for="stock-in-unit-cost">{{ text('unitCost') }}</label>
+          <input id="stock-in-unit-cost" type="number" min="0" step="any" formControlName="unitCost" inputmode="decimal" dir="ltr" [placeholder]="text('unitCostPlaceholder')" />
+          @if (hasError('unitCost', 'min')) { <small class="field-error">{{ text('stockInError') }}</small> }
+        </div>
+        <div class="field">
+          <label for="stock-in-reference">{{ text('referenceNumber') }}</label>
+          <input id="stock-in-reference" type="text" formControlName="reference" [placeholder]="text('referencePlaceholder')" />
+        </div>
+        <div class="field notes-field">
+          <label for="stock-in-notes">{{ text('notes') }}</label>
+          <textarea id="stock-in-notes" formControlName="notes" rows="3" [placeholder]="text('notesPlaceholder')"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <footer class="form-actions">
+      @if (isEditing()) {
+        <button class="cancel-button" type="button" (click)="cancelEdit()"><svg lucideX [size]="16" aria-hidden="true"></svg>{{ text('actionCancel') }}</button>
+        <button class="save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('actionUpdate') }}</button>
+      } @else {
+        <a class="cancel-button" routerLink="/inventory/stock">{{ text('cancel') }}</a>
+        <button class="save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('recordStockIn') }}</button>
+      }
+    </footer>
+  </form>
+
+  @if (transactions().length) {
+    <section class="transactions-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideClock [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('transactions') }}</h2><p>{{ text('transactionProduct') }} · {{ text('transactionQuantity') }}</p></div>
+      </header>
+
+      <div class="filter-chips">
+        <button class="filter-chip" [class.active]="statusFilter() === 'all'" (click)="setStatusFilter('all')">{{ text('filterAll') }}</button>
+        <button class="filter-chip" [class.active]="statusFilter() === 'draft'" (click)="setStatusFilter('draft')">{{ text('filterDraft') }}</button>
+        <button class="filter-chip" [class.active]="statusFilter() === 'pending'" (click)="setStatusFilter('pending')">{{ text('filterPending') }}</button>
+        <button class="filter-chip" [class.active]="statusFilter() === 'rejected'" (click)="setStatusFilter('rejected')">{{ text('filterRejected') }}</button>
+        <button class="filter-chip" [class.active]="statusFilter() === 'approved'" (click)="setStatusFilter('approved')">{{ text('filterApproved') }}</button>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('transactionDate') }}</th>
+              <th>{{ text('transactionProduct') }}</th>
+              <th>{{ text('sku') }}</th>
+              <th>{{ text('transactionQuantity') }}</th>
+              <th>{{ text('unitCost') }}</th>
+              <th>{{ text('transactionReference') }}</th>
+              <th>{{ text('transactionStatus') }}</th>
+              <th style="text-align: center">{{ text('actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (transaction of filteredTransactions(); track trackByTransaction($index, transaction)) {
+              <tr>
+                <td>{{ formatDate(transaction.createdAt) }}</td>
+                <td>{{ transaction.productName }}</td>
+                <td class="sku-cell" dir="ltr">{{ transaction.sku }}</td>
+                <td class="stock-value">{{ formatNumber(transaction.quantity) }}</td>
+                <td class="stock-value">{{ formatNumber(transaction.unitCost) }}</td>
+                <td class="sku-cell" dir="ltr">{{ transaction.reference || '—' }}</td>
+                <td><span class="status-badge {{ statusBadgeClass(transaction.status) }}">{{ statusLabel(transaction.status) }}</span></td>
+                <td class="actions-cell" style="text-align: center">
+                  @if (transaction.status === 'approved') {
+                    <span class="locked-hint">{{ text('transactionEditLocked') }}</span>
+                  } @else {
+                    <button class="action-button edit-button" type="button" (click)="startEdit(transaction)" [title]="text('actionEdit')"><svg lucideEdit [size]="14" aria-hidden="true"></svg></button>
+                    <button class="action-button approve-button" type="button" (click)="approveTransaction(transaction.id)" [title]="text('actionApprove')"><svg lucideCheckCircle [size]="14" aria-hidden="true"></svg></button>
+                    @if (transaction.status === 'draft' || transaction.status === 'pending') {
+                      <button class="action-button reject-button" type="button" (click)="rejectTransaction(transaction.id)" [title]="text('actionReject')"><svg lucideX [size]="14" aria-hidden="true"></svg></button>
+                    }
+                    @if (transaction.status === 'draft' || transaction.status === 'rejected') {
+                      <button class="action-button submit-button" type="button" (click)="submitForApproval(transaction.id)" [title]="text('actionSubmit')"><svg lucidePlay [size]="14" aria-hidden="true"></svg></button>
+                    }
+                    @if (transaction.status === 'pending' || transaction.status === 'rejected') {
+                      <button class="action-button reopen-button" type="button" (click)="reopenTransaction(transaction.id)" [title]="text('actionReopen')"><svg lucideRefreshCcw [size]="14" aria-hidden="true"></svg></button>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><svg lucideClock [size]="22" aria-hidden="true"></svg></span>
+      <h2>{{ text('noTransactions') }}</h2>
+    </div>
+  }
+</main>

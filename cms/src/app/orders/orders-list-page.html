@@ -1,0 +1,144 @@
+<main class="orders-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" [attr.aria-label]="text('title')"><a routerLink="/">CMS</a><span>/</span><span>{{ text('title') }}</span></nav>
+      <h1>{{ text('title') }}</h1>
+      <p>{{ text('subtitle') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/orders/create" *appHasPermission="'Orders.Edit'"><svg lucidePlus [size]="17" aria-hidden="true"></svg>{{ text('addOrder') }}</a>
+  </header>
+
+  <section class="orders-panel" [attr.aria-label]="text('title')">
+    <div class="filter-bar">
+      <label class="search-field">
+        <span class="visually-hidden">{{ text('searchLabel') }}</span>
+        <svg lucideSearch [size]="17" aria-hidden="true"></svg>
+        <input type="search" [value]="searchTerm()" [placeholder]="text('searchPlaceholder')" (input)="updateSearch($event)" />
+      </label>
+      <label class="filter-field">
+        <span>{{ text('statusFilter') }}</span>
+        <select [value]="statusFilter()" (change)="updateStatusFilter($event)">
+          <option value="all">{{ text('allStatuses') }}</option>
+          <option value="pending">{{ text('pending') }}</option>
+          <option value="processing">{{ text('processing') }}</option>
+          <option value="completed">{{ text('completed') }}</option>
+          <option value="cancelled">{{ text('cancelled') }}</option>
+          <option value="refunded">{{ text('refunded') }}</option>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>{{ text('paymentFilter') }}</span>
+        <select [value]="paymentFilter()" (change)="updatePaymentFilter($event)">
+          <option value="all">{{ text('allPayments') }}</option>
+          <option value="pending">{{ text('pending') }}</option>
+          <option value="paid">{{ text('paid') }}</option>
+          <option value="failed">{{ text('failed') }}</option>
+          <option value="refunded">{{ text('refunded') }}</option>
+        </select>
+      </label>
+      @if (searchTerm() || statusFilter() !== 'all' || paymentFilter() !== 'all') {
+        <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+      }
+    </div>
+
+    @if (visibleOrders().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('orderNumber') }}</th>
+              <th>{{ text('customer') }}</th>
+              <th>{{ text('createdAt') }}</th>
+              <th>{{ text('items') }}</th>
+              <th>{{ text('total') }}</th>
+              <th>{{ text('paymentStatus') }}</th>
+              <th>{{ text('orderStatus') }}</th>
+              <th><span class="visually-hidden">{{ text('actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of visibleOrders(); track order.id) {
+              <tr>
+                <td><button class="order-number" type="button" (click)="selectedOrder.set(order)">#{{ order.orderNumber }}</button></td>
+                <td><div class="customer-cell"><strong>{{ order.customerName }}</strong><small dir="ltr">{{ order.email }}</small></div></td>
+                <td class="date-cell">{{ formatDate(order.createdAt) }}</td>
+                <td><span class="item-count"><svg lucidePackage [size]="14" aria-hidden="true"></svg>{{ itemCount(order) }}</span></td>
+                <td class="total-cell">{{ formatMoney(order.total, order.currency) }}</td>
+                <td><span class="state-pill" [class.state-success]="order.paymentStatus === 'paid'" [class.state-warning]="order.paymentStatus === 'pending'" [class.state-danger]="order.paymentStatus === 'failed' || order.paymentStatus === 'refunded'">{{ paymentStatusLabel(order.paymentStatus) }}</span></td>
+                <td class="status-cell">
+                  @if (canEditOrders()) {
+                    <label class="visually-hidden" [for]="'order-status-' + order.id">{{ text('orderStatus') }}</label>
+                    <select class="status-select" [id]="'order-status-' + order.id" [value]="order.status" (change)="updateStatus(order, $event)">
+                      <option value="pending">{{ text('pending') }}</option>
+                      <option value="processing">{{ text('processing') }}</option>
+                      <option value="completed">{{ text('completed') }}</option>
+                      <option value="cancelled">{{ text('cancelled') }}</option>
+                      <option value="refunded">{{ text('refunded') }}</option>
+                    </select>
+                  } @else {
+                    <span class="state-pill" [class.state-success]="order.status === 'completed'" [class.state-warning]="order.status === 'pending' || order.status === 'processing'" [class.state-danger]="order.status === 'cancelled' || order.status === 'refunded'">{{ orderStatusLabel(order.status) }}</span>
+                  }
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-action" type="button" [attr.aria-label]="text('view')" [title]="text('view')" (click)="selectedOrder.set(order)"><svg lucideEye [size]="16" aria-hidden="true"></svg></button>
+                    <a class="icon-action" [routerLink]="['/orders', order.id, 'edit']" *appHasPermission="'Orders.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')"><svg lucidePencil [size]="15" aria-hidden="true"></svg></a>
+                    <button class="icon-action danger-action" type="button" *appHasPermission="'Orders.Cancel'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="pendingDelete.set(order)"><svg lucideTrash2 [size]="15" aria-hidden="true"></svg></button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-icon"><svg lucidePackage [size]="23" aria-hidden="true"></svg></span>
+        <h2>{{ orders().length ? text('emptyTitle') : text('noOrders') }}</h2>
+        @if (orders().length) {
+          <p>{{ text('emptyDescription') }}</p>
+          <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+        } @else {
+          <a class="primary-action" routerLink="/orders/create" *appHasPermission="'Orders.Edit'"><svg lucidePlus [size]="16" aria-hidden="true"></svg>{{ text('addOrder') }}</a>
+        }
+      </div>
+    }
+
+    <footer class="pagination-bar">
+      <span>{{ text('showing') }} {{ firstVisible() }}–{{ lastVisible() }} {{ text('of') }} {{ filteredOrders().length }}</span>
+      <div class="pagination-controls">
+        <button type="button" [disabled]="page() <= 1" [attr.aria-label]="text('previous')" (click)="goToPage(page() - 1)">‹</button>
+        <span>{{ text('page') }} {{ page() }} / {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() >= totalPages()" [attr.aria-label]="text('next')" (click)="goToPage(page() + 1)">›</button>
+      </div>
+    </footer>
+  </section>
+
+  @if (selectedOrder(); as order) {
+    <div class="details-backdrop" (click)="selectedOrder.set(null)">
+      <section class="details-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('detailsTitle')" [attr.dir]="i18n.direction()" (click)="$event.stopPropagation()">
+        <header><div><h2>#{{ order.orderNumber }}</h2><p>{{ order.customerName }}</p></div><button class="icon-action" type="button" [attr.aria-label]="text('close')" (click)="selectedOrder.set(null)">×</button></header>
+        <dl>
+          <div><dt>{{ text('customer') }}</dt><dd>{{ order.customerName }}<span dir="ltr">{{ order.email }}</span><span dir="ltr">{{ order.phoneNumber }}</span></dd></div>
+          <div><dt>{{ text('createdAt') }}</dt><dd>{{ formatDate(order.createdAt) }}</dd></div>
+          <div><dt>{{ text('orderItems') }}</dt><dd class="order-item-list">@for (item of order.items; track item.productId) { <span>{{ item.productName }} × {{ item.quantity }}</span> }</dd></div>
+          <div><dt>{{ text('subtotal') }}</dt><dd>{{ formatMoney(order.subtotal, order.currency) }}</dd></div>
+          <div><dt>{{ text('shippingCost') }}</dt><dd>{{ formatMoney(order.shippingCost, order.currency) }}</dd></div>
+          <div><dt>{{ text('total') }}</dt><dd class="details-total">{{ formatMoney(order.total, order.currency) }}</dd></div>
+          <div><dt>{{ text('shippingAddress') }}</dt><dd>{{ order.shippingAddress || '—' }}</dd></div>
+          @if (order.note) { <div><dt>{{ text('note') }}</dt><dd>{{ order.note }}</dd></div> }
+        </dl>
+      </section>
+    </div>
+  }
+
+  <app-confirm-dialog
+    [open]="pendingDelete() !== null"
+    [title]="text('confirmDeleteTitle')"
+    [message]="text('confirmDeleteMessage')"
+    [cancelLabel]="text('cancelAction')"
+    [confirmLabel]="text('confirmDelete')"
+    (dismiss)="pendingDelete.set(null)"
+    (confirm)="confirmDelete()"
+  />
+</main>

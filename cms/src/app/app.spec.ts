@@ -214,4 +214,36 @@ describe('App', () => {
     fixture.detectChanges();
     expect(compiled.querySelector('.selected-counter strong')?.textContent).toBe('0');
   });
+
+  it('should route the Orders submenu to its status-filtered list and create form', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/orders/pending');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Orders');
+    expect(compiled.querySelector<HTMLSelectElement>('.filter-field select')?.value).toBe('pending');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/orders/pending');
+
+    await router.navigateByUrl('/orders/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create order');
+    expect(compiled.querySelectorAll('.line-item')).toHaveLength(1);
+  });
+
+  it('should lazy-load Stock Overview from the existing Inventory menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/inventory/stock');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Stock overview');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/inventory/stock');
+    expect(compiled.querySelectorAll('.summary-card')).toHaveLength(4);
+  });
 });

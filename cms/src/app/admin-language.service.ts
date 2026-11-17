@@ -36,8 +36,7 @@ type ShellCopyKey =
   | 'totalOrders'
   | 'netSales'
   | 'activeProducts'
-  | 'customers'
-  | 'noData';
+  | 'customers';
 
 const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
   en: {
@@ -48,10 +47,10 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     germanOption: 'German',
     adminKicker: 'COMMERCE / CMS',
     brandSubtitle: 'COMMERCE CONTROL',
-    storeName: 'Merchant Studio',
+    storeName: 'Simple Studio',
     workspaceSubtitle: 'Commerce workspace',
     storeManagement: 'STORE MANAGEMENT',
-    administrator: 'Alex Morgan',
+    administrator: 'Manager',
     administratorRole: 'Store administrator',
     online: 'Online',
     language: 'Language',
@@ -75,8 +74,7 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     totalOrders: 'Total orders',
     netSales: 'Net sales',
     activeProducts: 'Active products',
-    customers: 'Customers',
-    noData: 'No data connected'
+    customers: 'Customers'
   },
   fa: {
     navigation: 'ناوبری اصلی',
@@ -113,8 +111,7 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     totalOrders: 'مجموع سفارش‌ها',
     netSales: 'فروش خالص',
     activeProducts: 'محصولات فعال',
-    customers: 'مشتریان',
-    noData: 'داده‌ای متصل نیست'
+    customers: 'مشتریان'
   },
   de: {
     navigation: 'Hauptnavigation',
@@ -127,7 +124,7 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     storeName: 'Shop-Verwaltung',
     workspaceSubtitle: 'Commerce-Arbeitsbereich',
     storeManagement: 'SHOP-VERWALTUNG',
-    administrator: 'Alex Morgan',
+    administrator: 'Manager',
     administratorRole: 'Shop-Administrator',
     online: 'Online',
     language: 'Sprache',
@@ -151,8 +148,7 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     totalOrders: 'Bestellungen gesamt',
     netSales: 'Nettoumsatz',
     activeProducts: 'Aktive Produkte',
-    customers: 'Kunden',
-    noData: 'Keine Daten verbunden'
+    customers: 'Kunden'
   }
 };
 

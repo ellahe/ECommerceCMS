@@ -63,8 +63,8 @@
             <tr>
               <th>{{ text('product') }}</th>
               <th>{{ text('sku') }}</th>
-              <th>{{ text('category') }}</th>
               <th>{{ text('availableStock') }}</th>
+              <th>{{ text('minimumStock') }}</th>
               <th>{{ text('status') }}</th>
             </tr>
           </thead>
@@ -82,8 +82,8 @@
                   </div>
                 </td>
                 <td><span class="sku-cell" dir="ltr">{{ row.product.sku }}</span></td>
-                <td>{{ categoryName(row.product.categoryId) }}</td>
                 <td class="stock-value">{{ stockNumber(row.availableStock) }}</td>
+                <td class="stock-value">{{ stockNumber(row.product.inventory?.minimumQuantity ?? null) }}</td>
                 <td>
                   @switch (row.status) {
                     @case ('in-stock') { <span class="status-pill status-in-stock"><i></i>{{ text('inStock') }}</span> }

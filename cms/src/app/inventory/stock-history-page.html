@@ -1,0 +1,124 @@
+<main class="stock-history-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" [attr.aria-label]="text('stockHistoryTitle')"><a routerLink="/inventory/stock">{{ text('inventory') }}</a><span>/</span><span>{{ text('stockHistoryTitle') }}</span></nav>
+      <h1>{{ text('stockHistoryTitle') }}</h1>
+      <p class="page-subtitle">{{ text('stockHistorySubtitle') }}</p>
+    </div>
+  </header>
+
+  <section class="filters-section">
+    <div class="filter-row">
+      <div class="filter-field">
+        <label>{{ text('filterType') }}</label>
+        <select [ngModel]="typeFilter()" (ngModelChange)="setTypeFilter($event)">
+          <option value="all">{{ text('filterAll') }}</option>
+          <option value="stock-in">{{ text('stockInTitle') }}</option>
+          <option value="stock-out">{{ text('stockOutTitle') }}</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>{{ text('transactionStatus') }}</label>
+        <select [ngModel]="statusFilter()" (ngModelChange)="setStatusFilter($event)">
+          <option value="all">{{ text('filterAll') }}</option>
+          <option value="draft">{{ text('statusDraft') }}</option>
+          <option value="pending">{{ text('statusPending') }}</option>
+          <option value="rejected">{{ text('statusRejected') }}</option>
+          <option value="approved">{{ text('statusApproved') }}</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>{{ text('filterProduct') }}</label>
+        <select [ngModel]="productFilter()" (ngModelChange)="setProductFilter($event)">
+          <option value="">{{ text('filterAllProducts') }}</option>
+          @for (product of productOptions(); track product.id) {
+            <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>{{ text('filterDateFrom') }}</label>
+        <input type="date" [ngModel]="dateFrom()" (ngModelChange)="setDateFrom($event)" />
+      </div>
+      <div class="filter-field">
+        <label>{{ text('filterDateTo') }}</label>
+        <input type="date" [ngModel]="dateTo()" (ngModelChange)="setDateTo($event)" />
+      </div>
+      <div class="filter-field search-field">
+        <label>{{ text('search') }}</label>
+        <div class="search-wrap">
+          <input type="text" [ngModel]="searchTerm()" (ngModelChange)="setSearch($event)" [placeholder]="text('searchPlaceholder')" />
+          <svg lucideSearch [size]="14" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="filter-field actions">
+        <button class="clear-button" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="summary-cards">
+    <div class="summary-card">
+      <span class="summary-label">{{ text('totalTransactions') }}</span>
+      <span class="summary-value">{{ allTransactions().length }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">{{ text('pendingTransactions') }}</span>
+      <span class="summary-value">{{ stockInService.pendingTransactions() + stockOutService.pendingTransactions() }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">{{ text('approvedTransactions') }}</span>
+      <span class="summary-value">{{ stockInService.approvedTransactions() + stockOutService.approvedTransactions() }}</span>
+    </div>
+  </div>
+
+  @if (allTransactions().length) {
+    <section class="transactions-section">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('transactionId') }}</th>
+              <th>{{ text('transactionDate') }}</th>
+              <th>{{ text('transactionProduct') }}</th>
+              <th>{{ text('sku') }}</th>
+              <th>{{ text('transactionType') }}</th>
+              <th>{{ text('transactionQuantity') }}</th>
+              <th>{{ text('transactionReference') }}</th>
+              <th>{{ text('transactionStatus') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of paginatedTransactions(); track trackByTransaction($index, row)) {
+              <tr [class.approved-row]="isApproved(row.status)">
+                <td class="id-cell" dir="ltr">{{ row.id.slice(0, 8) }}...</td>
+                <td>{{ formatDate(row.date) }}</td>
+                <td>{{ row.product }}</td>
+                <td class="sku-cell" dir="ltr">{{ row.sku }}</td>
+                <td><span class="type-badge {{ typeBadgeClass(row.type) }}">{{ typeLabel(row.type) }}</span></td>
+                <td class="stock-value">{{ formatNumber(row.quantity) }}</td>
+                <td class="ref-cell" dir="ltr">{{ row.reference || '—' }}</td>
+                <td><span class="status-badge {{ statusBadgeClass(row.status) }}">{{ statusLabel(row.status) }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPages() > 1) {
+        <div class="pagination">
+          <button class="page-button" [class.active]="page() === 1" [disabled]="page() === 1" (click)="goToPage(1)">{{ text('pageFirst') }}</button>
+          <button class="page-button" [class.active]="page() === 1" [disabled]="page() === 1" (click)="goToPage(page() - 1)">{{ text('pagePrevious') }}</button>
+          <span class="page-info">{{ page() }} / {{ totalPages() }}</span>
+          <button class="page-button" [class.active]="page() === totalPages()" [disabled]="page() === totalPages()" (click)="goToPage(page() + 1)">{{ text('pageNext') }}</button>
+          <button class="page-button" [class.active]="page() === totalPages()" [disabled]="page() === totalPages()" (click)="goToPage(totalPages())">{{ text('pageLast') }}</button>
+        </div>
+      }
+    </section>
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><svg lucideClock [size]="22" aria-hidden="true"></svg></span>
+      <h2>{{ text('noTransactions') }}</h2>
+    </div>
+  }
+</main>

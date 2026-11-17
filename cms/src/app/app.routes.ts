@@ -16,6 +16,12 @@ const pageRoute = (item: AdminMenuItem): Route => ({
 	path: item.path ?? '',
 	...(item.id === 'productStock'
 		? { loadComponent: () => import('./inventory/stock-overview-page').then(module => module.StockOverviewPage) }
+		: item.id === 'stockIn'
+		? { loadComponent: () => import('./inventory/stock-in-page').then(module => module.StockInPage) }
+		: item.id === 'stockOut'
+		? { loadComponent: () => import('./inventory/stock-out-page').then(module => module.StockOutPage) }
+		: item.id === 'stockHistory'
+		? { loadComponent: () => import('./inventory/stock-history-page').then(module => module.StockHistoryPage) }
 		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : AdminPage }),
 	...(item.requiredPermission ? { canActivate: [permissionGuard] } : {}),
 	...(item.path ? {} : { pathMatch: 'full' as const }),

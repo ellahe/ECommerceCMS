@@ -65,4 +65,25 @@ describe('StockOverviewPage', () => {
     expect(page.stockStatus(outOfStockProduct!)).toBe('out-of-stock');
     expect(page.stockStatus(availableProduct!)).toBe('in-stock');
   });
+
+  it('renders a Minimum stock column header and the minimum quantity for each product row', async () => {
+    const fixture = await createPage();
+    const page = fixture.componentInstance as unknown as {
+      filteredRows: () => Array<{ product: { inventory: { minimumQuantity: number | null } | null } }>;
+    };
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('thead')?.textContent).toContain('Minimum stock');
+
+    const rows = compiled.querySelectorAll('tbody tr');
+    expect(rows.length).toBe(page.filteredRows().length);
+
+    rows.forEach((row, index) => {
+      const expectedMin = page.filteredRows()[index].product.inventory?.minimumQuantity ?? null;
+      const stockCells = row.querySelectorAll('.stock-value');
+      const minimumStockCell = stockCells[1];
+      const expectedText = expectedMin === null ? '—' : new Intl.NumberFormat('en-US').format(expectedMin);
+      expect(minimumStockCell?.textContent?.trim()).toBe(expectedText);
+    });
+  });
 });

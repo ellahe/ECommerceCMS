@@ -15,8 +15,7 @@
             <span>{{ metric.label }}</span>
             <span class="metric-icon"><ng-container [ngComponentOutlet]="metric.icon" [ngComponentOutletInputs]="iconInputs" /></span>
           </div>
-          <strong>—</strong>
-          <small>{{ i18n.text('noData') }}</small>
+          <strong>{{ metric.value }}</strong>
         </article>
       }
     </section>

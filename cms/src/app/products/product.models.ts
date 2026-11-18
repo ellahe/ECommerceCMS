@@ -49,3 +49,4 @@ export interface Product {
 }
 
 export type ProductDraft = Omit<Product, 'id'>;
+export type CategoryDraft = Omit<Category, 'id'>;

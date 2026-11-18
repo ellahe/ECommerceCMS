@@ -167,13 +167,14 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/access-control/services/users.service.ts` | User CRUD + computed users from records + roles |
 | `cms/src/app/access-control/services/roles.service.ts` | Role CRUD + signal state (`MOCK_ROLES`) |
 | `cms/src/app/inventory/stock-in.service.ts` | Stock-in transaction recording + product stock increase |
+| `cms/src/app/categories/categories.service.ts` | Category CRUD + signal state seeded from `PRODUCT_CATEGORIES` |
 | `cms/src/app/access-control/services/notification.service.ts` | Toast notifications (success/error/info) |
 | `cms/src/app/access-control/services/permission.service.ts` | Permission checks from mock user's roles |
 
 ### Models
 | File | Contents |
 |------|----------|
-| `cms/src/app/products/product.models.ts` | `Product`, `ProductInventory`, `Category`, `Brand`, `Warehouse`, `ProductDraft`, `ProductType`, `StockStatus`, `PublicationStatus`, `CurrencyCode` |
+| `cms/src/app/products/product.models.ts` | `Product`, `ProductInventory`, `Category`, `Brand`, `Warehouse`, `ProductDraft`, `CategoryDraft`, `ProductType`, `StockStatus`, `PublicationStatus`, `CurrencyCode` |
 | `cms/src/app/orders/order.models.ts` | `Order`, `OrderItem`, `OrderDraft`, `OrderStatus`, `PaymentStatus` |
 | `cms/src/app/access-control/models/access-control.models.ts` | `User`, `UserRecord`, `UserDraft`, `Role`, `Permission`, `RoleDraft`, `LocalizedText` |
 | `cms/src/app/inventory/inventory.models.ts` | `StockOverviewRow`, `StockOverviewStatus`, `StockInTransaction` |
@@ -203,6 +204,7 @@ Shown when the `permissionGuard` blocks navigation.
 - `cms/src/app/app.spec.ts` — shell navigation, language switching, product catalog, users/roles routing, orders, stock overview route
 - `cms/src/app/inventory/stock-overview-page.spec.ts` — metrics, search/filter, stock status, minimum stock column
 - `cms/src/app/inventory/stock-in-page.spec.ts` — trackable products, validation, transaction recording + stock increase, success/error notifications
+- `cms/src/app/categories/categories.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection for in-use categories
 
 ---
 

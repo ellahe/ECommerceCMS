@@ -7,3 +7,12 @@
 - [x] Add stock-in workflow (form, validation, transaction recording, stock increase).
 - [ ] Add stock-out and stock-history workflows.
 - [ ] Connect inventory operations to the future backend API.
+
+## Product Categories
+- [x] Add CategoriesService with signal-based CRUD (getById, create, update, delete, nameExists).
+- [ ] Add CategoryListPage (search, create, edit, delete, table).
+- [ ] Add CategoryFormPage (create/edit form with name uniqueness validation).
+- [ ] Add routes (/products/categories, /products/categories/:id/edit).
+- [ ] Add localized copy keys (en/fa/de).
+- [ ] Add component tests for list and form pages.
+- [ ] Wire CategoriesService into ProductListPage category name resolution.

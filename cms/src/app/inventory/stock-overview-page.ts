@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { LucideBoxes, LucidePackage, LucidePackageSearch, LucideSearch, LucideTriangleAlert } from '@lucide/angular';
 import { AdminLanguageService } from '../admin-language.service';
 import { ProductsService } from '../products/products.service';
-import { PRODUCT_CATEGORIES } from '../products/product-mock-data';
+import { CategoriesService } from '../categories/categories.service';
 import { inventoryText, type InventoryCopyKey } from './inventory-overview.copy';
 import type { StockOverviewRow, StockOverviewStatus } from './inventory.models';
 
@@ -16,10 +16,11 @@ import type { StockOverviewRow, StockOverviewStatus } from './inventory.models';
 export class StockOverviewPage {
   protected readonly i18n = inject(AdminLanguageService);
   private readonly productsService = inject(ProductsService);
+  private readonly categoriesService = inject(CategoriesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly imageUrls = new Map<string, { file: File; url: string }>();
 
-  protected readonly categories = PRODUCT_CATEGORIES;
+  protected readonly categories = this.categoriesService.categories;
   protected readonly searchTerm = signal('');
   protected readonly categoryFilter = signal('all');
   protected readonly statusFilter = signal<'all' | StockOverviewStatus>('all');
@@ -61,7 +62,7 @@ export class StockOverviewPage {
   }
 
   protected categoryName(categoryId: string): string {
-    return this.categories.find(category => category.id === categoryId)?.name[this.i18n.language()] ?? '—';
+    return this.categories().find(category => category.id === categoryId)?.name[this.i18n.language()] ?? '—';
   }
 
   protected stockStatus(product: StockOverviewRow['product']): StockOverviewStatus {

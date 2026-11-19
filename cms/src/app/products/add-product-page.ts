@@ -10,7 +10,7 @@ import {
   LucidePackage,
   LucideWarehouse
 } from '@lucide/angular';
-import { PRODUCT_BRANDS, PRODUCT_CATEGORIES, PRODUCT_WAREHOUSES } from './product-mock-data';
+import { PRODUCT_BRANDS, PRODUCT_WAREHOUSES } from './product-mock-data';
 import type { ProductImagePreview } from './product-image';
 import { ProductImagesField } from './product-images-field';
 import type {
@@ -23,6 +23,7 @@ import type {
 import { AdminLanguageService } from '../admin-language.service';
 import { PRODUCT_PAGE_COPY, type ProductPageCopyKey } from './product-page.copy';
 import { ProductsService } from './products.service';
+import { CategoriesService } from '../categories/categories.service';
 import { NotificationService } from '../access-control/services/notification.service';
 
 interface ProductFormControls {
@@ -85,13 +86,14 @@ export class AddProductPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly productsService = inject(ProductsService);
+  private readonly categoriesService = inject(CategoriesService);
   private readonly notifications = inject(NotificationService);
   protected readonly i18n = inject(AdminLanguageService);
   private readonly objectUrls = new Set<string>();
   protected readonly productId = this.route.snapshot.paramMap.get('id');
   protected readonly isEditing = this.productId !== null;
 
-  protected readonly categories = PRODUCT_CATEGORIES;
+  protected readonly categories = this.categoriesService.categories;
   protected readonly brands = PRODUCT_BRANDS;
   protected readonly warehouses = PRODUCT_WAREHOUSES;
   protected readonly mainImage = signal<ProductImagePreview | null>(null);

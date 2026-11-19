@@ -16,8 +16,9 @@ import { NotificationService } from '../access-control/services/notification.ser
 import { PermissionService } from '../access-control/services/permission.service';
 import { PRODUCT_PAGE_COPY, type ProductPageCopyKey } from './product-page.copy';
 import { productListText, type ProductListCopyKey } from './product-list.copy';
-import { PRODUCT_BRANDS, PRODUCT_CATEGORIES } from './product-mock-data';
+import { PRODUCT_BRANDS } from './product-mock-data';
 import { ProductsService } from './products.service';
+import { CategoriesService } from '../categories/categories.service';
 import type { Brand, Category, CurrencyCode, Product, PublicationStatus } from './product.models';
 
 @Component({
@@ -30,12 +31,13 @@ import type { Brand, Category, CurrencyCode, Product, PublicationStatus } from '
 export class ProductListPage {
   protected readonly i18n = inject(AdminLanguageService);
   private readonly productsService = inject(ProductsService);
+  private readonly categoriesService = inject(CategoriesService);
   private readonly notifications = inject(NotificationService);
   private readonly permissions = inject(PermissionService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly imageUrls = new Map<string, { file: File; url: string }>();
 
-  protected readonly categories = PRODUCT_CATEGORIES;
+  protected readonly categories = this.categoriesService.categories;
   protected readonly brands = PRODUCT_BRANDS;
   protected readonly searchTerm = signal('');
   protected readonly categoryFilter = signal('all');
@@ -82,7 +84,7 @@ export class ProductListPage {
   }
 
   protected categoryName(categoryId: string): string {
-    return this.categories.find(category => category.id === categoryId)?.name[this.i18n.language()] ?? this.text('notApplicable');
+    return this.categories().find(category => category.id === categoryId)?.name[this.i18n.language()] ?? this.text('notApplicable');
   }
 
   protected brandName(brandId: string | null): string {

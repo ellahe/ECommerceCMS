@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AddProductPage } from './add-product-page';
 import { ProductsService } from './products.service';
+import { CategoriesService } from '../categories/categories.service';
+import type { CategoryDraft } from './product.models';
 
 const createPage = async () => {
   await TestBed.configureTestingModule({
@@ -95,5 +97,34 @@ describe('AddProductPage', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.success-notice')).toBeTruthy();
     expect(productsService.products()).toHaveLength(initialCount + 1);
     expect(productsService.products()[0].sku).toBe('LAMP-2042');
+  });
+
+  it('reacts to category changes from CategoriesService', async () => {
+    const fixture = await createPage();
+    const categoriesService = TestBed.inject(CategoriesService);
+    const page = fixture.componentInstance as unknown as {
+      categories: () => { id: string; name: Record<string, string> }[];
+    };
+
+    const initialCount = categoriesService.categories().length;
+    expect(page.categories()).toHaveLength(initialCount);
+
+    const draft: CategoryDraft = { name: { en: 'Test Category', fa: 'دسته‌بندی تست', de: 'Testkategorie' } };
+    const created = categoriesService.create(draft);
+    fixture.detectChanges();
+
+    expect(page.categories()).toHaveLength(initialCount + 1);
+    expect(page.categories().find(c => c.id === created.id)?.name['en']).toBe('Test Category');
+
+    categoriesService.update(created.id, { name: { en: 'Updated Category', fa: 'دسته‌بندی به‌روزرسانی', de: 'Aktualisiert' } });
+    fixture.detectChanges();
+
+    expect(page.categories().find(c => c.id === created.id)?.name['en']).toBe('Updated Category');
+
+    categoriesService.delete(created.id);
+    fixture.detectChanges();
+
+    expect(page.categories()).toHaveLength(initialCount);
+    expect(page.categories().find(c => c.id === created.id)).toBeUndefined();
   });
 });

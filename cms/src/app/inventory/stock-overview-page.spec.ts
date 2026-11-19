@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { StockOverviewPage } from './stock-overview-page';
 import { ProductsService } from '../products/products.service';
+import { CategoriesService } from '../categories/categories.service';
+import type { CategoryDraft } from '../products/product.models';
 
 const createPage = async () => {
   await TestBed.configureTestingModule({
@@ -85,5 +87,35 @@ describe('StockOverviewPage', () => {
       const expectedText = expectedMin === null ? '—' : new Intl.NumberFormat('en-US').format(expectedMin);
       expect(minimumStockCell?.textContent?.trim()).toBe(expectedText);
     });
+  });
+
+  it('reacts to category changes from CategoriesService', async () => {
+    const fixture = await createPage();
+    const categoriesService = TestBed.inject(CategoriesService);
+    const page = fixture.componentInstance as unknown as {
+      categories: () => { id: string; name: Record<string, string> }[];
+      categoryName: (id: string) => string;
+    };
+
+    const initialCount = categoriesService.categories().length;
+    expect(page.categories()).toHaveLength(initialCount);
+
+    const draft: CategoryDraft = { name: { en: 'Test Category', fa: 'دسته‌بندی تست', de: 'Testkategorie' } };
+    const created = categoriesService.create(draft);
+    fixture.detectChanges();
+
+    expect(page.categories()).toHaveLength(initialCount + 1);
+    expect(page.categoryName(created.id)).toBe('Test Category');
+
+    categoriesService.update(created.id, { name: { en: 'Updated Category', fa: 'دسته‌بندی به‌روزرسانی', de: 'Aktualisiert' } });
+    fixture.detectChanges();
+
+    expect(page.categoryName(created.id)).toBe('Updated Category');
+
+    categoriesService.delete(created.id);
+    fixture.detectChanges();
+
+    expect(page.categories()).toHaveLength(initialCount);
+    expect(page.categoryName(created.id)).toBe('—');
   });
 });

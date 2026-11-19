@@ -54,7 +54,7 @@
               <div class="select-wrap">
                 <select id="category" formControlName="categoryId">
                   <option value="">{{ text('chooseCategory') }}</option>
-                  @for (category of categories; track category.id) {
+                  @for (category of categories(); track category.id) {
                     <option [value]="category.id">{{ category.name[i18n.language()] }}</option>
                   }
                 </select>

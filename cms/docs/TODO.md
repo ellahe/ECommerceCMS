@@ -11,13 +11,12 @@
 ## Product Categories
 - [x] Add CategoriesService with signal-based CRUD (getById, create, update, delete, nameExists).
 - [x] Integrate CategoriesService into ProductListPage, AddProductPage, StockOverviewPage (single source of truth for category data).
-- [ ] Add CategoryListPage (search, create, edit, delete, table).
-- [ ] Add CategoryFormPage (create/edit form with name uniqueness validation).
-- [ ] Add routes (/products/categories, /products/categories/:id/edit).
-- [ ] Add localized copy keys (en/fa/de).
+- [x] Add CategoryListPage (search, create, edit, delete, table).
+- [x] Add CategoryFormPage (create/edit form with name uniqueness validation).
+- [x] Add routes (/products/categories, /products/categories/:id/edit).
+- [x] Add localized copy keys (en/fa/de).
 - [x] Add component tests for categories service.
 - [x] Add component tests for product-list-page category reactivity.
-- [ ] Add component tests for category list page.
-- [ ] Add CategoryFormPage (create/edit form with name uniqueness validation).
-- [ ] Add component tests for list and form pages.
-- [ ] Wire CategoriesService into ProductListPage category name resolution.
+- [x] Add component tests for category list page.
+- [x] Add component tests for list and form pages.
+- [x] Wire CategoriesService into ProductListPage category name resolution.

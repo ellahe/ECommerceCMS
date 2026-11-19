@@ -52,6 +52,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/roles/:id/edit` | `cms/src/app/access-control/roles/pages/role-form-page.ts` (`RoleFormPage`) | Roles.Edit | Complete |
 | `/products/product-list` | `cms/src/app/products/product-list-page.ts` (`ProductListPage`) | Products.View | Complete |
 | `/products/add-product` | `cms/src/app/products/add-product-page.ts` (`AddProductPage`) | Products.Create | Complete |
+| `/products/categories` | `cms/src/app/categories/category-list-page.ts` (`CategoryListPage`) | Categories.View | Complete |
+| `/products/categories/add` | `cms/src/app/categories/category-form-page.ts` (`CategoryFormPage`) | Categories.Create | Complete |
+| `/products/categories/:id/edit` | `cms/src/app/categories/category-form-page.ts` (`CategoryFormPage`) | Categories.Edit | Complete |
 | `/products/:id/edit` | `cms/src/app/products/add-product-page.ts` (`AddProductPage`) | Products.Edit | Complete |
 | `/orders` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
 | `/orders/pending` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
@@ -91,7 +94,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Stock in (form, validation, transaction recording, stock increase) | Complete | `StockInPage` + `StockInService` |
 | Stock out | Not Implemented | Menu item + permission exist; no page |
 | Stock history | Not Implemented | Menu item + permission exist; no page |
-| Categories / Brands / Attributes / Product Reviews | Not Implemented | Menu items only; no pages |
+| Categories list | Complete | `CategoryListPage` at `/products/categories` |
+| Categories form | Complete | `CategoryFormPage` at `/products/categories/add` and `/products/categories/:id/edit` |
+| Brands / Attributes / Product Reviews | Not Implemented | Menu items only; no pages |
 | Customers sub-menus (beyond list) | Not Implemented | Menu items only |
 | Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 
@@ -147,6 +152,8 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/navigation/admin-sidebar.ts` + `admin-sidebar.html` | Navigation sidebar with permission filtering |
 | `cms/src/app/products/product-list-page.ts` + `product-list-page.html` | Product catalog |
 | `cms/src/app/products/add-product-page.ts` + `add-product-page.html` | Product create/edit form |
+| `cms/src/app/categories/category-list-page.ts` + `category-list-page.html` | Category list with search, edit, delete |
+| `cms/src/app/categories/category-form-page.ts` + `category-form-page.html` | Category create/edit form |
 | `cms/src/app/orders/orders-list-page.ts` + `orders-list-page.html` | Orders list |
 | `cms/src/app/orders/order-form-page.ts` + `order-form-page.html` | Order create/edit form |
 | `cms/src/app/access-control/users/pages/users-list-page.ts` + `users-list-page.html` | Users list |
@@ -156,7 +163,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/access-control/shared/components/toast-host.ts` | Toast notification host |
 
 ### Styles (co-located CSS per page)
-- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `admin-sidebar.css`, `toast-host.css`
+- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `admin-sidebar.css`, `toast-host.css`
 
 ### Services
 | File | Responsibility |
@@ -207,7 +214,8 @@ Shown when the `permissionGuard` blocks navigation.
 - `cms/src/app/products/product-list-page.spec.ts` — category filter options populated from CategoriesService, category names per product row, reactive category updates, shared CategoriesService instance
 - `cms/src/app/products/add-product-page.spec.ts` — form validation, SKU uniqueness, image handling, category reactivity
 - `cms/src/app/categories/categories.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, signal reactivity
-- `cms/src/app/categories/categories.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection for in-use categories
+- `cms/src/app/categories/category-list-page.spec.ts` — category rows from service, localized name display, product count, search filtering across en/fa/de, reactive updates, single source of truth
+- `cms/src/app/categories/category-form-page.spec.ts` — invalid required fields in create mode, duplicate name rejection, new category creation, form pre-population in edit mode
 
 ---
 
@@ -229,7 +237,7 @@ Holds `MOCK_ROLES` in a writable `signal`, exposed as read-only `roles`. Provide
 Holds stock-in transactions in a signal. `record(input)` validates that the product exists and has inventory, creates a `StockInTransaction`, increases `product.inventory.quantity` via `ProductsService.update()`, and prepends the transaction to the list. Used by Stock In page.
 
 ### CategoriesService (`categories/categories.service.ts`)
-Holds categories in a writable `signal`, exposed as read-only `categories`. Seeded from `PRODUCT_CATEGORIES`. Provides `getById`, `create`, `update`, `delete`, `nameExists`. `delete` blocks removal when any product references the category through `categoryId`. `nameExists` checks duplicates using trimmed, case-insensitive comparison across all localized name values. Used by Product List, Add Product, and Stock Overview pages as the single source of truth for category data.
+Holds categories in a writable `signal`, exposed as read-only `categories`. Seeded from `PRODUCT_CATEGORIES`. Provides `getById`, `create`, `update`, `delete`, `nameExists`. `delete` blocks removal when any product references the category through `categoryId`. `nameExists` checks duplicates using trimmed, case-insensitive comparison across all localized name values. Used by Product List, Add Product, Stock Overview, Category List, and Category Form pages as the single source of truth for category data.
 
 ### NotificationService (`access-control/services/notification.service.ts`)
 Single toast slot held in a `signal`. `success()` / `error()` / `info()` set the current message; `dismiss()` clears it. Used by all form pages.
@@ -341,6 +349,7 @@ Copy files:
 - Inventory: `inventory/inventory-overview.copy.ts` (`InventoryCopyKey`)
 - Orders: `orders/orders-page.copy.ts` (`OrdersCopyKey`)
 - Products: `products/product-list.copy.ts`, `products/product-page.copy.ts`
+- Categories: `categories/categories.copy.ts` (`CategoriesCopyKey`)
 - Access control: `access-control/i18n/access-control.copy.ts` (`AccessCopyKey`)
 
 ### Inline localized data

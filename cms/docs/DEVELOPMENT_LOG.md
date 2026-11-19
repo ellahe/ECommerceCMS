@@ -26,6 +26,7 @@
 - Verified with `npx tsc --noEmit` (clean), `ng test` (9 files / 38 tests passed), and `ng build` (succeeded).
 
 ## 2026-11-18 - Product Categories service and Products integration
+## 2026-11-18 - Product Categories service
 - Added `CategoryDraft = Omit<Category, 'id'>` to `cms/src/app/products/product.models.ts`, reusing the existing `Category` model.
 - Created `cms/src/app/categories/categories.service.ts` — standalone, signal-based CRUD service seeded from `PRODUCT_CATEGORIES`.
 - Implemented `getById`, `create`, `update`, `delete`, and `nameExists` following existing `ProductsService` conventions.
@@ -39,3 +40,5 @@
 - Added `cms/src/app/products/product-list-page.spec.ts` with 4 focused tests: category filter options populated from CategoriesService, category names displayed per product row, reactive updates to category names without recreating the component, and CategoriesService as single source of truth shared with other pages.
 - Added reactivity tests to `add-product-page.spec.ts` and `stock-overview-page.spec.ts` verifying categories and names react to service state changes.
 - Verified with `npx tsc --noEmit` (clean), `ng test --watch=false` (15 files / 130 tests passed), and `ng build` (succeeded with pre-existing budget warnings).
+- Added `cms/src/app/categories/categories.service.spec.ts` with 5 focused tests: CRUD lifecycle, duplicate detection across localized values, deletion protection for in-use categories, deletion of unused category, and non-existent category deletion guard.
+- Verified with `npx tsc --noEmit` (clean) and `ng test --watch=false` (14 files / 123 tests passed).

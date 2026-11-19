@@ -207,6 +207,7 @@ Shown when the `permissionGuard` blocks navigation.
 - `cms/src/app/products/product-list-page.spec.ts` — category filter options populated from CategoriesService, category names per product row, reactive category updates, shared CategoriesService instance
 - `cms/src/app/products/add-product-page.spec.ts` — form validation, SKU uniqueness, image handling, category reactivity
 - `cms/src/app/categories/categories.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, signal reactivity
+- `cms/src/app/categories/categories.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection for in-use categories
 
 ---
 

@@ -19,3 +19,5 @@
 - [x] Add component tests for product-list-page category reactivity.
 - [ ] Add component tests for category list page.
 - [ ] Add CategoryFormPage (create/edit form with name uniqueness validation).
+- [ ] Add component tests for list and form pages.
+- [ ] Wire CategoriesService into ProductListPage category name resolution.

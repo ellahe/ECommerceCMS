@@ -202,8 +202,11 @@ Shown when the `permissionGuard` blocks navigation.
 
 ### Tests
 - `cms/src/app/app.spec.ts` — shell navigation, language switching, product catalog, users/roles routing, orders, stock overview route
-- `cms/src/app/inventory/stock-overview-page.spec.ts` — metrics, search/filter, stock status, minimum stock column
+- `cms/src/app/inventory/stock-overview-page.spec.ts` — metrics, search/filter, stock status, minimum stock column, category reactivity
 - `cms/src/app/inventory/stock-in-page.spec.ts` — trackable products, validation, transaction recording + stock increase, success/error notifications
+- `cms/src/app/products/product-list-page.spec.ts` — category filter options populated from CategoriesService, category names per product row, reactive category updates, shared CategoriesService instance
+- `cms/src/app/products/add-product-page.spec.ts` — form validation, SKU uniqueness, image handling, category reactivity
+- `cms/src/app/categories/categories.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, signal reactivity
 - `cms/src/app/categories/categories.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection for in-use categories
 
 ---
@@ -224,6 +227,9 @@ Holds `MOCK_ROLES` in a writable `signal`, exposed as read-only `roles`. Provide
 
 ### StockInService (`inventory/stock-in.service.ts`)
 Holds stock-in transactions in a signal. `record(input)` validates that the product exists and has inventory, creates a `StockInTransaction`, increases `product.inventory.quantity` via `ProductsService.update()`, and prepends the transaction to the list. Used by Stock In page.
+
+### CategoriesService (`categories/categories.service.ts`)
+Holds categories in a writable `signal`, exposed as read-only `categories`. Seeded from `PRODUCT_CATEGORIES`. Provides `getById`, `create`, `update`, `delete`, `nameExists`. `delete` blocks removal when any product references the category through `categoryId`. `nameExists` checks duplicates using trimmed, case-insensitive comparison across all localized name values. Used by Product List, Add Product, and Stock Overview pages as the single source of truth for category data.
 
 ### NotificationService (`access-control/services/notification.service.ts`)
 Single toast slot held in a `signal`. `success()` / `error()` / `info()` set the current message; `dismiss()` clears it. Used by all form pages.

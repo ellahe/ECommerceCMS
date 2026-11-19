@@ -37,7 +37,7 @@
         <span>{{ text('categoryFilter') }}</span>
         <select [value]="categoryFilter()" (change)="updateCategory($event)">
           <option value="all">{{ text('allCategories') }}</option>
-          @for (category of categories; track category.id) {
+          @for (category of categories(); track category.id) {
             <option [value]="category.id">{{ category.name[i18n.language()] }}</option>
           }
         </select>

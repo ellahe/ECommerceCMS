@@ -52,4 +52,13 @@ describe('CategoriesService', () => {
   it('returns false when deleting a non-existent category', () => {
     expect(categories.delete('non-existent-id')).toBe(false);
   });
+
+  it('exposes categories as a read-only signal that reacts to changes', () => {
+    const initial = categories.categories().length;
+    const created = categories.create(createDraft());
+    expect(categories.categories()).toHaveLength(initial + 1);
+
+    categories.delete(created.id);
+    expect(categories.categories()).toHaveLength(initial);
+  });
 });

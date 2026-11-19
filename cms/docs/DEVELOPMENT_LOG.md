@@ -24,6 +24,14 @@
 - Localized en/fa/de copy keys added to `inventory-overview.copy.ts`; RTL via `[attr.dir]="i18n.direction()"`.
 - Added 5 focused component tests covering trackable products, validation, transaction recording + stock increase, success notification + form reset, and error for products without inventory.
 - Verified with `npx tsc --noEmit` (clean), `ng test` (9 files / 38 tests passed), and `ng build` (succeeded).
+
+## 2026-11-18 - Product Categories service and Products integration
+## 2026-11-18 - Product Categories service
+- Added `CategoryDraft = Omit<Category, 'id'>` to `cms/src/app/products/product.models.ts`, reusing the existing `Category` model.
+- Created `cms/src/app/categories/categories.service.ts` — standalone, signal-based CRUD service seeded from `PRODUCT_CATEGORIES`.
+- Implemented `getById`, `create`, `update`, `delete`, and `nameExists` following existing `ProductsService` conventions.
+- `nameExists` checks duplicates using trimmed, case-insensitive comparison across all localized name values (en/fa/de).
+- `delete` prevents removal of a category referenced by any existing product through `categoryId`.
 - Integrated `CategoriesService` into `ProductListPage`, `AddProductPage`, and `StockOverviewPage`, replacing direct `PRODUCT_CATEGORIES` reads with `this.categoriesService.categories` (read-only signal).
 - Updated `categoryName()` methods in all three pages to call `this.categories()` for reactive name resolution.
 - Updated templates to use `categories()` in `@for` blocks (signal unwrapping).

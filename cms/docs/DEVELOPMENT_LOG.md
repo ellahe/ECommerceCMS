@@ -42,3 +42,22 @@
 - Verified with `npx tsc --noEmit` (clean), `ng test --watch=false` (15 files / 130 tests passed), and `ng build` (succeeded with pre-existing budget warnings).
 - Added `cms/src/app/categories/categories.service.spec.ts` with 5 focused tests: CRUD lifecycle, duplicate detection across localized values, deletion protection for in-use categories, deletion of unused category, and non-existent category deletion guard.
 - Verified with `npx tsc --noEmit` (clean) and `ng test --watch=false` (14 files / 123 tests passed).
+
+## 2026-11-19 - Product Categories UI (CategoryListPage + CategoryFormPage)
+- Created `cms/src/app/categories/categories.copy.ts` — localized copy keys (en/fa/de) for category list and form pages.
+- Created `cms/src/app/categories/category-list-page.*` — standalone page with search, product count column, edit/delete actions, pagination, empty state, confirm-delete dialog, RTL support.
+- Created `cms/src/app/categories/category-form-page.*` — standalone page for create/edit with Reactive Forms, name uniqueness validation via `CategoriesService.nameExists()`, localized name fields (en/fa/de), success notification.
+- Added routes `/products/categories` (CategoryListPage) and `/products/categories/:id/edit` (CategoryFormPage) in `app.routes.ts`; wired `categories` ID in `pageRoute()` to `CategoryListPage`.
+- Added `Categories.View`, `Categories.Create`, `Categories.Edit`, `Categories.Delete` permission checks via `HasPermissionDirective` and route guards.
+- Added `cms/src/app/categories/category-list-page.spec.ts` — 6 tests: category rows from service, localized name display, product count, search filtering across en/fa/de, reactive updates, single source of truth.
+- Added `cms/src/app/categories/category-form-page.spec.ts` — 4 tests: invalid required fields in create mode, duplicate name rejection, new category creation, form pre-population in edit mode.
+- Verified with `npx tsc --noEmit` (clean), `ng test --watch=false` (17 files / 140 tests passed), and `ng build` (succeeded with pre-existing budget warnings).
+
+## 2026-11-19 - Category View Details button fix
+- Fixed non-functional "View Details" button in `category-list-page.html` — the button had no `(click)` handler.
+- Added `selectedCategory` signal and `viewCategory(category)` / `closeDetails()` methods to `CategoryListPage`.
+- Added details dialog section to `category-list-page.html` following the `ProductListPage` details-dialog pattern: backdrop with click-to-close, dialog with role="dialog", aria-modal, localized category name, en/fa/de name fields, and product count via `productCount()`.
+- Added CSS for `details-backdrop` and `details-dialog` to `category-list-page.css` matching the existing dialog design system.
+- Added `detailsTitle`, `close`, `categoryName`, `productsUsing` copy keys to `categories.copy.ts` (en/fa/de).
+- Added 3 tests to `category-list-page.spec.ts`: View Details opens dialog with correct category info, clicking backdrop closes dialog, localized names render in dialog.
+- Verified with `npx tsc --noEmit` (clean), `ng test --watch=false` (17 files / 143 tests passed), and `ng build` (succeeded with pre-existing budget warnings).

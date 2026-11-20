@@ -6,6 +6,7 @@ const permissionIds = [
   'Categories.View', 'Categories.Create', 'Categories.Edit', 'Categories.Delete',
   'Brands.View', 'Brands.Create', 'Brands.Edit', 'Brands.Delete',
   'Attributes.View', 'Attributes.Create', 'Attributes.Edit', 'Attributes.Delete',
+  'Variants.View', 'Variants.Create', 'Variants.Edit', 'Variants.Delete',
   'Orders.View', 'Orders.Edit', 'Orders.Cancel', 'Orders.Refund',
   'Inventory.View', 'Inventory.Manage', 'Inventory.StockIn', 'Inventory.StockOut',
   'Customers.View', 'Customers.Create', 'Customers.Edit', 'Customers.Delete',

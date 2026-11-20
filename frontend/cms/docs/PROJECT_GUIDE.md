@@ -20,7 +20,7 @@ Defined in `cms/src/app/navigation/admin-menu.config.ts`. The menu is built from
 | Section | Icon | Submenus (path) |
 |---------|------|-----------------|
 | Dashboard | LucideLayoutDashboard | (root, no children) |
-| Products | LucidePackage | Product List (`product-list`), Add Product (`add-product`), Categories (`categories`), Brands (`brands`), Attributes (`attributes`), Product Reviews (`reviews`) |
+| Products | LucidePackage | Product List (`product-list`), Add Product (`add-product`), Categories (`categories`), Brands (`brands`), Attributes (`attributes`), Variants (`variants`), Product Reviews (`reviews`) |
 | Orders | LucideClipboardList | All Orders (`all`), Pending Orders (`pending`), Completed Orders (`completed`), Cancelled Orders (`cancelled`), Returns & Refunds (`returns`) |
 | Inventory | LucideWarehouse | Product Stock (`stock`), Stock In (`stock-in`), Stock Out (`stock-out`), Stock History (`history`) |
 | Customers | LucideUsers | Customer List (`list`), Customer Groups (`groups`), Customer Addresses (`addresses`) |
@@ -61,6 +61,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/products/attributes` | `cms/src/app/attributes/attribute-list-page.ts` (`AttributeListPage`) | Attributes.View | Complete |
 | `/products/attributes/add` | `cms/src/app/attributes/attribute-form-page.ts` (`AttributeFormPage`) | Attributes.Create | Complete |
 | `/products/attributes/:id/edit` | `cms/src/app/attributes/attribute-form-page.ts` (`AttributeFormPage`) | Attributes.Edit | Complete |
+| `/products/variants` | `cms/src/app/variants/variant-list-page.ts` (`VariantListPage`) | Variants.View | Complete |
+| `/products/variants/add` | `cms/src/app/variants/variant-form-page.ts` (`VariantFormPage`) | Variants.Create | Complete |
+| `/products/variants/:id/edit` | `cms/src/app/variants/variant-form-page.ts` (`VariantFormPage`) | Variants.Edit | Complete |
 | `/products/:id/edit` | `cms/src/app/products/add-product-page.ts` (`AddProductPage`) | Products.Edit | Complete |
 | `/orders` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
 | `/orders/pending` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
@@ -106,6 +109,8 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Brands form | Complete | `BrandFormPage` at `/products/brands/add` and `/products/brands/:id/edit` |
 | Attributes list | Complete | `AttributeListPage` at `/products/attributes` |
 | Attributes form | Complete | `AttributeFormPage` at `/products/attributes/add` and `/products/attributes/:id/edit` |
+| Variants list | Complete | `VariantListPage` at `/products/variants` |
+| Variants form | Complete | `VariantFormPage` at `/products/variants/add` and `/products/variants/:id/edit` |
 | Product Reviews | Not Implemented | Menu item only; no page |
 | Customers sub-menus (beyond list) | Not Implemented | Menu items only |
 | Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
@@ -168,6 +173,8 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/brands/brand-form-page.ts` + `brand-form-page.html` | Brand create/edit form |
 | `cms/src/app/attributes/attribute-list-page.ts` + `attribute-list-page.html` | Attribute list with search, type/values/product count columns, view details dialog |
 | `cms/src/app/attributes/attribute-form-page.ts` + `attribute-form-page.html` | Attribute create/edit form |
+| `cms/src/app/variants/variant-list-page.ts` + `variant-list-page.html` | Variant list with search, SKU/product/attributes/price/stock/status columns, view details dialog |
+| `cms/src/app/variants/variant-form-page.ts` + `variant-form-page.html` | Variant create/edit form |
 | `cms/src/app/orders/orders-list-page.ts` + `orders-list-page.html` | Orders list |
 | `cms/src/app/orders/order-form-page.ts` + `order-form-page.html` | Order create/edit form |
 | `cms/src/app/access-control/users/pages/users-list-page.ts` + `users-list-page.html` | Users list |
@@ -177,7 +184,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/access-control/shared/components/toast-host.ts` | Toast notification host |
 
 ### Styles (co-located CSS per page)
-- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `attribute-list-page.css`, `attribute-form-page.css`, `admin-sidebar.css`, `toast-host.css`
+- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `attribute-list-page.css`, `attribute-form-page.css`, `variant-list-page.css`, `variant-form-page.css`, `admin-sidebar.css`, `toast-host.css`
 
 ### Services
 | File | Responsibility |

@@ -1,4 +1,4 @@
-import { Brand, Category, Product, Warehouse, Attribute } from './product.models';
+import { Brand, Category, Product, Warehouse, Attribute, Variant } from './product.models';
 
 export const PRODUCT_CATEGORIES: Category[] = [
   { id: 'electronics', name: { en: 'Mobile & accessories', fa: 'موبایل و لوازم جانبی', de: 'Mobilgeräte & Zubehör' } },
@@ -71,6 +71,64 @@ export const PRODUCT_ATTRIBUTES: Attribute[] = [
     type: 'text',
     values: [],
     isActive: false
+  }
+];
+
+export const PRODUCT_VARIANTS: Variant[] = [
+  {
+    id: 'variant-001',
+    productId: 'product-001',
+    sku: 'NAVA-1001-BLUE-M',
+    attributes: { color: 'Blue', size: 'M' },
+    regularPrice: 2850000,
+    salePrice: 2490000,
+    purchasePrice: 1900000,
+    inventory: { quantity: 14, minimumQuantity: 5, warehouseId: 'tehran', status: 'in-stock' },
+    isActive: true
+  },
+  {
+    id: 'variant-002',
+    productId: 'product-001',
+    sku: 'NAVA-1001-BLUE-L',
+    attributes: { color: 'Blue', size: 'L' },
+    regularPrice: 2950000,
+    salePrice: 2590000,
+    purchasePrice: 1950000,
+    inventory: { quantity: 20, minimumQuantity: 5, warehouseId: 'tehran', status: 'in-stock' },
+    isActive: true
+  },
+  {
+    id: 'variant-003',
+    productId: 'product-001',
+    sku: 'NAVA-1001-BLACK-M',
+    attributes: { color: 'Black', size: 'M' },
+    regularPrice: 2850000,
+    salePrice: null,
+    purchasePrice: 1900000,
+    inventory: { quantity: 8, minimumQuantity: 5, warehouseId: 'tehran', status: 'in-stock' },
+    isActive: true
+  },
+  {
+    id: 'variant-004',
+    productId: 'product-001',
+    sku: 'NAVA-1001-RED-M',
+    attributes: { color: 'Red', size: 'M' },
+    regularPrice: 2750000,
+    salePrice: 2390000,
+    purchasePrice: 1850000,
+    inventory: { quantity: 3, minimumQuantity: 5, warehouseId: 'tehran', status: 'in-stock' },
+    isActive: true
+  },
+  {
+    id: 'variant-005',
+    productId: 'product-002',
+    sku: 'MEHR-2040-WARM',
+    attributes: { color: 'Brown' },
+    regularPrice: 1680000,
+    salePrice: null,
+    purchasePrice: 970000,
+    inventory: { quantity: 8, minimumQuantity: 3, warehouseId: 'karaj', status: 'in-stock' },
+    isActive: true
   }
 ];
 

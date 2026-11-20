@@ -9,6 +9,8 @@ import { BrandListPage } from './brands/brand-list-page';
 import { BrandFormPage } from './brands/brand-form-page';
 import { AttributeListPage } from './attributes/attribute-list-page';
 import { AttributeFormPage } from './attributes/attribute-form-page';
+import { VariantListPage } from './variants/variant-list-page';
+import { VariantFormPage } from './variants/variant-form-page';
 import { OrdersListPage } from './orders/orders-list-page';
 import { OrderFormPage } from './orders/order-form-page';
 import { permissionGuard } from './access-control/guards/permission.guard';
@@ -28,7 +30,7 @@ const pageRoute = (item: AdminMenuItem): Route => ({
 		? { loadComponent: () => import('./inventory/stock-out-page').then(module => module.StockOutPage) }
 		: item.id === 'stockHistory'
 		? { loadComponent: () => import('./inventory/stock-history-page').then(module => module.StockHistoryPage) }
-		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : item.id === 'categories' ? CategoryListPage : item.id === 'brands' ? BrandListPage : item.id === 'attributes' ? AttributeListPage : AdminPage }),
+		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : item.id === 'categories' ? CategoryListPage : item.id === 'brands' ? BrandListPage : item.id === 'attributes' ? AttributeListPage : item.id === 'variants' ? VariantListPage : AdminPage }),
 	...(item.requiredPermission ? { canActivate: [permissionGuard] } : {}),
 	...(item.path ? {} : { pathMatch: 'full' as const }),
 	data: { menuId: item.id, menuLabel: item.label, permission: item.requiredPermission }
@@ -56,6 +58,8 @@ export const routes: Routes = [
 	{ path: 'products/brands/:id/edit', component: BrandFormPage, canActivate: [permissionGuard], data: { permission: 'Brands.Edit' } },
 	{ path: 'products/attributes/add', component: AttributeFormPage, canActivate: [permissionGuard], data: { permission: 'Attributes.Create' } },
 	{ path: 'products/attributes/:id/edit', component: AttributeFormPage, canActivate: [permissionGuard], data: { permission: 'Attributes.Edit' } },
+	{ path: 'products/variants/add', component: VariantFormPage, canActivate: [permissionGuard], data: { permission: 'Variants.Create' } },
+	{ path: 'products/variants/:id/edit', component: VariantFormPage, canActivate: [permissionGuard], data: { permission: 'Variants.Edit' } },
 	...ADMIN_MENU.flatMap(item => {
 		if (!item.children?.length) {
 			if (item.routePath) return [];

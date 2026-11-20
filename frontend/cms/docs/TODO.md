@@ -45,3 +45,17 @@
 - [x] Add component tests for attributes service.
 - [x] Add component tests for attribute list page.
 - [x] Add component tests for attribute form page.
+
+## Product Variants
+- [x] Add Variant / VariantDraft / VariantAttributeValue models to product.models.ts.
+- [x] Add PRODUCT_VARIANTS mock data (5 variants across product-001 and product-002) to product-mock-data.ts.
+- [x] Add VariantsService with signal-based CRUD (getById, create, update, delete, setActive, activeVariants, inactiveVariants, variantsForProduct), SKU uniqueness per product, duplicate attribute-combination detection, and product-existence validation.
+- [x] Add VariantListPage (search, SKU/product/attributes/price/stock/status columns, view/edit/delete actions, pagination, empty state, confirm-delete dialog, details dialog, RTL support).
+- [x] Add VariantFormPage (create/edit form with Reactive Forms, product selection, SKU + uniqueness/combination validation, prices, per-product attribute value inputs, inventory fields, isActive toggle, success notification).
+- [x] Add routes (/products/variants, /products/variants/add, /products/variants/:id/edit).
+- [x] Add localized copy keys (en/fa/de).
+- [x] Add Variants permissions (Variants.View, Variants.Create, Variants.Edit, Variants.Delete).
+- [x] Add Variants menu item under Products section (LucidePackage icon, Variants.View permission).
+- [x] Add component tests for variants service (12 tests).
+- [x] Add component tests for variant list page (10 tests).
+- [x] Add component tests for variant form page (8 tests).

@@ -1,0 +1,33 @@
+﻿# .NET build outputs
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Environment-specific settings and secrets
+**/appsettings*.json
+**/secrets.json
+
+# Logs
+*.log
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local development files
+**/Properties/launchSettings.json
+**/*.http

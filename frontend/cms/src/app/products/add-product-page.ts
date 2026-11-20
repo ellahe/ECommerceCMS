@@ -8,12 +8,15 @@ import {
   LucideChevronDown,
   LucideCreditCard,
   LucidePackage,
+  LucideSlidersHorizontal,
   LucideWarehouse
 } from '@lucide/angular';
 import { PRODUCT_BRANDS, PRODUCT_WAREHOUSES } from './product-mock-data';
 import type { ProductImagePreview } from './product-image';
 import { ProductImagesField } from './product-images-field';
 import type {
+  Attribute,
+  AttributeType,
   CurrencyCode,
   ProductDraft,
   ProductType,
@@ -24,6 +27,7 @@ import { AdminLanguageService } from '../admin-language.service';
 import { PRODUCT_PAGE_COPY, type ProductPageCopyKey } from './product-page.copy';
 import { ProductsService } from './products.service';
 import { CategoriesService } from '../categories/categories.service';
+import { AttributesService } from '../attributes/attributes.service';
 import { NotificationService } from '../access-control/services/notification.service';
 
 interface ProductFormControls {
@@ -74,6 +78,7 @@ const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'i
     LucideChevronDown,
     LucideCreditCard,
     LucidePackage,
+    LucideSlidersHorizontal,
     LucideWarehouse,
     ProductImagesField
   ],
@@ -87,6 +92,7 @@ export class AddProductPage {
   private readonly router = inject(Router);
   private readonly productsService = inject(ProductsService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly attributesService = inject(AttributesService);
   private readonly notifications = inject(NotificationService);
   protected readonly i18n = inject(AdminLanguageService);
   private readonly objectUrls = new Set<string>();
@@ -96,6 +102,8 @@ export class AddProductPage {
   protected readonly categories = this.categoriesService.categories;
   protected readonly brands = PRODUCT_BRANDS;
   protected readonly warehouses = PRODUCT_WAREHOUSES;
+  protected readonly activeAttributes = this.attributesService.attributes;
+  protected readonly attributeValues = signal<Record<string, string | string[]>>({});
   protected readonly mainImage = signal<ProductImagePreview | null>(null);
   protected readonly galleryImages = signal<ProductImagePreview[]>([]);
   protected readonly imageErrorKey = signal<ProductPageCopyKey | null>(null);
@@ -180,6 +188,9 @@ export class AddProductPage {
         showOnHomepage: product.showOnHomepage,
         featured: product.featured
       });
+      if (product.attributes) {
+        this.attributeValues.set({ ...product.attributes });
+      }
       if (product.mainImage) {
         this.mainImage.set(this.createPreview(product.mainImage));
       }
@@ -192,6 +203,31 @@ export class AddProductPage {
         URL.revokeObjectURL(url);
       }
     });
+  }
+
+  protected updateAttributeValue(attributeId: string, value: string | string[]): void {
+    this.attributeValues.update(current => ({ ...current, [attributeId]: value }));
+  }
+
+  protected attributeValueFor(attributeId: string): string | string[] | undefined {
+    return this.attributeValues()[attributeId];
+  }
+
+  protected isMultiSelect(attribute: Attribute): boolean {
+    return attribute.type === 'multi-select';
+  }
+
+  protected toggleMultiSelectValue(attributeId: string, value: string): void {
+    this.attributeValues.update(current => {
+      const currentValues = (current[attributeId] as string[] | undefined) ?? [];
+      const next = currentValues.includes(value) ? currentValues.filter(v => v !== value) : [...currentValues, value];
+      return { ...current, [attributeId]: next };
+    });
+  }
+
+  protected isMultiSelectValueSelected(attributeId: string, value: string): boolean {
+    const current = this.attributeValues()[attributeId];
+    return Array.isArray(current) && current.includes(value);
   }
 
   protected hasError(controlName: keyof ProductFormControls, errorCode: string): boolean {
@@ -308,9 +344,10 @@ export class AddProductPage {
       featured: values.featured
     };
 
+    const productWithAttributes: ProductDraft = { ...product, attributes: Object.keys(this.attributeValues()).length ? this.attributeValues() : undefined };
     const savedProduct = this.productId
-      ? this.productsService.update(this.productId, product)
-      : this.productsService.create(product);
+      ? this.productsService.update(this.productId, productWithAttributes)
+      : this.productsService.create(productWithAttributes);
     if (savedProduct) {
       console.info('Product saved locally (mock only)', savedProduct);
       this.notifications.success(this.text('success'));

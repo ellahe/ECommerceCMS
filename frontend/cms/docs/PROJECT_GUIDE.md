@@ -58,6 +58,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/products/brands` | `cms/src/app/brands/brand-list-page.ts` (`BrandListPage`) | Brands.View | Complete |
 | `/products/brands/add` | `cms/src/app/brands/brand-form-page.ts` (`BrandFormPage`) | Brands.Create | Complete |
 | `/products/brands/:id/edit` | `cms/src/app/brands/brand-form-page.ts` (`BrandFormPage`) | Brands.Edit | Complete |
+| `/products/attributes` | `cms/src/app/attributes/attribute-list-page.ts` (`AttributeListPage`) | Attributes.View | Complete |
+| `/products/attributes/add` | `cms/src/app/attributes/attribute-form-page.ts` (`AttributeFormPage`) | Attributes.Create | Complete |
+| `/products/attributes/:id/edit` | `cms/src/app/attributes/attribute-form-page.ts` (`AttributeFormPage`) | Attributes.Edit | Complete |
 | `/products/:id/edit` | `cms/src/app/products/add-product-page.ts` (`AddProductPage`) | Products.Edit | Complete |
 | `/orders` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
 | `/orders/pending` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
@@ -101,7 +104,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Categories form | Complete | `CategoryFormPage` at `/products/categories/add` and `/products/categories/:id/edit` |
 | Brands list | Complete | `BrandListPage` at `/products/brands` |
 | Brands form | Complete | `BrandFormPage` at `/products/brands/add` and `/products/brands/:id/edit` |
-| Attributes / Product Reviews | Not Implemented | Menu items only; no pages |
+| Attributes list | Complete | `AttributeListPage` at `/products/attributes` |
+| Attributes form | Complete | `AttributeFormPage` at `/products/attributes/add` and `/products/attributes/:id/edit` |
+| Product Reviews | Not Implemented | Menu item only; no page |
 | Customers sub-menus (beyond list) | Not Implemented | Menu items only |
 | Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 
@@ -161,6 +166,8 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/categories/category-form-page.ts` + `category-form-page.html` | Category create/edit form |
 | `cms/src/app/brands/brand-list-page.ts` + `brand-list-page.html` | Brand list with search, status filter, view details dialog |
 | `cms/src/app/brands/brand-form-page.ts` + `brand-form-page.html` | Brand create/edit form |
+| `cms/src/app/attributes/attribute-list-page.ts` + `attribute-list-page.html` | Attribute list with search, type/values/product count columns, view details dialog |
+| `cms/src/app/attributes/attribute-form-page.ts` + `attribute-form-page.html` | Attribute create/edit form |
 | `cms/src/app/orders/orders-list-page.ts` + `orders-list-page.html` | Orders list |
 | `cms/src/app/orders/order-form-page.ts` + `order-form-page.html` | Order create/edit form |
 | `cms/src/app/access-control/users/pages/users-list-page.ts` + `users-list-page.html` | Users list |
@@ -170,7 +177,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/access-control/shared/components/toast-host.ts` | Toast notification host |
 
 ### Styles (co-located CSS per page)
-- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `admin-sidebar.css`, `toast-host.css`
+- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `attribute-list-page.css`, `attribute-form-page.css`, `admin-sidebar.css`, `toast-host.css`
 
 ### Services
 | File | Responsibility |
@@ -183,13 +190,14 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/inventory/stock-in.service.ts` | Stock-in transaction recording + product stock increase |
 | `cms/src/app/categories/categories.service.ts` | Category CRUD + signal state seeded from `PRODUCT_CATEGORIES` |
 | `cms/src/app/brands/brands.service.ts` | Brand CRUD + signal state seeded from `PRODUCT_BRANDS`, with deletion protection when products reference the brand |
+| `cms/src/app/attributes/attributes.service.ts` | Attribute CRUD + signal state seeded from `PRODUCT_ATTRIBUTES`, with value management and deletion protection when products reference the attribute |
 | `cms/src/app/access-control/services/notification.service.ts` | Toast notifications (success/error/info) |
 | `cms/src/app/access-control/services/permission.service.ts` | Permission checks from mock user's roles |
 
 ### Models
 | File | Contents |
 |------|----------|
-| `cms/src/app/products/product.models.ts` | `Product`, `ProductInventory`, `Category`, `Brand`, `Warehouse`, `ProductDraft`, `CategoryDraft`, `ProductType`, `StockStatus`, `PublicationStatus`, `CurrencyCode` |
+| `cms/src/app/products/product.models.ts` | `Product`, `ProductInventory`, `Category`, `Brand`, `Attribute`, `AttributeValue`, `Warehouse`, `ProductDraft`, `CategoryDraft`, `AttributeDraft`, `ProductType`, `StockStatus`, `PublicationStatus`, `CurrencyCode`, `AttributeType` |
 | `cms/src/app/orders/order.models.ts` | `Order`, `OrderItem`, `OrderDraft`, `OrderStatus`, `PaymentStatus` |
 | `cms/src/app/access-control/models/access-control.models.ts` | `User`, `UserRecord`, `UserDraft`, `Role`, `Permission`, `RoleDraft`, `LocalizedText` |
 | `cms/src/app/inventory/inventory.models.ts` | `StockOverviewRow`, `StockOverviewStatus`, `StockInTransaction` |
@@ -227,6 +235,9 @@ Shown when the `permissionGuard` blocks navigation.
 - `cms/src/app/brands/brands.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, active/inactive filtering, status toggle, signal reactivity
 - `cms/src/app/brands/brand-list-page.spec.ts` — brand rows from service, localized name display, product count, status pills, search filtering across en/fa/de, status filter, reactive updates, single source of truth, View Details dialog
 - `cms/src/app/brands/brand-form-page.spec.ts` — invalid required fields in create mode, duplicate name rejection, new brand creation + success notification, form pre-population in edit mode, inactive brand creation
+- `cms/src/app/attributes/attributes.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, active/inactive filtering, status toggle, signal reactivity, value add/update/delete, duplicate value detection
+- `cms/src/app/attributes/attribute-list-page.spec.ts` — attribute rows from service, localized name display, type/values/product count, status pills, search filtering across en/fa/de, reactive updates, single source of truth, View Details dialog
+- `cms/src/app/attributes/attribute-form-page.spec.ts` — invalid required fields in create mode, duplicate name rejection, new attribute creation + success notification, form pre-population in edit mode, add/delete attribute values
 
 ---
 
@@ -250,6 +261,9 @@ Holds stock-in transactions in a signal. `record(input)` validates that the prod
 ### CategoriesService (`categories/categories.service.ts`)
 Holds categories in a writable `signal`, exposed as read-only `categories`. Seeded from `PRODUCT_CATEGORIES`. Provides `getById`, `create`, `update`, `delete`, `nameExists`. `delete` blocks removal when any product references the category through `categoryId`. `nameExists` checks duplicates using trimmed, case-insensitive comparison across all localized name values. Used by Product List, Add Product, Stock Overview, Category List, and Category Form pages as the single source of truth for category data.
 
+### AttributesService (`attributes/attributes.service.ts`)
+Holds attributes in a writable `signal`, exposed as read-only `attributes`. Seeded from `PRODUCT_ATTRIBUTES`. Provides `getById`, `create`, `update`, `delete`, `nameExists`, `setActive`, `activeAttributes`, `inactiveAttributes`. `delete` blocks removal when any product references the attribute through `product.attributes`. `nameExists` checks duplicates using trimmed, case-insensitive comparison across all localized name values. Provides value management (`addValue`, `updateValue`, `deleteValue`, `valueExists`) with duplicate value prevention per attribute. Used by Attribute List, Attribute Form, and Add Product pages as the single source of truth for attribute data.
+
 ### NotificationService (`access-control/services/notification.service.ts`)
 Single toast slot held in a `signal`. `success()` / `error()` / `info()` set the current message; `dismiss()` clears it. Used by all form pages.
 
@@ -257,12 +271,14 @@ Single toast slot held in a `signal`. `success()` / `error()` / `info()` set the
 Reads the mock authenticated user (`user-001` by default) via `UsersService`, computes `grantedPermissionIds` as a `computed()` set. Provides `hasPermission`, `hasAnyPermission`, `hasAllPermissions`, `setMockUser`. Used by the route guard, `HasPermissionDirective`, and sidebar filtering.
 
 ### Models
-- **Product** — catalog item with `inventory: ProductInventory | null` (null for digital/service), `publicationStatus`, prices, category/brand/warehouse IDs.
+- **Product** — catalog item with `inventory: ProductInventory | null` (null for digital/service), `publicationStatus`, prices, category/brand/warehouse IDs, optional `attributes` map (attributeId → value or values).
 - **Order** — order with items, status/payment status, totals, currency, shipping address.
 - **User / UserRecord** — account with `roleIds`; `User` resolves roles via `RolesService`.
 - **Role / Permission** — RBAC: roles hold `Permission[]`; permissions are `module.action` IDs.
 - **StockOverviewRow** — product + derived available stock + status for the overview table.
 - **StockInTransaction** — recorded stock-in event with product, quantity, unit cost, reference, notes, timestamp.
+- **Attribute** — product attribute with localized `name`, `type` (text/select/multi-select), `values` (localized value names), and `isActive` flag.
+- **AttributeValue** — localized value for an attribute (e.g. Color → Red/Blue/Black).
 
 ---
 
@@ -362,6 +378,7 @@ Copy files:
 - Products: `products/product-list.copy.ts`, `products/product-page.copy.ts`
 - Categories: `categories/categories.copy.ts` (`CategoriesCopyKey`)
 - Brands: `brands/brands.copy.ts` (`BrandsCopyKey`)
+- Attributes: `attributes/attributes.copy.ts` (`AttributesCopyKey`)
 - Access control: `access-control/i18n/access-control.copy.ts` (`AccessCopyKey`)
 
 ### Inline localized data
@@ -393,3 +410,5 @@ Copy files:
 **Orders → Products:** `OrderFormPage` creates an `Order` whose items snapshot `productName`, `sku`, and `unitPrice` (from `salePrice ?? regularPrice`) from `MOCK_PRODUCTS` via `OrdersService.create()`. The order is independent of subsequent product stock changes.
 
 **Access control:** `PermissionService` reads `UsersService.users()` (computed from `MOCK_USER_RECORDS` + `MOCK_ROLES`) and builds a `grantedPermissionIds` set. The `permissionGuard` and `HasPermissionDirective` consult this set to gate routes and UI elements. The sidebar filters menu items the same way.
+
+**Attributes → Product:** `AddProductPage` injects `AttributesService` and exposes `activeAttributes()` (read-only signal) and `attributeValues()` (writable signal). Each active attribute renders a type-appropriate input (text input for `text`, select for `select`, checkboxes for `multi-select`). On save, `attributeValues()` is merged into the product draft as the `attributes` map (attributeId → value or values[]). When editing an existing product, stored `product.attributes` values are loaded into `attributeValues()`. Attribute deletion is blocked when any product references the attribute ID in its `attributes` map.

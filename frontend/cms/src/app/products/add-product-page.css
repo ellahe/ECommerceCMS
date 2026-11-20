@@ -91,6 +91,13 @@
 .success-notice { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; padding: 11px 13px; border: 1px solid #d1e5d6; border-radius: 5px; color: #28603b; background: #f0f8f1; font-size: 10px; }
 .success-notice svg { flex: 0 0 auto; }
 
+.attribute-field { grid-column: 1 / -1; }
+.multi-select-values { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.multi-select-row { display: flex; align-items: center; gap: 8px; font-size: 10px; color: #26382c; cursor: pointer; }
+.multi-select-row input { flex: 0 0 16px; width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.multi-select-row span { flex: 1; min-width: 0; }
+.no-attributes { grid-column: 1 / -1; text-align: center; color: #7e8b82; font-size: 10px; padding: 16px 0; }
+
 @media (max-width: 1040px) {
   .form-layout { grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; }
   .form-section { padding: 17px; }

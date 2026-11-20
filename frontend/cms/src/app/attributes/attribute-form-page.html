@@ -1,0 +1,148 @@
+<main class="attribute-page" [attr.dir]="i18n.direction()" aria-labelledby="page-title">
+  <header class="page-heading">
+    <div class="heading-copy">
+      <nav class="breadcrumbs" [attr.aria-label]="text(isEditing ? 'breadcrumbsEditAttribute' : 'breadcrumbsAddAttribute')">
+        <a routerLink="/products/product-list">{{ text('breadcrumbsProducts') }}</a>
+        <span aria-hidden="true">/</span>
+        <a routerLink="/products/attributes">{{ text('breadcrumbsAttributes') }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ text(isEditing ? 'breadcrumbsEditAttribute' : 'breadcrumbsAddAttribute') }}</span>
+      </nav>
+      <h1 id="page-title">{{ text(isEditing ? 'editAttributeTitle' : 'pageTitle') }}</h1>
+      <p>{{ text(isEditing ? 'editAttributeDescription' : 'pageDescription') }}</p>
+    </div>
+  </header>
+
+  @if (successMessageKey()) {
+    <div class="success-notice" role="status">
+      <svg lucideCheck [size]="17" aria-hidden="true"></svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  <form class="attribute-form" [formGroup]="form" (ngSubmit)="saveAttribute()" novalidate>
+    <div class="form-layout">
+      <div class="form-main-column">
+        <section class="form-section" aria-labelledby="name-heading">
+          <header class="section-heading">
+            <span class="section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
+            <div>
+              <h2 id="name-heading">{{ text('name') }}</h2>
+              <p>{{ text(isEditing ? 'updateAttribute' : 'createAttribute') }}</p>
+            </div>
+          </header>
+
+          <div class="fields-grid">
+            <div class="field">
+              <label for="attribute-name-en">{{ text('nameEn') }} <span class="required-mark">*</span></label>
+              <input id="attribute-name-en" type="text" formControlName="nameEn" [placeholder]="text('nameRequired')" autocomplete="off" />
+              @if (hasError('nameEn', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameEn', 'minlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameEn', 'maxlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameEn', 'nameTaken')) { <small class="field-error">{{ text('nameTaken') }}</small> }
+            </div>
+
+            <div class="field">
+              <label for="attribute-name-fa">{{ text('nameFa') }} <span class="required-mark">*</span></label>
+              <input id="attribute-name-fa" type="text" formControlName="nameFa" [placeholder]="text('nameRequired')" autocomplete="off" />
+              @if (hasError('nameFa', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameFa', 'minlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameFa', 'maxlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+            </div>
+
+            <div class="field">
+              <label for="attribute-name-de">{{ text('nameDe') }} <span class="required-mark">*</span></label>
+              <input id="attribute-name-de" type="text" formControlName="nameDe" [placeholder]="text('nameRequired')" autocomplete="off" />
+              @if (hasError('nameDe', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameDe', 'minlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameDe', 'maxlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="type-heading">
+          <header class="section-heading">
+            <span class="section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
+            <div>
+              <h2 id="type-heading">{{ text('typeLabel') }}</h2>
+              <p>{{ text('type') }}</p>
+            </div>
+          </header>
+
+          <div class="field field-wide">
+            <label for="attribute-type">{{ text('typeLabel') }} <span class="required-mark">*</span></label>
+            <select id="attribute-type" formControlName="type" (change)="editingValueId.set(null)">
+              <option value="text">{{ text('typeText') }}</option>
+              <option value="select">{{ text('typeSelect') }}</option>
+              <option value="multi-select">{{ text('typeMultiSelect') }}</option>
+            </select>
+            @if (hasError('type', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+          </div>
+        </section>
+
+        @if (showValueFields()) {
+          <section class="form-section" aria-labelledby="values-heading">
+            <header class="section-heading">
+              <span class="section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
+              <div>
+                <h2 id="values-heading">{{ text('values') }}</h2>
+                <p>{{ text('valuesCount') }}</p>
+                <button class="icon-action" type="button" (click)="addValue()" [attr.aria-label]="text('addValue')" [title]="text('addValue')">
+                  <svg lucidePlus [size]="16" aria-hidden="true"></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="fields-grid">
+              @for (value of values(); track value.id) {
+                <div class="field field-wide value-row">
+                  <div class="value-controls">
+                    @if (editingValueId() === value.id) {
+                      <button class="icon-action" type="button" (click)="cancelEditValue()" [attr.aria-label]="text('cancel')" [title]="text('cancel')">
+                        <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
+                      </button>
+                    } @else {
+                      <button class="icon-action" type="button" (click)="startEditValue(value.id)" [attr.aria-label]="text('editValue')" [title]="text('editValue')">
+                        <svg lucidePencil [size]="15" aria-hidden="true"></svg>
+                      </button>
+                    }
+                    <button class="icon-action danger-action" type="button" (click)="deleteValue(value.id)" [attr.aria-label]="text('deleteValue')" [title]="text('deleteValue')">
+                      <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                  <div class="value-inputs">
+                    <div class="value-field">
+                      <label>{{ text('valueName') }} (en)</label>
+                      <input type="text" [value]="value.value.en" (input)="updateValueLanguage(value.id, 'en', $any($event.target).value)" [disabled]="editingValueId() !== null && editingValueId() !== value.id" />
+                    </div>
+                    <div class="value-field">
+                      <label>{{ text('valueName') }} (fa)</label>
+                      <input type="text" [value]="value.value.fa" (input)="updateValueLanguage(value.id, 'fa', $any($event.target).value)" [disabled]="editingValueId() !== null && editingValueId() !== value.id" />
+                    </div>
+                    <div class="value-field">
+                      <label>{{ text('valueName') }} (de)</label>
+                      <input type="text" [value]="value.value.de" (input)="updateValueLanguage(value.id, 'de', $any($event.target).value)" [disabled]="editingValueId() !== null && editingValueId() !== value.id" />
+                    </div>
+                    @if (valueNameTaken(value.id)) {
+                      <small class="field-error">{{ text('valueTaken') }}</small>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <p class="empty-values">{{ text('notApplicable') }}</p>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    </div>
+
+    <footer class="form-actions">
+      <a class="cancel-button" routerLink="/products/attributes">{{ text('cancel') }}</a>
+      <button class="save-button" type="submit" [disabled]="form.invalid">
+        <svg lucideCheck [size]="16" aria-hidden="true"></svg>
+        {{ text(isEditing ? 'updateAttribute' : 'saveAttribute') }}
+      </button>
+    </footer>
+  </form>
+</main>

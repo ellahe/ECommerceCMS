@@ -5,7 +5,7 @@
 - [x] Add name/SKU search and category/status filters.
 - [x] Derive in-stock, low-stock, and out-of-stock states from local product inventory.
 - [x] Add stock-in workflow (form, validation, transaction recording, stock increase).
-- [ ] Add stock-out and stock-history workflows.
+- [x] Add stock-out and stock-history workflows.
 - [ ] Connect inventory operations to the future backend API.
 
 ## Product Categories
@@ -30,3 +30,18 @@
 - [x] Add component tests for brands service.
 - [x] Add component tests for brand list page.
 - [x] Add component tests for brand form page.
+
+## Product Attributes
+- [x] Add Attribute model (AttributeType, AttributeValue, Attribute, AttributeDraft) to product.models.ts.
+- [x] Add AttributesService with signal-based CRUD (getById, create, update, delete, nameExists, setActive, activeAttributes, inactiveAttributes).
+- [x] Add attribute value management (addValue, updateValue, deleteValue, valueExists).
+- [x] Add deletion protection when products reference the attribute via product.attributes.
+- [x] Add AttributeListPage (search, type/values/product count columns, view details dialog, create/edit/delete actions).
+- [x] Add AttributeFormPage (create/edit form with localized name fields, name uniqueness validation, type select, attribute value add/edit/delete, duplicate value prevention).
+- [x] Add routes (/products/attributes, /products/attributes/add, /products/attributes/:id/edit).
+- [x] Add localized copy keys (en/fa/de).
+- [x] Add Attributes permissions (Attributes.View, Attributes.Create, Attributes.Edit, Attributes.Delete).
+- [x] Integrate attributes into AddProductPage (attribute value assignment on product create/edit).
+- [x] Add component tests for attributes service.
+- [x] Add component tests for attribute list page.
+- [x] Add component tests for attribute form page.

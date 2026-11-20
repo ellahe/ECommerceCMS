@@ -205,7 +205,7 @@ const baseAdminMenu: AdminMenuItem[] = [
 
 const requiredPermissionById: Record<string, string> = {
   dashboard: 'Dashboard.View',
-  productList: 'Products.View', addProduct: 'Products.Create', categories: 'Categories.View', brands: 'Brands.View', attributes: 'Products.View', productReviews: 'Products.View',
+  productList: 'Products.View', addProduct: 'Products.Create', categories: 'Categories.View', brands: 'Brands.View', attributes: 'Attributes.View', productReviews: 'Products.View',
   allOrders: 'Orders.View', pendingOrders: 'Orders.View', completedOrders: 'Orders.View', cancelledOrders: 'Orders.View', returnsRefunds: 'Orders.View',
   productStock: 'Inventory.View', stockIn: 'Inventory.View', stockOut: 'Inventory.View', stockHistory: 'Inventory.View',
   customerList: 'Customers.View', customerGroups: 'Customers.View', customerAddresses: 'Customers.View',

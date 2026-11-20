@@ -20,6 +20,23 @@ export interface Brand {
 
 export type BrandDraft = Omit<Brand, 'id'>;
 
+export type AttributeType = 'text' | 'select' | 'multi-select';
+
+export interface AttributeValue {
+  id: string;
+  value: Record<AdminLanguage, string>;
+}
+
+export interface Attribute {
+  id: string;
+  name: Record<AdminLanguage, string>;
+  type: AttributeType;
+  values: AttributeValue[];
+  isActive: boolean;
+}
+
+export type AttributeDraft = Omit<Attribute, 'id'>;
+
 export interface Warehouse {
   id: string;
   name: Record<AdminLanguage, string>;
@@ -51,6 +68,7 @@ export interface Product {
   publicationStatus: PublicationStatus;
   showOnHomepage: boolean;
   featured: boolean;
+  attributes?: Record<string, string | string[]>;
 }
 
 export type ProductDraft = Omit<Product, 'id'>;

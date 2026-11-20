@@ -48,9 +48,9 @@ describe('access-control forms', () => {
     };
     fixture.detectChanges();
 
-    expect(page.permissionModules()).toHaveLength(15);
+    expect(page.permissionModules()).toHaveLength(16);
     page.selectAll();
-    expect(page.selectedPermissionCount()).toBe(54);
+    expect(page.selectedPermissionCount()).toBe(58);
     page.deselectAll();
     expect(page.selectedPermissionCount()).toBe(0);
     page.updateModulePermissions(page.permissionModules()[0].permissions.map(permission => permission.id));

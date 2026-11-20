@@ -1,4 +1,4 @@
-import { Brand, Category, Product, Warehouse } from './product.models';
+import { Brand, Category, Product, Warehouse, Attribute } from './product.models';
 
 export const PRODUCT_CATEGORIES: Category[] = [
   { id: 'electronics', name: { en: 'Mobile & accessories', fa: 'موبایل و لوازم جانبی', de: 'Mobilgeräte & Zubehör' } },
@@ -21,8 +21,61 @@ export const PRODUCT_WAREHOUSES: Warehouse[] = [
   { id: 'tabriz', name: { en: 'Tabriz warehouse', fa: 'انبار تبریز', de: 'Lager Täbris' } }
 ];
 
+export const PRODUCT_ATTRIBUTES: Attribute[] = [
+  {
+    id: 'color',
+    name: { en: 'Color', fa: 'رنگ', de: 'Farbe' },
+    type: 'select',
+    values: [
+      { id: 'color-red', value: { en: 'Red', fa: 'قرمز', de: 'Rot' } },
+      { id: 'color-blue', value: { en: 'Blue', fa: 'آبی', de: 'Blau' } },
+      { id: 'color-black', value: { en: 'Black', fa: 'سیاه', de: 'Schwarz' } },
+      { id: 'color-white', value: { en: 'White', fa: 'سفید', de: 'Weiß' } }
+    ],
+    isActive: true
+  },
+  {
+    id: 'size',
+    name: { en: 'Size', fa: 'اندازه', de: 'Größe' },
+    type: 'select',
+    values: [
+      { id: 'size-s', value: { en: 'Small', fa: 'کوچک', de: 'Klein' } },
+      { id: 'size-m', value: { en: 'Medium', fa: 'متوسط', de: 'Mittel' } },
+      { id: 'size-l', value: { en: 'Large', fa: 'بزرگ', de: 'Groß' } },
+      { id: 'size-xl', value: { en: 'Extra Large', fa: 'بزرگ‌المثل', de: 'Extra groß' } }
+    ],
+    isActive: true
+  },
+  {
+    id: 'material',
+    name: { en: 'Material', fa: 'ماده', de: 'Material' },
+    type: 'multi-select',
+    values: [
+      { id: 'material-cotton', value: { en: 'Cotton', fa: 'پامبو', de: 'Baumwolle' } },
+      { id: 'material-polyester', value: { en: 'Polyester', fa: 'پلیستر', de: 'Polyester' } },
+      { id: 'material-wool', value: { en: 'Wool', fa: 'صوف', de: 'Wolle' } },
+      { id: 'material-leather', value: { en: 'Leather', fa: 'چرم', de: 'Leder' } }
+    ],
+    isActive: true
+  },
+  {
+    id: 'warranty',
+    name: { en: 'Warranty (months)', fa: 'گارانتی (ماه)', de: 'Garantie (Monate)' },
+    type: 'text',
+    values: [],
+    isActive: true
+  },
+  {
+    id: 'discontinued',
+    name: { en: 'Discontinued', fa: 'توقف‌شده', de: 'Eingestellt' },
+    type: 'text',
+    values: [],
+    isActive: false
+  }
+];
+
 export const MOCK_PRODUCTS: Product[] = [
-  { id: 'product-001', name: 'هدفون بی‌سیم نوا', sku: 'NAVA-1001', categoryId: 'electronics', brandId: 'nava', type: 'physical', shortDescription: '', fullDescription: '', regularPrice: 2850000, salePrice: 2490000, purchasePrice: 1900000, currency: 'IRR', inventory: { quantity: 24, minimumQuantity: 5, warehouseId: 'tehran', status: 'in-stock' }, mainImage: null, galleryImages: [], publicationStatus: 'published', showOnHomepage: true, featured: true },
+  { id: 'product-001', name: 'هدفون بی‌سیم نوا', sku: 'NAVA-1001', categoryId: 'electronics', brandId: 'nava', type: 'physical', shortDescription: '', fullDescription: '', regularPrice: 2850000, salePrice: 2490000, purchasePrice: 1900000, currency: 'IRR', inventory: { quantity: 24, minimumQuantity: 5, warehouseId: 'tehran', status: 'in-stock' }, mainImage: null, galleryImages: [], publicationStatus: 'published', showOnHomepage: true, featured: true, attributes: { color: 'Blue', size: 'M' } },
   { id: 'product-002', name: 'چراغ رومیزی چوبی', sku: 'MEHR-2040', categoryId: 'home', brandId: 'mehr', type: 'physical', shortDescription: '', fullDescription: '', regularPrice: 1680000, salePrice: null, purchasePrice: 970000, currency: 'IRR', inventory: { quantity: 8, minimumQuantity: 3, warehouseId: 'karaj', status: 'in-stock' }, mainImage: null, galleryImages: [], publicationStatus: 'published', showOnHomepage: false, featured: false },
   { id: 'product-003', name: 'کیف دستی درسا', sku: 'DORSA-0312', categoryId: 'fashion', brandId: 'dorsa', type: 'physical', shortDescription: '', fullDescription: '', regularPrice: 4200000, salePrice: 3850000, purchasePrice: 2800000, currency: 'IRR', inventory: { quantity: 3, minimumQuantity: 5, warehouseId: 'tehran', status: 'in-stock' }, mainImage: null, galleryImages: [], publicationStatus: 'published', showOnHomepage: true, featured: false },
   { id: 'product-004', name: 'ماگ سرامیکی آبی', sku: 'HOME-1004', categoryId: 'home', brandId: 'other', type: 'physical', shortDescription: '', fullDescription: '', regularPrice: 395000, salePrice: null, purchasePrice: 210000, currency: 'IRR', inventory: { quantity: 0, minimumQuantity: 8, warehouseId: 'tabriz', status: 'out-of-stock' }, mainImage: null, galleryImages: [], publicationStatus: 'draft', showOnHomepage: false, featured: false },

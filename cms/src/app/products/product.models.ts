@@ -13,7 +13,12 @@ export interface Category {
 export interface Brand {
   id: string;
   name: Record<AdminLanguage, string>;
+  description?: Record<AdminLanguage, string>;
+  logoUrl?: string;
+  isActive: boolean;
 }
+
+export type BrandDraft = Omit<Brand, 'id'>;
 
 export interface Warehouse {
   id: string;

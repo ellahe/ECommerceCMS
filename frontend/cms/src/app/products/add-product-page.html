@@ -228,6 +228,45 @@
           </section>
         }
 
+        <section class="form-section" aria-labelledby="attributes-heading">
+          <header class="section-heading">
+            <span class="section-icon"><svg lucideSlidersHorizontal [size]="18" aria-hidden="true"></svg></span>
+            <div>
+              <h2 id="attributes-heading">{{ text('attributes') }}</h2>
+              <p>{{ text('attributesDescription') }}</p>
+            </div>
+          </header>
+
+          <div class="fields-grid">
+            @for (attribute of activeAttributes(); track attribute.id) {
+              <div class="field field-wide attribute-field">
+                <label for="attribute-{{ attribute.id }}">{{ attribute.name[i18n.language()] }} <span class="optional-mark">{{ text('optional') }}</span></label>
+                @if (attribute.type === 'text') {
+                  <input id="attribute-{{ attribute.id }}" type="text" [value]="attributeValueFor(attribute.id) ?? ''" (input)="updateAttributeValue(attribute.id, $any($event.target).value)" [placeholder]="text('attributeValuePlaceholder')" />
+                } @else if (attribute.type === 'select') {
+                  <select id="attribute-{{ attribute.id }}" [value]="attributeValueFor(attribute.id) ?? ''" (change)="updateAttributeValue(attribute.id, $any($event.target).value)">
+                    <option value="">{{ text('chooseAttributeValue') }}</option>
+                    @for (value of attribute.values; track value.id) {
+                      <option [value]="value.value[i18n.language()]">{{ value.value[i18n.language()] }}</option>
+                    }
+                  </select>
+                } @else if (attribute.type === 'multi-select') {
+                  <div class="multi-select-values">
+                    @for (value of attribute.values; track value.id) {
+                      <label class="multi-select-row">
+                        <input type="checkbox" [checked]="isMultiSelect(attribute) && isMultiSelectValueSelected(attribute.id, value.value[i18n.language()])" (change)="toggleMultiSelectValue(attribute.id, value.value[i18n.language()])" />
+                        <span>{{ value.value[i18n.language()] }}</span>
+                      </label>
+                    }
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="no-attributes">{{ text('noAttributesAvailable') }}</p>
+            }
+          </div>
+        </section>
+
         <app-product-images-field
           [mainImage]="mainImage()"
           [galleryImages]="galleryImages()"

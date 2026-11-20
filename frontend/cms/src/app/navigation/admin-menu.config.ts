@@ -68,6 +68,7 @@ const labels = {
   categories: { en: 'Categories', fa: 'دسته‌بندی‌ها', de: 'Kategorien' },
   brands: { en: 'Brands', fa: 'برندها', de: 'Marken' },
   attributes: { en: 'Attributes', fa: 'ویژگی‌ها', de: 'Attribute' },
+  variants: { en: 'Variants', fa: 'انواع محصول', de: 'Varianten' },
   productReviews: { en: 'Product Reviews', fa: 'نظرات محصولات', de: 'Produktbewertungen' },
   orders: { en: 'Orders', fa: 'سفارش‌ها', de: 'Bestellungen' },
   allOrders: { en: 'All Orders', fa: 'همه سفارش‌ها', de: 'Alle Bestellungen' },
@@ -143,6 +144,7 @@ const baseAdminMenu: AdminMenuItem[] = [
     leaf('categories', 'categories', LucideMenu),
     leaf('brands', 'brands', LucideAward),
     leaf('attributes', 'attributes', LucideSlidersHorizontal),
+    leaf('variants', 'variants', LucidePackage),
     leaf('productReviews', 'reviews', LucideStar)
   ]),
   section('orders', 'orders', LucideClipboardList, [
@@ -205,7 +207,7 @@ const baseAdminMenu: AdminMenuItem[] = [
 
 const requiredPermissionById: Record<string, string> = {
   dashboard: 'Dashboard.View',
-  productList: 'Products.View', addProduct: 'Products.Create', categories: 'Categories.View', brands: 'Brands.View', attributes: 'Attributes.View', productReviews: 'Products.View',
+  productList: 'Products.View', addProduct: 'Products.Create', categories: 'Categories.View', brands: 'Brands.View', attributes: 'Attributes.View', variants: 'Variants.View', productReviews: 'Products.View',
   allOrders: 'Orders.View', pendingOrders: 'Orders.View', completedOrders: 'Orders.View', cancelledOrders: 'Orders.View', returnsRefunds: 'Orders.View',
   productStock: 'Inventory.View', stockIn: 'Inventory.View', stockOut: 'Inventory.View', stockHistory: 'Inventory.View',
   customerList: 'Customers.View', customerGroups: 'Customers.View', customerAddresses: 'Customers.View',

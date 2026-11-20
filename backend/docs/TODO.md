@@ -22,9 +22,9 @@
 
 ## 3. Multi-Tenancy and Identity
 
-- [ ] Design Tenant and Store domain models.
-- [ ] Design User and Store membership.
-- [ ] Design tenant-scoped Roles and Permissions.
+- [x] Design Tenant and Store domain models.
+- [x] Design User and Store membership.
+- [x] Design tenant-scoped Roles and Permissions.
 - [ ] Implement tenant resolution.
 - [ ] Implement tenant isolation in EF Core.
 - [ ] Enforce TenantId filtering in Dapper.

@@ -5,6 +5,8 @@ import { AddProductPage } from './products/add-product-page';
 import { ProductListPage } from './products/product-list-page';
 import { CategoryListPage } from './categories/category-list-page';
 import { CategoryFormPage } from './categories/category-form-page';
+import { BrandListPage } from './brands/brand-list-page';
+import { BrandFormPage } from './brands/brand-form-page';
 import { OrdersListPage } from './orders/orders-list-page';
 import { OrderFormPage } from './orders/order-form-page';
 import { permissionGuard } from './access-control/guards/permission.guard';
@@ -24,7 +26,7 @@ const pageRoute = (item: AdminMenuItem): Route => ({
 		? { loadComponent: () => import('./inventory/stock-out-page').then(module => module.StockOutPage) }
 		: item.id === 'stockHistory'
 		? { loadComponent: () => import('./inventory/stock-history-page').then(module => module.StockHistoryPage) }
-		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : item.id === 'categories' ? CategoryListPage : AdminPage }),
+		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : item.id === 'categories' ? CategoryListPage : item.id === 'brands' ? BrandListPage : AdminPage }),
 	...(item.requiredPermission ? { canActivate: [permissionGuard] } : {}),
 	...(item.path ? {} : { pathMatch: 'full' as const }),
 	data: { menuId: item.id, menuLabel: item.label, permission: item.requiredPermission }
@@ -48,6 +50,8 @@ export const routes: Routes = [
 	{ path: 'orders/:id/edit', component: OrderFormPage, canActivate: [permissionGuard], data: { permission: 'Orders.Edit' } },
 	{ path: 'products/categories/add', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Create' } },
 	{ path: 'products/categories/:id/edit', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Edit' } },
+	{ path: 'products/brands/add', component: BrandFormPage, canActivate: [permissionGuard], data: { permission: 'Brands.Create' } },
+	{ path: 'products/brands/:id/edit', component: BrandFormPage, canActivate: [permissionGuard], data: { permission: 'Brands.Edit' } },
 	...ADMIN_MENU.flatMap(item => {
 		if (!item.children?.length) {
 			if (item.routePath) return [];

@@ -126,3 +126,41 @@ Both extensions are intentionally minimal in this foundation step because no per
 - .NET 11, nullable reference types enabled, implicit usings enabled.
 - One feature at a time; avoid unnecessary complexity and premature abstractions.
 - Do not modify frontend files during backend development.
+
+## 10. Domain Model
+
+The multi-tenant core domain model lives in `ECommerce.Domain` and contains no external dependencies. Business logic is enforced inside the domain entities through methods, not unrestricted setters or mutable collections.
+
+### Entities
+
+- **Tenant** (`ECommerce.Domain.Tenants.Tenant`) — a store/tenant with Id, Name, Status (Active/Inactive), CreatedAt, and UpdatedAt. Created via `Tenant.Create(id, name)`, which validates a non-empty Id and required name. Supports `Activate`, `Deactivate`, and `Rename`.
+- **User** (`ECommerce.Domain.Users.User`) — a user account with Id, Email, Name, Status, CreatedAt, and UpdatedAt. Created via `User.Create(id, email, name)`, which validates the Id and normalizes/validates the email through the `Email` value object. Supports `Activate`, `Deactivate`, `ChangeEmail`, and `ChangeName`. No password or authentication data is stored.
+- **Role** (`ECommerce.Domain.Roles.Role`) — a tenant-scoped role with Id, TenantId, Name, Description, and a read-only Permissions collection. Created via `Role.Create(id, tenantId, name, description?)`. Supports `AddPermission`, `RemovePermission`, and `UpdateDetails`. Prevents duplicate permission assignments.
+- **Membership** (`ECommerce.Domain.Memberships.Membership`) — connects exactly one User to exactly one Tenant with Id, UserId, TenantId, Status, and a read-only Roles collection. Created via `Membership.Create(user, tenant)`, which requires both user and tenant to be active. Supports `Activate`, `Deactivate`, `AddRole(user, tenant, role)`, and `RemoveRole(role)`. `AddRole` enforces: active membership/user/tenant, the role belongs to the same tenant (cross-tenant assignment is rejected), and no duplicate roles.
+
+### Value Objects
+
+- **Email** (`ECommerce.Domain.Users.Email`) — immutable, normalized (trimmed, lowercased) email with format validation. Created via `Email.From(value)`.
+- **Permission** (`ECommerce.Domain.Permissions.Permission`) — reusable permission definition identified by a stable unique Code. Value equality is by Code. Permissions are not tenant-owned and are shared across tenants.
+
+### Enums
+
+- `TenantStatus`, `UserStatus`, `MembershipStatus` — each with `Active` and `Inactive`.
+
+### Key Invariants
+
+- A user may belong to multiple tenants (independent Membership entities).
+- A membership connects exactly one user to exactly one tenant.
+- Roles never cross tenant boundaries (`role.TenantId` must equal `membership.TenantId`).
+- A membership only receives roles from its own tenant.
+- Inactive users, tenants, or memberships cannot be used to create memberships or assign roles.
+- Duplicate relationships (e.g. duplicate membership for the same user/tenant, duplicate role on a membership, duplicate permission on a role) are rejected.
+- Invalid state transitions (e.g. activating an already-active entity) throw `DomainException`.
+
+### Extending the Domain
+
+- Add new entities/value objects under `ECommerce.Domain/<Feature>` folders.
+- Keep constructors private and expose static factory methods that validate inputs.
+- Expose collections as `IReadOnlyCollection<T>`; mutate through domain methods only.
+- Throw `ECommerce.Domain.Common.DomainException` for business-rule violations.
+- Do not add persistence (EF Core/Dapper), API, or authentication concerns to the Domain layer.

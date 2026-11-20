@@ -9,10 +9,10 @@ export const PRODUCT_CATEGORIES: Category[] = [
 ];
 
 export const PRODUCT_BRANDS: Brand[] = [
-  { id: 'nava', name: { en: 'Nava', fa: 'ناوا', de: 'Nava' } },
-  { id: 'mehr', name: { en: 'Mehr', fa: 'مهر', de: 'Mehr' } },
-  { id: 'dorsa', name: { en: 'Dorsa', fa: 'درسا', de: 'Dorsa' } },
-  { id: 'other', name: { en: 'Other brands', fa: 'سایر برندها', de: 'Weitere Marken' } }
+  { id: 'nava', name: { en: 'Nava', fa: 'ناوا', de: 'Nava' }, description: { en: 'Consumer electronics and accessories brand', fa: 'برند Ilکترونیک مدرن و لوازم جانبی', de: 'Marke für Unterhaltungselektronik und Zubehör' }, logoUrl: '', isActive: true },
+  { id: 'mehr', name: { en: 'Mehr', fa: 'مهر', de: 'Mehr' }, description: { en: 'Home appliances and lighting brand', fa: 'برند أدوات خانگی و چراغ', de: 'Marke für Haushaltsgeräte und Beleuchtung' }, logoUrl: '', isActive: true },
+  { id: 'dorsa', name: { en: 'Dorsa', fa: 'درسا', de: 'Dorsa' }, description: { en: 'Fashion and accessories brand', fa: 'برند پوشاک و اکسسوری', de: 'Modemarke und Accessoires' }, logoUrl: '', isActive: true },
+  { id: 'other', name: { en: 'Other brands', fa: 'سایر برندها', de: 'Weitere Marken' }, description: { en: 'Miscellaneous brands', fa: 'برندهای متنوع', de: 'Verschiedene Marken' }, logoUrl: '', isActive: false }
 ];
 
 export const PRODUCT_WAREHOUSES: Warehouse[] = [

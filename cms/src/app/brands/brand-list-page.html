@@ -1,0 +1,169 @@
+<main class="brand-list-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" [attr.aria-label]="text('title')">
+        <a routerLink="/products/product-list">{{ text('breadcrumbsProducts') }}</a><span aria-hidden="true">/</span><span>{{ text('title') }}</span>
+      </nav>
+      <h1>{{ text('title') }}</h1>
+      <p>{{ text('subtitle') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/products/brands/add" *appHasPermission="'Brands.Create'">
+      <svg lucidePlus [size]="17" aria-hidden="true"></svg>{{ text('addBrand') }}
+    </a>
+  </header>
+
+  <section class="catalog-panel" [attr.aria-label]="text('title')">
+    <div class="filter-bar">
+      <label class="search-field">
+        <span class="visually-hidden">{{ text('searchLabel') }}</span>
+        <svg lucideSearch [size]="17" aria-hidden="true"></svg>
+        <input type="search" [value]="searchTerm()" [placeholder]="text('searchPlaceholder')" (input)="updateSearch($event)" />
+      </label>
+      <label class="filter-field">
+        <span>{{ text('status') }}</span>
+        <select [value]="statusFilter()" (change)="updateStatusFilter($event)">
+          <option value="all">{{ text('allBrands') }}</option>
+          <option value="active">{{ text('active') }}</option>
+          <option value="inactive">{{ text('inactive') }}</option>
+        </select>
+      </label>
+      @if (searchTerm() || statusFilter() !== 'all') {
+        <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+      }
+    </div>
+
+    @if (visibleBrands().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('brand') }}</th>
+              <th>{{ text('products') }}</th>
+              <th>{{ text('status') }}</th>
+              <th><span class="visually-hidden">{{ text('actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (brand of visibleBrands(); track brand.id) {
+              <tr>
+                <td>
+                  <div class="brand-cell">
+                    <strong>{{ brand.name[i18n.language()] }}</strong>
+                    @if (brand.description) {
+                      <div class="brand-description">{{ brand.description[i18n.language()] }}</div>
+                    }
+                    <div class="brand-locales">
+                      <span title="en">{{ brand.name.en }}</span>
+                      <span title="fa">{{ brand.name.fa }}</span>
+                      <span title="de">{{ brand.name.de }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="product-count-cell">{{ productCount(brand.id) }}</td>
+                <td class="status-cell">
+                  <span class="status-pill" [class.status-active]="brand.isActive" [class.status-inactive]="!brand.isActive">
+                    <span></span>{{ statusLabel(brand.isActive) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-action" type="button" [attr.aria-label]="text('view')" [title]="text('view')" (click)="viewBrand(brand)">
+                      <svg lucideTag [size]="16" aria-hidden="true"></svg>
+                    </button>
+                    <a class="icon-action" [routerLink]="['/products/brands', brand.id, 'edit']" *appHasPermission="'Brands.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')">
+                      <svg lucidePencil [size]="15" aria-hidden="true"></svg>
+                    </a>
+                    <button class="icon-action danger-action" type="button" *appHasPermission="'Brands.Delete'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="confirmDeleteBrand(brand)">
+                      <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <span class="empty-icon"><svg lucideTag [size]="23" aria-hidden="true"></svg></span>
+        <h2>{{ brands().length ? text('emptyTitle') : text('noBrands') }}</h2>
+        @if (brands().length) {
+          <p>{{ text('emptyDescription') }}</p>
+          <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+        } @else {
+          <a class="primary-action" routerLink="/products/brands/add" *appHasPermission="'Brands.Create'"><svg lucidePlus [size]="16" aria-hidden="true"></svg>{{ text('addBrand') }}</a>
+        }
+      </div>
+    }
+
+    <footer class="pagination-bar">
+      <span>{{ text('showing') }} {{ firstVisible() }}–{{ lastVisible() }} {{ text('of') }} {{ filteredBrands().length }}</span>
+      <div class="pagination-controls">
+        <button type="button" [disabled]="page() <= 1" [attr.aria-label]="text('previous')" (click)="goToPage(page() - 1)">‹</button>
+        <span>{{ text('pageCount') }} {{ page() }} / {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() >= totalPages()" [attr.aria-label]="text('next')" (click)="goToPage(page() + 1)">›</button>
+      </div>
+    </footer>
+  </section>
+
+  <app-confirm-dialog
+    [open]="pendingDelete() !== null"
+    [title]="text('confirmDeleteTitle')"
+    [message]="text('confirmDeleteMessage')"
+    [cancelLabel]="text('cancel')"
+    [confirmLabel]="text('confirmDelete')"
+    (dismiss)="pendingDelete.set(null)"
+    (confirm)="deleteBrand()"
+  />
+
+  @if (selectedBrand(); as brand) {
+    <div class="details-backdrop" (click)="closeDetails()">
+      <section class="details-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('detailsTitle')" [attr.dir]="i18n.direction()" (click)="$event.stopPropagation()">
+        <header>
+          <svg lucideTag [size]="20" aria-hidden="true"></svg>
+          <div>
+            <h2>{{ brand.name[i18n.language()] }}</h2>
+            <p>{{ text('brandName') }}: {{ brand.name[i18n.language()] }}</p>
+          </div>
+          <button class="icon-action" type="button" [attr.aria-label]="text('close')" (click)="closeDetails()">×</button>
+        </header>
+        <dl>
+          <div>
+            <dt>{{ text('brandName') }}</dt>
+            <dd>{{ brand.name[i18n.language()] }}</dd>
+          </div>
+          <div>
+            <dt>{{ text('nameEn') }}</dt>
+            <dd>{{ brand.name.en }}</dd>
+          </div>
+          <div>
+            <dt>{{ text('nameFa') }}</dt>
+            <dd>{{ brand.name.fa }}</dd>
+          </div>
+          <div>
+            <dt>{{ text('nameDe') }}</dt>
+            <dd>{{ brand.name.de }}</dd>
+          </div>
+          @if (brand.description) {
+            <div>
+              <dt>{{ text('description') }}</dt>
+              <dd>{{ brand.description[i18n.language()] }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ text('logoUrl') }}</dt>
+            <dd>{{ brand.logoUrl || text('notApplicable') }}</dd>
+          </div>
+          <div>
+            <dt>{{ text('status') }}</dt>
+            <dd class="status-badge" [class.status-active]="brand.isActive" [class.status-inactive]="!brand.isActive">{{ statusLabel(brand.isActive) }}</dd>
+          </div>
+          <div>
+            <dt>{{ text('productsUsing') }}</dt>
+            <dd>{{ productCount(brand.id) }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  }
+</main>

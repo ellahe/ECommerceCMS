@@ -55,6 +55,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/products/categories` | `cms/src/app/categories/category-list-page.ts` (`CategoryListPage`) | Categories.View | Complete |
 | `/products/categories/add` | `cms/src/app/categories/category-form-page.ts` (`CategoryFormPage`) | Categories.Create | Complete |
 | `/products/categories/:id/edit` | `cms/src/app/categories/category-form-page.ts` (`CategoryFormPage`) | Categories.Edit | Complete |
+| `/products/brands` | `cms/src/app/brands/brand-list-page.ts` (`BrandListPage`) | Brands.View | Complete |
+| `/products/brands/add` | `cms/src/app/brands/brand-form-page.ts` (`BrandFormPage`) | Brands.Create | Complete |
+| `/products/brands/:id/edit` | `cms/src/app/brands/brand-form-page.ts` (`BrandFormPage`) | Brands.Edit | Complete |
 | `/products/:id/edit` | `cms/src/app/products/add-product-page.ts` (`AddProductPage`) | Products.Edit | Complete |
 | `/orders` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
 | `/orders/pending` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
@@ -67,7 +70,7 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/inventory/stock-in` | `cms/src/app/inventory/stock-in-page.ts` (`StockInPage`) | Inventory.View | Complete |
 
 **Route resolution notes:**
-- Section items without their own page (e.g. Categories, Brands, Customer List, Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
+- Section items without their own page (e.g. Customer List, Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
 - `/inventory/stock` and `/inventory/stock-in` use lazy `loadComponent`; all other pages are eagerly imported.
 - Wildcard `**` redirects to `/`.
 - Section index routes (e.g. `/products`) redirect to the first child.
@@ -96,7 +99,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Stock history | Not Implemented | Menu item + permission exist; no page |
 | Categories list | Complete | `CategoryListPage` at `/products/categories` |
 | Categories form | Complete | `CategoryFormPage` at `/products/categories/add` and `/products/categories/:id/edit` |
-| Brands / Attributes / Product Reviews | Not Implemented | Menu items only; no pages |
+| Brands list | Complete | `BrandListPage` at `/products/brands` |
+| Brands form | Complete | `BrandFormPage` at `/products/brands/add` and `/products/brands/:id/edit` |
+| Attributes / Product Reviews | Not Implemented | Menu items only; no pages |
 | Customers sub-menus (beyond list) | Not Implemented | Menu items only |
 | Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 
@@ -154,6 +159,8 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/products/add-product-page.ts` + `add-product-page.html` | Product create/edit form |
 | `cms/src/app/categories/category-list-page.ts` + `category-list-page.html` | Category list with search, edit, delete |
 | `cms/src/app/categories/category-form-page.ts` + `category-form-page.html` | Category create/edit form |
+| `cms/src/app/brands/brand-list-page.ts` + `brand-list-page.html` | Brand list with search, status filter, view details dialog |
+| `cms/src/app/brands/brand-form-page.ts` + `brand-form-page.html` | Brand create/edit form |
 | `cms/src/app/orders/orders-list-page.ts` + `orders-list-page.html` | Orders list |
 | `cms/src/app/orders/order-form-page.ts` + `order-form-page.html` | Order create/edit form |
 | `cms/src/app/access-control/users/pages/users-list-page.ts` + `users-list-page.html` | Users list |
@@ -163,7 +170,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/access-control/shared/components/toast-host.ts` | Toast notification host |
 
 ### Styles (co-located CSS per page)
-- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `admin-sidebar.css`, `toast-host.css`
+- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `admin-sidebar.css`, `toast-host.css`
 
 ### Services
 | File | Responsibility |
@@ -175,6 +182,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/access-control/services/roles.service.ts` | Role CRUD + signal state (`MOCK_ROLES`) |
 | `cms/src/app/inventory/stock-in.service.ts` | Stock-in transaction recording + product stock increase |
 | `cms/src/app/categories/categories.service.ts` | Category CRUD + signal state seeded from `PRODUCT_CATEGORIES` |
+| `cms/src/app/brands/brands.service.ts` | Brand CRUD + signal state seeded from `PRODUCT_BRANDS`, with deletion protection when products reference the brand |
 | `cms/src/app/access-control/services/notification.service.ts` | Toast notifications (success/error/info) |
 | `cms/src/app/access-control/services/permission.service.ts` | Permission checks from mock user's roles |
 
@@ -216,6 +224,9 @@ Shown when the `permissionGuard` blocks navigation.
 - `cms/src/app/categories/categories.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, signal reactivity
 - `cms/src/app/categories/category-list-page.spec.ts` — category rows from service, localized name display, product count, search filtering across en/fa/de, reactive updates, single source of truth
 - `cms/src/app/categories/category-form-page.spec.ts` — invalid required fields in create mode, duplicate name rejection, new category creation, form pre-population in edit mode
+- `cms/src/app/brands/brands.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, active/inactive filtering, status toggle, signal reactivity
+- `cms/src/app/brands/brand-list-page.spec.ts` — brand rows from service, localized name display, product count, status pills, search filtering across en/fa/de, status filter, reactive updates, single source of truth, View Details dialog
+- `cms/src/app/brands/brand-form-page.spec.ts` — invalid required fields in create mode, duplicate name rejection, new brand creation + success notification, form pre-population in edit mode, inactive brand creation
 
 ---
 
@@ -350,6 +361,7 @@ Copy files:
 - Orders: `orders/orders-page.copy.ts` (`OrdersCopyKey`)
 - Products: `products/product-list.copy.ts`, `products/product-page.copy.ts`
 - Categories: `categories/categories.copy.ts` (`CategoriesCopyKey`)
+- Brands: `brands/brands.copy.ts` (`BrandsCopyKey`)
 - Access control: `access-control/i18n/access-control.copy.ts` (`AccessCopyKey`)
 
 ### Inline localized data

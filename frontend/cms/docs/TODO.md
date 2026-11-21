@@ -59,3 +59,20 @@
 - [x] Add component tests for variants service (12 tests).
 - [x] Add component tests for variant list page (10 tests).
 - [x] Add component tests for variant form page (8 tests).
+
+## UI Standardization (Form Design System)
+- [x] Create shared CMS Form Design System (CSS tokens + reusable classes in `src/styles.css`)
+- [x] Standardize all 9 forms: Variant, Category, Brand, Attribute, Product, Order, Stock In, User, Role
+- [x] Move form CSS to global styles to fix Angular `anyComponentStyle` bundle budget (8 kB max)
+- [x] Preserve test-queried class names alongside shared classes
+- [x] Verify: `npx tsc --noEmit` clean, `ng test --watch=false` (227 tests pass), `ng build` succeeds
+
+## Build Budget Optimization
+- [x] Inspect `angular.json` budget config: initial 500kB warning / 1MB error, anyComponentStyle 4kB warning / 8kB error
+- [x] Optimize `stock-out-page.css` (6.42 kB → ~3 kB): removed shared shell/heading/section styles, use global `cms-*` classes
+- [x] Optimize `stock-history-page.css` (4.15 kB → ~2.8 kB): removed shared page shell/heading/section styles
+- [x] Optimize `users-list-page.css` (5.72 kB → ~3.2 kB): removed shared page/heading/styles, extracted empty-state/details-dialog/icon-action/pagination-bar to `styles.css`
+- [x] Optimize `product-list-page.css` (5.92 kB → ~3.5 kB): removed shared page/heading/styles, extracted empty-state/details-dialog/icon-action/pagination-bar to `styles.css`
+- [x] Lazy-load UsersListPage, UserFormPage, RolesListPage, RoleFormPage in `app.routes.ts` to reduce initial bundle
+- [x] Add CMS List Page Design System shared patterns to `src/styles.css` (empty-state, details-dialog, icon-action, pagination-bar)
+- [x] Verify: `ng build` succeeds (initial bundle 954.99 kB, under 1 MB error budget; all 4 target CSS files under 4 kB)

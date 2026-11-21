@@ -110,9 +110,70 @@ The template WeatherForecast endpoint was removed. No business endpoints, authen
 DI registration is organized by layer using extension methods:
 
 - `ECommerce.Application.DependencyInjection.AddApplication(IServiceCollection)` — application-layer services (CQRS handlers, validators, etc.) are registered here as features are added.
-- `ECommerce.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection)` — infrastructure-layer services (EF Core DbContext, Dapper repositories, external integrations) are registered here as features are added.
+- `ECommerce.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection, IConfiguration)` — infrastructure-layer services (EF Core DbContext, tenant context, Dapper repositories, external integrations) are registered here. Requires `IConfiguration` to read the `DefaultConnection` connection string for PostgreSQL.
 
-Both extensions are intentionally minimal in this foundation step because no persistence or business services exist yet. They establish where registrations will live as the codebase grows, without premature abstractions.
+### Infrastructure: Persistence
+
+#### DbContext
+
+`ECommerce.Infrastructure.Persistence.ECommerceDbContext` is the application DbContext, located at `src/ECommerce.Infrastructure/Persistence/ECommerceDbContext.cs`. It exposes `DbSet<Tenant>`, `DbSet<User>`, `DbSet<Membership>`, `DbSet<Role>`, and `DbSet<Permission>`.
+
+The constructor accepts `DbContextOptions<ECommerceDbContext>` and `ITenantContext`. The tenant context is used for global query filters and write-side tenant validation.
+
+#### Entity Configurations
+
+Fluent API mappings are in `src/ECommerce.Infrastructure/Persistence/Configurations/`:
+
+- `TenantConfiguration` — Tenants table, PK on Id, unique index on Name
+- `UserConfiguration` — Users table, PK on Id, unique index on Email, Email mapped via value converter
+- `MembershipConfiguration` — Memberships table, PK on Id, FKs to Users and Tenants, unique index on (UserId, TenantId), index on TenantId
+- `RoleConfiguration` — Roles table, PK on Id, FK to Tenants, unique index on (TenantId, Name), index on TenantId
+- `PermissionConfiguration` — Permissions table, PK on Code (platform-level, not tenant-owned)
+
+Join tables: `MembershipRole` (many-to-many between Membership and Role), `RolePermission` (many-to-many between Role and Permission).
+
+#### Tenant Context and Resolution
+
+`ITenantContext` (`src/ECommerce.Infrastructure/Tenancy/ITenantContext.cs`) defines the contract: `Guid? TenantId` and `bool HasTenant`. `TenantContext` is the concrete implementation, registered as scoped in DI.
+
+The tenant context must be set before any tenant-scoped read or write operation. API middleware or application services should resolve the tenant from the request (e.g., header, subdomain, JWT claim) and call `tenantContext.SetTenant(tenantId)`.
+
+#### Global Query Filters
+
+Tenant-specific entities (Tenant, Membership, Role) have EF Core global query filters that restrict results to the current tenant's `TenantId`. When no tenant context is set (`HasTenant == false`), these queries return no data — secure by default.
+
+Permission is intentionally unfiltered (platform-level, shared across tenants). User is not directly filtered (users are shared across tenants via Membership).
+
+#### Write-Side Tenant Validation
+
+`SaveChanges()` and `SaveChangesAsync()` are overridden to validate tenant ownership on writes:
+
+- **Membership**: requires tenant context; `TenantId` must match context; `TenantId` cannot be changed after creation (immutable)
+- **Role**: requires tenant context; `TenantId` must match context
+- **Tenant**: allowed without context (bootstrap); if context is set, `Id` must match
+- **User** and **Permission**: no tenant validation (shared/platform-level)
+
+Global query filters alone are NOT sufficient for write security; the `SaveChanges` override provides defense-in-depth.
+
+#### PostgreSQL Configuration
+
+The connection string is read from configuration key `ConnectionStrings:DefaultConnection`. It must be provided via `appsettings.json`, environment variables, or user secrets. Credentials are never hardcoded.
+
+#### Migrations
+
+The initial migration (`InitialCreate`) is in `src/ECommerce.Infrastructure/Persistence/Migrations/`.
+
+To add a new migration:
+```
+dotnet ef migrations add <Name> --project src/ECommerce.Infrastructure --startup-project src/ECommerce.Infrastructure
+```
+
+To apply migrations to a database:
+```
+dotnet ef database update --project src/ECommerce.Infrastructure --startup-project src/ECommerce.Infrastructure
+```
+
+A design-time factory (`ECommerceDbContextFactory`) is provided for EF Core tools. It loads `ConnectionStrings:DefaultConnection` from the API project's configuration: `appsettings.json`, the API project's User Secrets (`UserSecretsId: 011aec30-158e-4e90-9e80-a33ade555847`), and environment variables. The factory throws a clear error if the connection string is missing and never logs or exposes its value.
 
 ### Layer Responsibilities
 

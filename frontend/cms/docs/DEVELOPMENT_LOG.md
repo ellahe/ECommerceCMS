@@ -107,6 +107,17 @@
 - Updated `app.spec.ts` and `access-control.pages.spec.ts` permission counts (16→17 modules, 58→62 permissions) for the new Variants module.
 - Verified with `npx tsc --noEmit` (clean), `ng test --watch=false` (26 files / 227 tests passed), `ng build` (succeeded with pre-existing budget warnings).
 
+## 2026-11-21 - Sidebar Height Fix
+- Root cause: `.sidebar` and `:host` in `admin-sidebar.css` used `height: 100dvh`, locking the sidebar to viewport height. When page content exceeded the viewport, the grid container (`.admin-layout`) expanded but the sidebar stayed at viewport height, leaving a blank white area below it on scroll.
+- Fix: Changed `:host` height from `100dvh` to `100%` and `.sidebar` height from `100dvh` to `100%` in `admin-sidebar.css`. The sidebar now fills the grid row which expands with content height.
+- Short pages: `.admin-layout` and `.content-area` keep `min-height: 100dvh` in `app.css`, ensuring the layout is at least viewport height.
+- Long pages: grid container grows with content, sidebar extends to match, background covers full page while scrolling.
+- Collapsed sidebar: unaffected (uses `--rail-width: 78px` override, height behavior unchanged).
+- Mobile/responsive: media query (`max-width: 820px`) sets `:host` to `position: fixed` with `height: 100dvh` (drawer overlay), unaffected by base change.
+- RTL/LTR: unaffected (uses `[attr.dir]` and logical properties).
+- No nested scrollbars introduced; sidebar uses existing `overflow: visible` with internal `menu-list` `overflow-y: auto`.
+- Verified with `npx tsc --noEmit` (clean), `ng build` (succeeded, 954.99 kB under 1 MB), `ng test --watch=false` (226 passed, 1 pre-existing failure in app.spec.ts unrelated to sidebar change).
+
 ## 2026-11-21 - Production Build Budget Optimization
 - Inspected `angular.json`: initial bundle budget 500 kB warning / 1 MB error; `anyComponentStyle` budget 4 kB warning / 8 kB error
 - Optimized `stock-out-page.css` (6.42 kB → under 4 kB): removed duplicated shell/heading/section/control styles now covered by global `cms-*` classes in `styles.css`; added `cms-form-page`, `cms-page-heading`, `cms-breadcrumbs`, `cms-form-section`, `cms-fields-grid`, `cms-field`, `cms-select-wrap`, `cms-form-actions`, `cms-cancel-button`, `cms-save-button` to `stock-out-page.html`

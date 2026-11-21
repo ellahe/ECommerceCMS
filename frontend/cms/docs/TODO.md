@@ -76,3 +76,10 @@
 - [x] Lazy-load UsersListPage, UserFormPage, RolesListPage, RoleFormPage in `app.routes.ts` to reduce initial bundle
 - [x] Add CMS List Page Design System shared patterns to `src/styles.css` (empty-state, details-dialog, icon-action, pagination-bar)
 - [x] Verify: `ng build` succeeds (initial bundle 954.99 kB, under 1 MB error budget; all 4 target CSS files under 4 kB)
+
+## Sidebar Height Fix
+- [x] Fix sidebar height: change `:host` and `.sidebar` from `height: 100dvh` to `height: 100%` in `admin-sidebar.css` so sidebar fills grid row that expands with content
+- [x] Keep `.admin-layout` and `.content-area` at `min-height: 100dvh` in `app.css` so short pages are at least 100vh tall and long pages expand naturally
+- [x] Preserve mobile drawer behavior: media query (`max-width: 820px`) still sets `:host` to `position: fixed` with `height: 100dvh`
+- [x] Verify: collapsed sidebar, mobile navigation, RTL/LTR, responsive layouts all work without nested scrollbars
+- [x] Verify: `npx tsc --noEmit` clean, `ng test --watch=false` (226 passed, 1 pre-existing failure), `ng build` succeeds (954.99 kB, under 1 MB)

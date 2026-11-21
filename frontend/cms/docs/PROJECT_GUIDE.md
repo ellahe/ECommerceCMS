@@ -235,6 +235,23 @@ These are used by product-list-page, users-list-page, and other list pages. Comp
 
 Test-queried class names (`.global-actions`, `.field-error`, `.success-notice`) are preserved alongside shared classes to avoid breaking existing test selectors.
 
+### Sidebar Layout (`admin-sidebar` + `app.css`)
+The sidebar uses a CSS Grid two-column layout in `app.css`:
+- `.admin-layout` — `display: grid` with `grid-template-columns: var(--rail-width) minmax(0, 1fr)` and `min-height: 100dvh`. Expands naturally when page content exceeds viewport height.
+- `.content-area` — `min-height: 100dvh`, fills the second grid column. Grows with router outlet content.
+- `.sidebar` — `height: 100%` (set in `admin-sidebar.css`), fills the grid row. Extends to the full content height so the background covers the entire page while scrolling.
+- Short pages: `min-height: 100dvh` on both `.admin-layout` and `.content-area` ensures the layout is at least viewport height.
+- Collapsed sidebar: `--rail-width` changes from `278px` to `78px` via `.sidebar-is-collapsed` class; height behavior unchanged.
+- Mobile (`max-width: 820px`): `.admin-layout` switches to `display: block`; sidebar becomes a fixed-position drawer overlay with `height: 100dvh`. Unaffected by the base `height: 100%` change.
+- RTL/LTR: handled via `[attr.dir]` on `.admin-layout` and `.sidebar`; no layout changes needed.
+- No nested scrollbars: sidebar uses `overflow: visible` with internal `menu-list` using `overflow-y: auto`.
+
+**Files:**
+- `cms/src/app/app.css` — `.admin-layout`, `.content-area`, `.topbar` grid layout
+- `cms/src/app/navigation/admin-sidebar.css` — `.sidebar`, `:host`, collapsed/mobile/RTV overrides
+- `cms/src/app/navigation/admin-sidebar.html` — sidebar markup (header, workspace switcher, menu list, footer)
+- `cms/src/app/navigation/admin-sidebar.ts` — sidebar component logic (collapse toggle, mobile open, section expansion)
+
 ### Services
 | File | Responsibility |
 |------|----------------|

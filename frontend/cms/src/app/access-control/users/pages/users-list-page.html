@@ -1,5 +1,5 @@
-<main class="access-page" [attr.dir]="i18n.direction()">
-  <header class="page-heading">
+<main class="access-page cms-form-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading cms-page-heading">
     <div>
       <p class="eyebrow">{{ text('users') }} / CMS</p>
       <h1>{{ text('userListTitle') }}</h1>
@@ -81,16 +81,16 @@
                 <td class="date-cell">{{ formatDate(user.createdAt) }}</td>
                 <td>
                   <div class="row-actions">
-                    <button class="icon-action" type="button" [attr.aria-label]="text('viewDetails')" [title]="text('viewDetails')" (click)="detailsUser.set(user)">
+                    <button class="icon-action cms-icon-action" type="button" [attr.aria-label]="text('viewDetails')" [title]="text('viewDetails')" (click)="detailsUser.set(user)">
                       <svg lucideEye [size]="16" aria-hidden="true"></svg>
                     </button>
-                    <a class="icon-action" [routerLink]="['/users', user.id, 'edit']" *appHasPermission="'Users.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')">
+                    <a class="icon-action cms-icon-action" [routerLink]="['/users', user.id, 'edit']" *appHasPermission="'Users.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')">
                       <svg lucidePencil [size]="15" aria-hidden="true"></svg>
                     </a>
                     <button class="icon-action" type="button" *appHasPermission="'Users.Edit'" [attr.aria-label]="user.isActive ? text('deactivate') : text('activate')" [title]="user.isActive ? text('deactivate') : text('activate')" (click)="toggleStatus(user)">
                       <svg lucideUserRoundCheck [size]="16" aria-hidden="true"></svg>
                     </button>
-                    <button class="icon-action danger-action" type="button" *appHasPermission="'Users.Delete'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="pendingDelete.set(user)">
+                    <button class="icon-action cms-icon-action cms-danger-action" type="button" *appHasPermission="'Users.Delete'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="pendingDelete.set(user)">
                       <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
                     </button>
                   </div>
@@ -101,8 +101,8 @@
         </table>
       </div>
     } @else {
-      <div class="empty-state">
-        <span class="empty-icon"><svg lucideUserRoundCheck [size]="22" aria-hidden="true"></svg></span>
+      <div class="empty-state cms-empty-state">
+        <span class="empty-icon cms-empty-icon"><svg lucideUserRoundCheck [size]="22" aria-hidden="true"></svg></span>
         <h2>{{ hasUsers() ? text('noUsersMatch') : text('noUsers') }}</h2>
         @if (hasUsers()) { <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button> }
         @else {
@@ -113,9 +113,9 @@
       </div>
     }
 
-    <footer class="pagination-bar">
+    <footer class="pagination-bar cms-pagination-bar">
       <span>{{ text('showing') }} {{ firstVisible() }}–{{ lastVisible() }} {{ text('of') }} {{ filteredUsers().length }}</span>
-      <div class="pagination-controls">
+      <div class="pagination-controls cms-pagination-controls">
         <button type="button" [disabled]="page() <= 1" [attr.aria-label]="text('previous')" (click)="goToPage(page() - 1)">‹</button>
         <span>{{ page() }} / {{ totalPages() }}</span>
         <button type="button" [disabled]="page() >= totalPages()" [attr.aria-label]="text('next')" (click)="goToPage(page() + 1)">›</button>
@@ -124,8 +124,8 @@
   </section>
 
   @if (detailsUser(); as user) {
-    <div class="details-backdrop" (click)="detailsUser.set(null)">
-      <section class="details-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('userDetails')" (click)="$event.stopPropagation()">
+    <div class="details-backdrop cms-details-backdrop" (click)="detailsUser.set(null)">
+      <section class="details-dialog cms-details-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('userDetails')" (click)="$event.stopPropagation()">
         <header>
           <div class="details-avatar">{{ user.fullName.slice(0, 1) }}</div>
           <div><h2>{{ user.fullName }}</h2><p dir="ltr">{{ user.email }}</p></div>

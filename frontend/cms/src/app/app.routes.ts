@@ -15,10 +15,6 @@ import { OrdersListPage } from './orders/orders-list-page';
 import { OrderFormPage } from './orders/order-form-page';
 import { permissionGuard } from './access-control/guards/permission.guard';
 import { AccessDeniedPage } from './access-control/shared/pages/access-denied-page';
-import { UsersListPage } from './access-control/users/pages/users-list-page';
-import { UserFormPage } from './access-control/users/pages/user-form-page';
-import { RolesListPage } from './access-control/roles/pages/roles-list-page';
-import { RoleFormPage } from './access-control/roles/pages/role-form-page';
 
 const pageRoute = (item: AdminMenuItem): Route => ({
 	path: item.path ?? '',
@@ -38,12 +34,12 @@ const pageRoute = (item: AdminMenuItem): Route => ({
 
 export const routes: Routes = [
 	{ path: 'access-denied', component: AccessDeniedPage },
-	{ path: 'users', component: UsersListPage, canActivate: [permissionGuard], data: { permission: 'Users.View' } },
-	{ path: 'users/create', component: UserFormPage, canActivate: [permissionGuard], data: { permission: 'Users.Create' } },
-	{ path: 'users/:id/edit', component: UserFormPage, canActivate: [permissionGuard], data: { permission: 'Users.Edit' } },
-	{ path: 'roles', component: RolesListPage, canActivate: [permissionGuard], data: { permission: 'Roles.View' } },
-	{ path: 'roles/create', component: RoleFormPage, canActivate: [permissionGuard], data: { permission: 'Roles.Create' } },
-	{ path: 'roles/:id/edit', component: RoleFormPage, canActivate: [permissionGuard], data: { permission: 'Roles.Edit' } },
+	{ path: 'users', loadComponent: () => import('./access-control/users/pages/users-list-page').then(m => m.UsersListPage), canActivate: [permissionGuard], data: { permission: 'Users.View' } },
+	{ path: 'users/create', loadComponent: () => import('./access-control/users/pages/user-form-page').then(m => m.UserFormPage), canActivate: [permissionGuard], data: { permission: 'Users.Create' } },
+	{ path: 'users/:id/edit', loadComponent: () => import('./access-control/users/pages/user-form-page').then(m => m.UserFormPage), canActivate: [permissionGuard], data: { permission: 'Users.Edit' } },
+	{ path: 'roles', loadComponent: () => import('./access-control/roles/pages/roles-list-page').then(m => m.RolesListPage), canActivate: [permissionGuard], data: { permission: 'Roles.View' } },
+	{ path: 'roles/create', loadComponent: () => import('./access-control/roles/pages/role-form-page').then(m => m.RoleFormPage), canActivate: [permissionGuard], data: { permission: 'Roles.Create' } },
+	{ path: 'roles/:id/edit', loadComponent: () => import('./access-control/roles/pages/role-form-page').then(m => m.RoleFormPage), canActivate: [permissionGuard], data: { permission: 'Roles.Edit' } },
 	{ path: 'products/:id/edit', component: AddProductPage, canActivate: [permissionGuard], data: { permission: 'Products.Edit' } },
 	{ path: 'orders', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View' } },
 	{ path: 'orders/pending', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View', statusFilter: 'pending' } },

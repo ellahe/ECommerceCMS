@@ -1,7 +1,7 @@
-<main class="variant-page" [attr.dir]="i18n.direction()" aria-labelledby="page-title">
-  <header class="page-heading">
+<main class="cms-form-page" [attr.dir]="i18n.direction()" aria-labelledby="page-title">
+  <header class="cms-page-heading">
     <div class="heading-copy">
-      <nav class="breadcrumbs" [attr.aria-label]="text(isEditing ? 'breadcrumbsEditVariant' : 'breadcrumbsAddVariant')">
+      <nav class="cms-breadcrumbs" [attr.aria-label]="text(isEditing ? 'breadcrumbsEditVariant' : 'breadcrumbsAddVariant')">
         <a routerLink="/products/product-list">{{ text('breadcrumbsProducts') }}</a>
         <span aria-hidden="true">/</span>
         <a routerLink="/products/variants">{{ text('breadcrumbsVariants') }}</a>
@@ -14,85 +14,85 @@
   </header>
 
   @if (successMessageKey()) {
-    <div class="success-notice" role="status">
+    <div class="cms-success-notice" role="status">
       <svg lucideCheck [size]="17" aria-hidden="true"></svg>
       <span>{{ successMessage() }}</span>
     </div>
   }
 
-  <form class="variant-form" [formGroup]="form" (ngSubmit)="saveVariant()" novalidate>
-    <div class="form-layout">
-      <div class="form-main-column">
-        <section class="form-section" aria-labelledby="variant-heading">
-          <header class="section-heading">
-            <span class="section-icon"><svg lucidePackage [size]="18" aria-hidden="true"></svg></span>
+  <form class="cms-form" [formGroup]="form" (ngSubmit)="saveVariant()" novalidate>
+    <div class="cms-form-layout">
+      <div class="cms-form-main-column">
+        <section class="cms-form-section" aria-labelledby="variant-heading">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucidePackage [size]="18" aria-hidden="true"></svg></span>
             <div>
               <h2 id="variant-heading">{{ text('variant') }}</h2>
               <p>{{ text(isEditing ? 'updateVariant' : 'createVariant') }}</p>
             </div>
           </header>
 
-          <div class="fields-grid">
-            <div class="field field-wide">
-              <label for="variant-product">{{ text('product') }} <span class="required-mark">*</span></label>
+          <div class="cms-fields-grid">
+            <div class="cms-field full-width">
+              <label for="variant-product">{{ text('product') }} <span class="cms-required-mark">*</span></label>
               <select id="variant-product" formControlName="productId">
                 <option value="">{{ text('selectProduct') }}</option>
                 @for (product of products(); track product.id) {
                   <option [value]="product.id">{{ product.name }}</option>
                 }
               </select>
-              @if (hasError('productId', 'required')) { <small class="field-error">{{ text('productRequired') }}</small> }
+              @if (hasError('productId', 'required')) { <small class="cms-field-error">{{ text('productRequired') }}</small> }
             </div>
 
-            <div class="field">
-              <label for="variant-sku">{{ text('sku') }} <span class="required-mark">*</span></label>
+            <div class="cms-field">
+              <label for="variant-sku">{{ text('sku') }} <span class="cms-required-mark">*</span></label>
               <input id="variant-sku" type="text" formControlName="sku" [placeholder]="text('skuRequired')" autocomplete="off" />
-              @if (hasError('sku', 'required')) { <small class="field-error">{{ text('skuRequired') }}</small> }
-              @else if (hasError('sku', 'maxlength')) { <small class="field-error">{{ text('skuRequired') }}</small> }
-              @else if (hasError('sku', 'pattern')) { <small class="field-error">{{ text('skuInvalid') }}</small> }
-              @else if (hasError('sku', 'skuTaken')) { <small class="field-error">{{ text('skuTaken') }}</small> }
-              @else if (hasError('sku', 'combinationTaken')) { <small class="field-error">{{ text('combinationTaken') }}</small> }
+              @if (hasError('sku', 'required')) { <small class="cms-field-error">{{ text('skuRequired') }}</small> }
+              @else if (hasError('sku', 'maxlength')) { <small class="cms-field-error">{{ text('skuRequired') }}</small> }
+              @else if (hasError('sku', 'pattern')) { <small class="cms-field-error">{{ text('skuInvalid') }}</small> }
+              @else if (hasError('sku', 'skuTaken')) { <small class="cms-field-error">{{ text('skuTaken') }}</small> }
+              @else if (hasError('sku', 'combinationTaken')) { <small class="cms-field-error">{{ text('combinationTaken') }}</small> }
             </div>
 
-            <div class="field">
-              <label for="variant-regular-price">{{ text('regularPrice') }} <span class="required-mark">*</span></label>
+            <div class="cms-field">
+              <label for="variant-regular-price">{{ text('regularPrice') }} <span class="cms-required-mark">*</span></label>
               <input id="variant-regular-price" type="number" formControlName="regularPrice" [placeholder]="text('priceRequired')" min="0.01" step="any" />
-              @if (hasError('regularPrice', 'required')) { <small class="field-error">{{ text('priceRequired') }}</small> }
-              @else if (hasError('regularPrice', 'min')) { <small class="field-error">{{ text('priceMin') }}</small> }
+              @if (hasError('regularPrice', 'required')) { <small class="cms-field-error">{{ text('priceRequired') }}</small> }
+              @else if (hasError('regularPrice', 'min')) { <small class="cms-field-error">{{ text('priceMin') }}</small> }
             </div>
 
-            <div class="field">
+            <div class="cms-field">
               <label for="variant-sale-price">{{ text('salePrice') }}</label>
               <input id="variant-sale-price" type="number" formControlName="salePrice" [placeholder]="text('priceRequired')" min="0.01" step="any" />
-              @if (hasError('salePrice', 'min')) { <small class="field-error">{{ text('priceMin') }}</small> }
+              @if (hasError('salePrice', 'min')) { <small class="cms-field-error">{{ text('priceMin') }}</small> }
             </div>
 
             @if (showSalePriceError()) {
-              <div class="field field-wide"><small class="field-error">{{ text('salePriceNotLower') }}</small></div>
+              <div class="cms-field full-width"><small class="cms-field-error">{{ text('salePriceNotLower') }}</small></div>
             }
 
-            <div class="field">
+            <div class="cms-field">
               <label for="variant-purchase-price">{{ text('purchasePrice') }}</label>
               <input id="variant-purchase-price" type="number" formControlName="purchasePrice" [placeholder]="text('priceRequired')" min="0.01" step="any" />
-              @if (hasError('purchasePrice', 'min')) { <small class="field-error">{{ text('priceMin') }}</small> }
+              @if (hasError('purchasePrice', 'min')) { <small class="cms-field-error">{{ text('priceMin') }}</small> }
             </div>
           </div>
         </section>
 
         @if (productAttributes().length) {
-          <section class="form-section" aria-labelledby="attributes-heading">
-            <header class="section-heading">
-              <span class="section-icon"><svg lucideSlidersHorizontal [size]="18" aria-hidden="true"></svg></span>
+          <section class="cms-form-section" aria-labelledby="attributes-heading">
+            <header class="cms-section-heading">
+              <span class="cms-section-icon"><svg lucideSlidersHorizontal [size]="18" aria-hidden="true"></svg></span>
               <div>
                 <h2 id="attributes-heading">{{ text('attributes') }}</h2>
                 <p>{{ text('attributeCombination') }}</p>
               </div>
             </header>
 
-            <div class="fields-grid">
+            <div class="cms-fields-grid">
               @for (attr of productAttributes(); track attr.attributeId) {
-                <div class="field field-wide attribute-row">
-                  <label>{{ attr.attributeId }} <span class="required-mark">*</span></label>
+                <div class="cms-field full-width">
+                  <label>{{ attr.attributeId }} <span class="cms-required-mark">*</span></label>
                   <input type="text" [value]="attributeValueFor(attr.attributeId) ?? ''" (input)="updateAttributeValue(attr.attributeId, $any($event.target).value)" [placeholder]="text('valueRequired')" />
                 </div>
               }
@@ -100,27 +100,27 @@
           </section>
         }
 
-        <section class="form-section" aria-labelledby="inventory-heading">
-          <header class="section-heading">
-            <span class="section-icon"><svg lucideSlidersHorizontal [size]="18" aria-hidden="true"></svg></span>
+        <section class="cms-form-section" aria-labelledby="inventory-heading">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucideSlidersHorizontal [size]="18" aria-hidden="true"></svg></span>
             <div>
               <h2 id="inventory-heading">{{ text('stock') }}</h2>
               <p>{{ text('inventoryDetails') }}</p>
             </div>
           </header>
 
-          <div class="fields-grid">
-            <div class="field">
+          <div class="cms-fields-grid">
+            <div class="cms-field">
               <label for="variant-stock-quantity">{{ text('stockQuantity') }}</label>
               <input id="variant-stock-quantity" type="number" formControlName="stockQuantity" min="0" step="any" />
             </div>
 
-            <div class="field">
+            <div class="cms-field">
               <label for="variant-minimum-stock">{{ text('minimumStock') }}</label>
               <input id="variant-minimum-stock" type="number" formControlName="minimumStock" min="0" step="any" />
             </div>
 
-            <div class="field">
+            <div class="cms-field">
               <label for="variant-warehouse">{{ text('warehouse') }}</label>
               <select id="variant-warehouse" formControlName="warehouseId">
                 <option value="">{{ text('selectWarehouse') }}</option>
@@ -130,7 +130,7 @@
               </select>
             </div>
 
-            <div class="field">
+            <div class="cms-field">
               <label for="variant-stock-status">{{ text('stockStatus') }}</label>
               <select id="variant-stock-status" formControlName="stockStatus">
                 <option value="in-stock">{{ text('inStock') }}</option>
@@ -139,10 +139,13 @@
               </select>
             </div>
 
-            <div class="field field-wide">
-              <label class="toggle-label">
-                <input type="checkbox" formControlName="isActive" />
-                <span>{{ text(isActiveLabel() ? 'active' : 'inactive') }}</span>
+            <div class="cms-field full-width">
+              <label class="cms-toggle-row" for="variant-is-active">
+                <input id="variant-is-active" type="checkbox" formControlName="isActive" />
+                <span class="cms-toggle-copy">
+                  <strong>{{ text(isActiveLabel() ? 'active' : 'inactive') }}</strong>
+                </span>
+                <span class="cms-toggle-control" aria-hidden="true"></span>
               </label>
             </div>
           </div>
@@ -150,9 +153,9 @@
       </div>
     </div>
 
-    <footer class="form-actions">
-      <a class="cancel-button" routerLink="/products/variants">{{ text('cancel') }}</a>
-      <button class="save-button" type="submit" [disabled]="form.invalid">
+    <footer class="cms-form-actions">
+      <a class="cms-cancel-button" routerLink="/products/variants">{{ text('cancel') }}</a>
+      <button class="cms-save-button" type="submit" [disabled]="form.invalid">
         <svg lucideCheck [size]="16" aria-hidden="true"></svg>
         {{ text(isEditing ? 'updateVariant' : 'saveVariant') }}
       </button>

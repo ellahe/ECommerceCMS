@@ -183,8 +183,74 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/inventory/stock-in-page.ts` + `stock-in-page.html` | Stock in form + transactions |
 | `cms/src/app/access-control/shared/components/toast-host.ts` | Toast notification host |
 
+#### CMS List Page Design System (global via `src/styles.css`)
+Shared patterns extracted from list pages to reduce per-component CSS bundle size:
+
+| Class | Purpose |
+|-------|---------|
+| `cms-empty-state` + `cms-empty-icon` | Empty state container and icon |
+| `cms-details-backdrop` + `cms-details-dialog` | Details dialog overlay and panel |
+| `cms-icon-action` + `cms-danger-action` | Icon button and danger variant hover |
+| `cms-pagination-bar` + `cms-pagination-controls` | Pagination bar and controls |
+
+These are used by product-list-page, users-list-page, and other list pages. Component CSS files only contain page-specific overrides.
+
 ### Styles (co-located CSS per page)
 - `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `attribute-list-page.css`, `attribute-form-page.css`, `variant-list-page.css`, `variant-form-page.css`, `admin-sidebar.css`, `toast-host.css`
+
+#### CSS Bundle Budgets (`angular.json`)
+- **Initial bundle:** 500 kB warning / 1 MB error — production build must stay under 1 MB
+- **Per-component style:** 4 kB warning / 8 kB error — each component CSS file must stay under 4 kB
+- Shared styles live in `src/styles.css` and are not subject to the per-component budget
+
+#### CMS Form Design System (global via `src/styles.css`)
+
+- **Colors:** `--cms-text` (#23332a), `--cms-text-muted` (#7d8981), `--cms-text-control` (#26382c), `--cms-text-heading` (#1d2b24), `--cms-primary` (#1e5636), `--cms-border` (#dfe6e0), `--cms-error-text` (#bb4f43), `--cms-success-text` (#28603b)
+- **Typography:** `clamp(24px, 2.7vw, 31px)` h1, 11px labels, 9px errors, 10px buttons
+- **Sizing:** 39px control height, 37px button height, 4px/6px border radius, 64px actions height
+
+**Reusable classes:**
+| Class | Purpose |
+|-------|---------|
+| `cms-form-page` | Page shell (max-width, centered, padding) |
+| `cms-page-heading` | Page title + description row |
+| `cms-form-layout` | Two-column grid (main + side column) |
+| `cms-form-section` | Card section with border/shadow |
+| `cms-section-heading` | Section title with icon |
+| `cms-fields-grid` | 2-column field grid (1 column on mobile) |
+| `cms-field` | Individual field (label + control) |
+| `cms-field.full-width` | Full-width field |
+| `cms-field-error` | Error message text |
+| `cms-form-actions` | Sticky save/cancel footer |
+| `cms-save-button` / `cms-cancel-button` / `cms-draft-button` | Action buttons |
+| `cms-select-wrap` | Select with chevron icon |
+| `cms-input-with-unit` | Input with unit suffix (price fields) |
+| `cms-toggle-row` | Checkbox styled as toggle switch |
+| `cms-success-notice` | Success alert banner |
+| `cms-breadcrumbs` | Breadcrumb navigation |
+| `cms-multi-select-*` | Multi-select checkbox rows |
+| `cms-attribute-field` | Full-width attribute field |
+
+**Responsive:** 2-column grid → 1 column at 820px; mobile padding/heading adjustments at 560px. RTL support via `[attr.dir]` on page templates.
+
+Test-queried class names (`.global-actions`, `.field-error`, `.success-notice`) are preserved alongside shared classes to avoid breaking existing test selectors.
+
+### Sidebar Layout (`admin-sidebar` + `app.css`)
+The sidebar uses a CSS Grid two-column layout in `app.css`:
+- `.admin-layout` — `display: grid` with `grid-template-columns: var(--rail-width) minmax(0, 1fr)` and `min-height: 100dvh`. Expands naturally when page content exceeds viewport height.
+- `.content-area` — `min-height: 100dvh`, fills the second grid column. Grows with router outlet content.
+- `.sidebar` — `height: 100%` (set in `admin-sidebar.css`), fills the grid row. Extends to the full content height so the background covers the entire page while scrolling.
+- Short pages: `min-height: 100dvh` on both `.admin-layout` and `.content-area` ensures the layout is at least viewport height.
+- Collapsed sidebar: `--rail-width` changes from `278px` to `78px` via `.sidebar-is-collapsed` class; height behavior unchanged.
+- Mobile (`max-width: 820px`): `.admin-layout` switches to `display: block`; sidebar becomes a fixed-position drawer overlay with `height: 100dvh`. Unaffected by the base `height: 100%` change.
+- RTL/LTR: handled via `[attr.dir]` on `.admin-layout` and `.sidebar`; no layout changes needed.
+- No nested scrollbars: sidebar uses `overflow: visible` with internal `menu-list` using `overflow-y: auto`.
+
+**Files:**
+- `cms/src/app/app.css` — `.admin-layout`, `.content-area`, `.topbar` grid layout
+- `cms/src/app/navigation/admin-sidebar.css` — `.sidebar`, `:host`, collapsed/mobile/RTV overrides
+- `cms/src/app/navigation/admin-sidebar.html` — sidebar markup (header, workspace switcher, menu list, footer)
+- `cms/src/app/navigation/admin-sidebar.ts` — sidebar component logic (collapse toggle, mobile open, section expansion)
 
 ### Services
 | File | Responsibility |

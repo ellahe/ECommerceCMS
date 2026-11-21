@@ -1,13 +1,13 @@
-<main class="stock-history-page" [attr.dir]="i18n.direction()">
-  <header class="page-heading">
+<main class="stock-history-page cms-form-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading cms-page-heading">
     <div>
-      <nav class="breadcrumbs" [attr.aria-label]="text('stockHistoryTitle')"><a routerLink="/inventory/stock">{{ text('inventory') }}</a><span>/</span><span>{{ text('stockHistoryTitle') }}</span></nav>
+      <nav class="breadcrumbs cms-breadcrumbs" [attr.aria-label]="text('stockHistoryTitle')"><a routerLink="/inventory/stock">{{ text('inventory') }}</a><span>/</span><span>{{ text('stockHistoryTitle') }}</span></nav>
       <h1>{{ text('stockHistoryTitle') }}</h1>
       <p class="page-subtitle">{{ text('stockHistorySubtitle') }}</p>
     </div>
   </header>
 
-  <section class="filters-section">
+  <section class="filters-section cms-form-section">
     <div class="filter-row">
       <div class="filter-field">
         <label>{{ text('filterType') }}</label>

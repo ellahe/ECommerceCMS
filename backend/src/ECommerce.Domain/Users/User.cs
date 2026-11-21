@@ -11,6 +11,10 @@ public sealed class User
     public DateTimeOffset CreatedAt { get; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
+    private User()
+    {
+    }
+
     private User(Guid id, Email email, string name, UserStatus status, DateTimeOffset createdAt)
     {
         Id = id;

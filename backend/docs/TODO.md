@@ -12,11 +12,11 @@
 
 ## 2. Database and Persistence
 
-- [ ] Add EF Core and PostgreSQL provider.
-- [ ] Configure PostgreSQL connection.
-- [ ] Create DbContext.
-- [ ] Configure entity mappings.
-- [ ] Set up database migrations.
+- [x] Add EF Core and PostgreSQL provider.
+- [x] Configure PostgreSQL connection.
+- [x] Create DbContext.
+- [x] Configure entity mappings.
+- [x] Set up database migrations.
 - [ ] Implement Dapper read infrastructure.
 - [ ] Add database integration tests.
 
@@ -25,10 +25,11 @@
 - [x] Design Tenant and Store domain models.
 - [x] Design User and Store membership.
 - [x] Design tenant-scoped Roles and Permissions.
-- [ ] Implement tenant resolution.
-- [ ] Implement tenant isolation in EF Core.
+- [x] Implement tenant resolution.
+- [x] Implement tenant isolation in EF Core.
 - [ ] Enforce TenantId filtering in Dapper.
-- [ ] Add cross-tenant security tests.
+- [x] Add cross-tenant security tests.
+- [x] Prevent Membership TenantId changes after creation.
 
 ## 4. Application Architecture
 

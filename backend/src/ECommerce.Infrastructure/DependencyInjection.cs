@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ECommerce.Application.CurrentUser;
 using ECommerce.Infrastructure.Persistence;
 using ECommerce.Infrastructure.Tenancy;
 
@@ -19,14 +22,22 @@ public static class DependencyInjection
         services.AddDbContext<ECommerceDbContext>((sp, options) =>
         {
             var tenantContext = sp.GetRequiredService<ITenantContext>();
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            if (connectionString.StartsWith("DataSource=", StringComparison.OrdinalIgnoreCase))
             {
-                npgsqlOptions.MigrationsAssembly(typeof(ECommerceDbContext).Assembly.FullName);
-            });
-            options.UseInternalServiceProvider(sp);
+                options.UseSqlite(connectionString);
+            }
+            else
+            {
+                options.UseNpgsql(connectionString, npgsqlOptions =>
+                {
+                    npgsqlOptions.MigrationsAssembly(typeof(ECommerceDbContext).Assembly.FullName);
+                });
+            }
         });
 
         services.AddScoped<ITenantContext, TenantContext>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, ECommerce.Infrastructure.Services.CurrentUser.CurrentUser>();
 
         return services;
     }

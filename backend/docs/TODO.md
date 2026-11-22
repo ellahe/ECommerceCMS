@@ -18,7 +18,7 @@
 - [x] Configure entity mappings.
 - [x] Set up database migrations.
 - [ ] Implement Dapper read infrastructure.
-- [ ] Add database integration tests.
+- [x] Add database integration tests.
 
 ## 3. Multi-Tenancy and Identity
 
@@ -42,11 +42,15 @@
 
 ## 5. Authentication and Authorization
 
-- [ ] Design authentication flow.
-- [ ] Implement authentication.
-- [ ] Implement authorization policies.
-- [ ] Implement role and permission checks.
-- [ ] Add authentication and authorization tests.
+- [x] Design authentication flow.
+- [x] Implement authentication.
+- [x] Implement authorization policies.
+- [x] Implement role and permission checks.
+- [x] Add authentication and authorization tests.
+- [x] Mandatory JWT validation (fail fast on missing key/issuer/audience).
+- [x] User status validation during tenant resolution.
+- [x] RequireTenant authorization policy for tenant-scoped endpoints.
+- [x] Tenant claim/header conflict rejection.
 
 ## 6. Business Modules
 
@@ -60,8 +64,8 @@
 
 ## 7. Quality and Delivery
 
-- [ ] Configure structured logging.
-- [ ] Add API documentation.
-- [ ] Improve integration test coverage.
+- [x] Configure structured logging.
+- [x] Add API documentation.
+- [x] Improve integration test coverage.
 - [ ] Review security and tenant isolation.
 - [ ] Prepare deployment configuration.

@@ -173,14 +173,89 @@ The domain entity `Membership` already exposes `TenantId` as getter-only, but th
 - `dotnet build` succeeds with 0 warnings, 0 errors.
 - `dotnet test` passes: 70 unit tests (66 existing + 4 new), 1 integration test.
 
+## 2026-11-22 - Authentication, Tenant Resolution, and Integration Tests
+
+### Implemented
+
+Added authentication, tenant resolution middleware, and full integration test coverage:
+
+- **Authentication** (`ECommerce.API/Program.cs`): JWT Bearer authentication configured via `Authentication:Jwt` section (Issuer, Audience, Key). Token validation parameters are conditionally enabled based on configuration presence.
+- **Tenant Resolution Middleware** (`ECommerce.API/Middleware/TenantResolutionMiddleware.cs`): Resolves tenant from JWT `tenant` claim (trusted) or `X-Tenant-Id` header (untrusted). Validates tenant existence, active status, and user membership via `ECommerceDbContext` with `IgnoreQueryFilters()`. Returns 401/403/404 JSON errors for invalid tenants. Sets `ITenantContext` for downstream authorization.
+- **CurrentUser service** (`ECommerce.Infrastructure.Services.CurrentUser.CurrentUser`): Reads user claims from `HttpContext.User` via `IHttpContextAccessor`. Resolves `UserId` from `NameIdentifier` or `sub` claim, `Email` from `Email` claim, and `Permissions` from `Role` or `permission` claims.
+- **Pipeline order**: `UseAuthentication` → `UseMiddleware<TenantResolutionMiddleware>` → `UseAuthorization`, ensuring tenant context is established before authorization.
+- **Protected endpoint**: `/api/test/identity` returns authenticated user identity and tenant context, protected by `[Authorize]`.
+
+### Infrastructure Changes
+
+- **`AddInfrastructure`**: Conditionally uses SQLite (`UseSqlite`) when connection string starts with `DataSource=`, otherwise Npgsql (`UseNpgsql`). Removed `UseInternalServiceProvider(sp)` which caused EF internal service provider conflicts.
+- **`ECommerce.Infrastructure.csproj`**: Added `Microsoft.EntityFrameworkCore.Sqlite` 11.0.0 package for test database support.
+
+### Integration Tests
+
+- **`AuthTestFactory`** (`ECommerce.IntegrationTests/Auth/TenantAuthorizationTests.cs`): `WebApplicationFactory<Program>` override that configures test authentication (`TestAuthScheme`/`TestAuthHandler`), SQLite database via environment variable override, and seeds tenants/users/memberships.
+- **`TenantAuthorizationTests`**: 7 integration tests covering:
+  - Unauthenticated request → 401
+  - Authenticated without tenant → 200 (no tenant context)
+  - Authenticated with valid membership → 200 (with tenant context)
+  - Cross-tenant access attempt → 403
+  - Non-existent tenant → 404
+  - Unauthenticated with tenant header → 401
+
+### Verification
+
+- `dotnet build ECommerce.slnx -nologo` succeeds with 0 errors.
+- `dotnet test ECommerce.slnx --nologo` passes: **95 tests total** (88 unit tests, 7 integration tests), 0 failures.
+- SQLite file-based database used for integration tests (shared connection between seed and runtime contexts).
+
+## 2026-11-22 - Security Hardening: Authentication and Tenant Resolution
+
+### Security Fixes
+
+**1. Mandatory JWT validation** (`ECommerce.API/Program.cs`)
+- JWT signing key, issuer, and audience are now **required** at application startup.
+- Missing key/issuer/audience throws `InvalidOperationException` with a clear configuration error message — the application refuses to start without them.
+- `ValidateIssuerSigningKey = true`, `ValidateIssuer = true`, `ValidateAudience = true`, `ValidateLifetime = true` are all mandatory.
+- No fallback keys or hardcoded secrets. Secrets must be configured via User Secrets or environment variables.
+
+**2. User status validation during tenant resolution** (`ECommerce.API/Middleware/TenantResolutionMiddleware.cs`)
+- Before accepting a membership, the middleware now verifies:
+  - The authenticated user exists in the database.
+  - `User.Status == UserStatus.Active` — inactive users are rejected (403).
+  - `Membership.Status == MembershipStatus.Active` — inactive memberships are rejected (403).
+  - `Tenant.Status == TenantStatus.Active` — inactive tenants are rejected (403).
+  - Membership belongs to the authenticated UserId and requested TenantId.
+- User lookup does not use `IgnoreQueryFilters` (User has no global query filter).
+
+**3. RequireTenant authorization policy** (`ECommerce.API/Authorization/RequireTenantRequirement.cs`, `ECommerce.API/Program.cs`)
+- New `RequireTenantRequirement` / `TenantRequirementHandler` checks `ITenantContext.HasTenant == true`.
+- Registered as a scoped authorization handler (depends on scoped `ITenantContext`).
+- Policy `"RequireTenant"` added to authorization options.
+- Applied to `/api/test/tenant-scoped` endpoint.
+- Public endpoint `/api/test/identity` remains accessible without tenant context.
+- Platform-level endpoints are not forced to require tenant context unless explicitly decorated.
+
+**4. CurrentUser.IsAuthenticated consistency** (`ECommerce.Infrastructure/Services/CurrentUser/CurrentUser.cs`)
+- `IsAuthenticated` now requires both `HttpContext.User.Identity.IsAuthenticated == true` AND `UserId.HasValue`.
+- A principal with an authenticated identity but missing/malformed Guid user identifier is not treated as a valid application user.
+
+**5. Tenant claim/header conflict policy** (`ECommerce.API/Middleware/TenantResolutionMiddleware.cs`)
+- When both JWT `tenant` claim and `X-Tenant-Id` header are present but specify different tenants, the request is rejected with 403 Forbidden.
+- Tenant claim no longer silently takes precedence over header.
+- Membership validation applies regardless of tenant selection source.
+
+### Files Changed
+- `backend/src/ECommerce.API/Program.cs` — mandatory JWT validation, RequireTenant policy registration, scoped handler, tenant-scoped endpoint
+- `backend/src/ECommerce.API/Middleware/TenantResolutionMiddleware.cs` — User status check, claim/header conflict rejection
+- `backend/src/ECommerce.API/Authorization/RequireTenantRequirement.cs` — NEW: RequireTenantRequirement + TenantRequirementHandler
+- `backend/src/ECommerce.Infrastructure/Services/CurrentUser/CurrentUser.cs` — IsAuthenticated consistency fix
+- `backend/tests/ECommerce.UnitTests/CurrentUser/CurrentUserTests.cs` — added authenticated-identity-without-user-id test
+- `backend/tests/ECommerce.UnitTests/Tenancy/TenantResolutionMiddlewareTests.cs` — added inactive user, missing user, conflict, cross-tenant claim tests; replaced precedence test with conflict test
+- `backend/tests/ECommerce.IntegrationTests/Auth/TenantAuthorizationTests.cs` — added JWT config, RequireTenant endpoint tests
+- `backend/tests/ECommerce.IntegrationTests/Auth/JwtValidationTests.cs` — NEW: missing key/issuer/audience startup tests, invalid signature, expired token, valid token tests
+- `backend/tests/ECommerce.IntegrationTests/ApiFoundationTests.cs` — added JWT env vars for factory startup
+
+### Verification
+- `dotnet build ECommerce.slnx -nologo` succeeds with 0 errors.
+- `dotnet test ECommerce.slnx --nologo` passes: **108 tests total** (92 unit tests, 16 integration tests), 0 failures.
+
 ---
-
-For every significant implementation:
-
-- Record the date.
-- Describe the implemented feature.
-- List important architectural or technical decisions.
-- Record tests and their results.
-- Mention known limitations and remaining tasks.
-
-Only record work that has actually been completed.

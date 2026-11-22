@@ -93,24 +93,77 @@ Documentation must accurately distinguish implemented features from planned work
 
 ### Program.cs
 
-`ECommerce.API/Program.cs` is the application entry point. It uses top-level statements and keeps the API thin:
+`ECommerce.API/Program.cs` is the application entry point. It uses top-level statements:
 
 1. `WebApplication.CreateBuilder(args)` builds the host.
 2. `builder.Services.AddApplication()` registers application-layer services.
-3. `builder.Services.AddInfrastructure()` registers infrastructure-layer services.
+3. `builder.Services.AddInfrastructure(builder.Configuration)` registers infrastructure-layer services (EF Core DbContext, tenant context, etc.).
 4. `builder.Services.AddOpenApi()` registers the OpenAPI document service.
 5. `app.MapOpenApi()` maps the `/openapi/v1.json` endpoint only in the Development environment.
 6. `app.UseHttpsRedirection()` enforces HTTPS.
-7. `app.Run()` starts the host.
+7. `app.UseAuthentication()` validates JWT and establishes `HttpContext.User`.
+8. `app.UseMiddleware<TenantResolutionMiddleware>()` resolves and validates tenant context using the authenticated user.
+9. `app.UseAuthorization()` enforces policies on authenticated requests.
+10. `app.Run()` starts the host.
 
-The template WeatherForecast endpoint was removed. No business endpoints, authentication, or database configuration exist yet.
+Pipeline order is significant: authentication establishes the user identity, tenant resolution validates and sets the tenant context, then authorization enforces policies.
+
+The template WeatherForecast endpoint was removed.
+
+### JWT Configuration Requirements
+
+The following configuration values are **mandatory** for the application to start:
+
+| Configuration Key | Environment Variable | Description |
+|---|---|---|
+| `Authentication:Jwt:Issuer` | `Authentication__Jwt__Issuer` | JWT issuer (validated against token `iss` claim) |
+| `Authentication:Jwt:Audience` | `Authentication__Jwt__Audience` | JWT audience (validated against token `aud` claim) |
+| `Authentication:Jwt:Key` | `Authentication__Jwt__Key` | Symmetric signing key (validates token signature) |
+
+If any of these are missing or empty, the application throws `InvalidOperationException` at startup and refuses to run. There are no fallback keys or hardcoded secrets. Configure via User Secrets (development) or environment variables (production).
+
+```
+dotnet user-secrets set "Authentication:Jwt:Issuer" "https://your-domain.com"
+dotnet user-secrets set "Authentication:Jwt:Audience" "https://your-domain.com"
+dotnet user-secrets set "Authentication:Jwt:Key" "your-signing-key-at-least-32-chars"
+```
+
+### Protected Endpoints
+
+`GET /api/test/identity` — returns the authenticated user's identity and tenant context. Protected by `[Authorize]`. Requires `X-Test-User-Id` header (test) or JWT `NameIdentifier` claim (production) for authentication. Tenant context is optional — `hasTenant` is `false` when no tenant is resolved.
+
+`GET /api/test/tenant-scoped` — returns the authenticated user's identity and tenant context. Protected by `[Authorize(Policy = "RequireTenant")]`. **Requires an active tenant context.** Returns 403 Forbidden when no tenant context is set.
+
+### RequireTenant Authorization Policy
+
+`RequireTenant` is a reusable authorization policy that requires `ITenantContext.HasTenant == true`. To apply it to a future endpoint:
+
+```csharp
+app.MapGet("/api/my/tenant-scoped-endpoint", (...) => { ... })
+    .RequireAuthorization("RequireTenant");
+```
+
+Endpoints without `[Authorize(Policy = "RequireTenant")]` do not require tenant context. Public endpoints remain accessible to any authenticated user.
+
+### Tenant Claim vs Header Conflict Policy
+
+`TenantResolutionMiddleware` resolves the tenant from:
+
+1. JWT `tenant` claim (trusted, when user is authenticated)
+2. `X-Tenant-Id` header (untrusted input)
+
+If **both** sources are present and specify different tenant IDs, the request is rejected with 403 Forbidden. Membership validation applies regardless of which source provided the tenant ID — a tenant claim never bypasses membership validation.
 
 ### Dependency Injection
 
 DI registration is organized by layer using extension methods:
 
-- `ECommerce.Application.DependencyInjection.AddApplication(IServiceCollection)` — application-layer services (CQRS handlers, validators, etc.) are registered here as features are added.
-- `ECommerce.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection, IConfiguration)` — infrastructure-layer services (EF Core DbContext, tenant context, Dapper repositories, external integrations) are registered here. Requires `IConfiguration` to read the `DefaultConnection` connection string for PostgreSQL.
+- `ECommerce.Application.DependencyInjection.AddApplication(IServiceCollection)` — application-layer services.
+- `ECommerce.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection, IConfiguration)` — infrastructure-layer services (EF Core DbContext, tenant context, etc.). Conditionally uses SQLite (`UseSqlite`) when the `DefaultConnection` connection string starts with `DataSource=`, otherwise Npgsql (`UseNpgsql`).
+
+### Infrastructure: Persistence
+
+... (rest unchanged)
 
 ### Infrastructure: Persistence
 

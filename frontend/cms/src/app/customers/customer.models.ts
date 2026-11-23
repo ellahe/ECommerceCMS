@@ -2,10 +2,13 @@ import type { AdminLanguage } from '../navigation/admin-menu.config';
 
 export type CustomerStatus = 'active' | 'inactive';
 
+export type AddressType = 'home' | 'work' | 'other';
+
 export interface CustomerAddress {
   id: string;
   customerId: string;
   label: string;
+  addressType: AddressType;
   street: string;
   city: string;
   postalCode: string;
@@ -13,7 +16,7 @@ export interface CustomerAddress {
   isDefault: boolean;
 }
 
-export type AddressDraft = Omit<CustomerAddress, 'id'>;
+export type AddressDraft = Omit<CustomerAddress, 'id' | 'customerId'> & { id?: string };
 
 export interface CustomerGroup {
   id: string;

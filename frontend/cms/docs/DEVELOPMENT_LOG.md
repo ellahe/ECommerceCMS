@@ -1,8 +1,17 @@
 # Development Log
 
+## 2026-11-23 - Customer Address Management Refactored into Form
+- Refactored Customer Address Management so addresses are managed directly inside the Customer Create/Edit form instead of through a separate page.
+- Added `AddressType = 'home' | 'work' | 'other'` to `CustomerAddress` model in `customer.models.ts`; `AddressDraft` now includes optional `id` for editing existing addresses.
+- Updated `CustomersService` with `normalizeAddresses()`, `mergeAddresses()`, and `ensureSingleDefault()` to preserve existing address IDs on update and enforce only one default address per customer.
+- Refactored `CustomerFormPage` to use a `FormArray` for addresses: add/remove/edit addresses, select address type, mark default (single default enforced), all fields (label, type, street, city, postal code, country) validated per existing conventions.
+- Removed separate Customer Addresses page (`customer-addresses-page.ts/html/css`), its route (`/customers/addresses`), and its admin menu entry. Address data is now embedded in `Customer` objects via `customers.mock.ts`.
+- Added 8 new tests to `customer-form-page.spec.ts` (multi-address create, address add/remove, default enforcement, no-address customer) and 3 new tests to `customers.service.spec.ts` (addresses on create, address ID preservation on update, address replacement).
+- Verified with `npx tsc --noEmit` (clean), `ng test --watch=false` (260 passed, 1 pre-existing failure in app.spec.ts unrelated to this change), `ng build` (succeeded, 956.42 kB under 1 MB error budget).
+
 ## 2026-11-23 - Customers Module Routing
 - Configured Customers routes in `app.routes.ts` following the existing standalone Angular architecture and lazy-loading pattern (matching Users/Roles/Orders).
-- Added routes: `/customers/list` (CustomerListPage, `Customers.View`), `/customers/create` (CustomerFormPage, `Customers.Create`), `/customers/:id/edit` (CustomerFormPage, `Customers.Edit`), `/customers/groups` (CustomerGroupsPage, `Customers.View`), `/customers/addresses` (CustomerAddressesPage, `Customers.View`).
+- Added routes: `/customers/list` (CustomerListPage, `Customers.View`), `/customers/create` (CustomerFormPage, `Customers.Create`), `/customers/:id/edit` (CustomerFormPage, `Customers.Edit`), `/customers/groups` (CustomerGroupsPage, `Customers.View`). The `/customers/addresses` route was removed as addresses are now managed inline in the Customer form.
 - All customer pages are lazy-loaded via `loadComponent()` with `permissionGuard` and `data.permission` for authorization, consistent with other modules.
 - Added customer route paths to `routePathById` in `admin-menu.config.ts` (`customerList`, `customerGroups`, `customerAddresses`) so sidebar navigation links resolve correctly.
 - Existing `requiredPermissionById` entries for customer pages (`Customers.View`) were already present; no new permissions needed for menu items.

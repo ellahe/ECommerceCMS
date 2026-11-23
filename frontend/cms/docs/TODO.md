@@ -83,3 +83,19 @@
 - [x] Preserve mobile drawer behavior: media query (`max-width: 820px`) still sets `:host` to `position: fixed` with `height: 100dvh`
 - [x] Verify: collapsed sidebar, mobile navigation, RTL/LTR, responsive layouts all work without nested scrollbars
 - [x] Verify: `npx tsc --noEmit` clean, `ng test --watch=false` (226 passed, 1 pre-existing failure), `ng build` succeeds (954.99 kB, under 1 MB)
+
+## Customers Module
+- [x] Add Customer, CustomerDraft, CustomerGroup, CustomerAddress models to customer.models.ts with AddressType ('home' | 'work' | 'other') field
+- [x] Add CustomersService with signal-based CRUD (getById, create, update, delete, setActive, emailExists) with address normalization and single-default enforcement
+- [x] Add CustomerGroupsService with signal-based CRUD
+- [x] Add mock data: customers.mock.ts, customer-groups.mock.ts, customer-addresses.mock.ts
+- [x] Add CustomerListPage (search, group/status filters, pagination, empty state, view details dialog)
+- [x] Add CustomerFormPage with inline address management (add, edit, remove, default toggle, address type selection)
+- [x] Add CustomerGroupsPage (list, create, edit, delete groups)
+- [x] Remove separate Customer Addresses page; addresses managed inside Customer Create/Edit form
+- [x] Add routes (/customers/list, /customers/create, /customers/:id/edit, /customers/groups)
+- [x] Add localized copy keys (en/fa/de) including address types and validation messages
+- [x] Add Customers permissions (Customers.View, Customers.Create, Customers.Edit, Customers.Delete)
+- [x] Add Customers menu items under Customers section (Customer List, Customer Groups)
+- [x] Add component tests for customers service, customer list page, customer form page (including address management)
+- [x] Fix customer page UI styling to match established design conventions

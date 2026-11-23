@@ -99,3 +99,14 @@
 - [x] Add Customers menu items under Customers section (Customer List, Customer Groups)
 - [x] Add component tests for customers service, customer list page, customer form page (including address management)
 - [x] Fix customer page UI styling to match established design conventions
+
+## Orders-Customer Link
+- [x] Add `customerId` to Order model in order.models.ts
+- [x] Update mock orders to reference valid customers via customerId
+- [x] Inject CustomersService into OrdersService to resolve customer details on create/update
+- [x] Add customerExists() validation method to OrdersService
+- [x] Integrate customer selector dropdown into Order Create/Edit form (required field)
+- [x] Auto-fill customerName/email/phone from selected customer in Order form
+- [x] Display customer name and phone number in Orders list table
+- [x] Add customer selector copy keys (en/fa/de)
+- [x] Add component tests for order-customer relationship (create, edit, change customer, invalid customer)

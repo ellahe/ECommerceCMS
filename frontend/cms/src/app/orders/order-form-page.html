@@ -17,6 +17,19 @@
           </header>
           <div class="cms-fields-grid">
             <div class="cms-field">
+              <label for="customer-select">{{ text('selectCustomer') }} <b>*</b></label>
+              <div class="cms-select-wrap">
+                <select id="customer-select" formControlName="customerId">
+                  <option value="">{{ text('selectCustomerPlaceholder') }}</option>
+                  @for (customer of customers(); track customer.id) {
+                    <option [value]="customer.id">{{ customer.fullName }} · {{ customer.phoneNumber }}</option>
+                  }
+                </select>
+                <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+              </div>
+              @if (hasCustomerError('required')) { <small class="cms-field-error">{{ text('customerRequired') }}</small> }
+            </div>
+            <div class="cms-field">
               <label for="customer-name">{{ text('customerName') }} <b>*</b></label>
               <input id="customer-name" type="text" formControlName="customerName" [placeholder]="text('customerNamePlaceholder')" autocomplete="name" />
               @if (hasError('customerName', 'required')) { <small class="cms-field-error">{{ text('customerNameRequired') }}</small> }

@@ -1,5 +1,17 @@
 # Development Log
 
+## 2026-11-23 - Orders-Customer Relationship
+- Linked Orders module to Customers module via `customerId` on the Order model.
+- Added `customerId: string` to `Order` interface in `order.models.ts`; kept `customerName`, `email`, `phoneNumber` as snapshot fields preserved at order time.
+- Updated `MOCK_ORDERS` in `order-mock-data.ts` with `customerId` values mapping each order to its corresponding existing customer (customer-001 through customer-008).
+- Injected `CustomersService` into `OrdersService`; `create()` and `update()` now resolve `customerName`, `email`, and `phoneNumber` from the selected customer record via `customerId`.
+- Added `customerExists(customerId)` method to `OrdersService` for validating customer references.
+- Integrated customer selector dropdown into `OrderFormPage` (required field) with `LucideChevronDown` select styling; selecting a customer auto-fills name/email/phone fields which remain editable as order-time snapshots.
+- Added customer phone number to the Orders list table customer cell alongside name and email.
+- Added copy keys `selectCustomer`, `selectCustomerPlaceholder`, `customerRequired` to `orders-page.copy.ts` (en/fa/de).
+- Added `orders-list-page.spec.ts` with tests for customer info display and valid customer references; updated `orders.service.spec.ts` and `order-form-page.spec.ts` with customerId tests.
+- Verified with `npx tsc --noEmit` (clean), `ng test --watch=false` (271 passed, 1 pre-existing failure in app.spec.ts unrelated to this change), `ng build` (succeeded, 967.33 kB under 1 MB error budget).
+
 ## 2026-11-23 - Customer Address Management Refactored into Form
 - Refactored Customer Address Management so addresses are managed directly inside the Customer Create/Edit form instead of through a separate page.
 - Added `AddressType = 'home' | 'work' | 'other'` to `CustomerAddress` model in `customer.models.ts`; `AddressDraft` now includes optional `id` for editing existing addresses.

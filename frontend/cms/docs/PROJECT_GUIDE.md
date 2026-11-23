@@ -136,10 +136,10 @@ Catalog management. Searchable and filterable table (category, brand, publicatio
 Product creation and editing form. Fields: name, SKU (with uniqueness validation), category, brand, type (physical/digital/service), descriptions, prices, inventory (quantity, minimum, warehouse, status), publication status, featured flag, main image + gallery. Image validation (type/size). Reuses `ProductsService`.
 
 ### Orders List (`cms/src/app/orders/orders-list-page.ts`)
-Order management. Searchable and filterable table (status, payment status) with pagination. Supports updating order status and deleting orders. Opens an order details dialog showing items, subtotal, shipping, total, and shipping address.
+Order management. Searchable and filterable table (status, payment status) with pagination. Each row shows order number, customer name, customer phone number, date, items, total, payment status, and order status. Supports updating order status and deleting orders. Opens an order details dialog showing items, subtotal, shipping, total, and shipping address. Orders are linked to customers via `customerId`.
 
 ### Order Form (`cms/src/app/orders/order-form-page.ts`)
-Order creation and editing. Reactive form with customer details, order items (product + quantity, dynamic line items), totals (subtotal + shipping), currency, status, payment status, and notes. Navigates back to orders list on save.
+Order creation and editing. Reactive form with a required customer selector linking to an existing customer via `customerId`. Selecting a customer auto-fills `customerName`, `email`, and `phoneNumber` (editable as order-time snapshots). Includes order items (product + quantity, dynamic line items), totals (subtotal + shipping), currency, status, payment status, and notes. Navigates back to orders list on save. Does not create or edit customer records.
 
 ### Users List (`cms/src/app/access-control/users/pages/users-list-page.ts`)
 User account management. Searchable and filterable table (role, active/inactive) with pagination. Supports activating/deactivating and deleting users. Opens a user details dialog.

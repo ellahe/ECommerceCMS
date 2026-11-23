@@ -6,6 +6,7 @@ import { LucideCheck, LucideChevronDown, LucideCreditCard, LucideMinus, LucidePa
 import { AdminLanguageService } from '../admin-language.service';
 import { NotificationService } from '../access-control/services/notification.service';
 import { ProductsService } from '../products/products.service';
+import { CustomersService } from '../customers/customers.service';
 import type { CurrencyCode } from '../products/product.models';
 import { OrdersService } from './orders.service';
 import { ordersText, type OrdersCopyKey } from './orders-page.copy';
@@ -19,6 +20,7 @@ interface OrderItemControls {
 type OrderItemForm = FormGroup<OrderItemControls>;
 
 interface OrderFormControls {
+  customerId: FormControl<string>;
   customerName: FormControl<string>;
   email: FormControl<string>;
   phoneNumber: FormControl<string>;
@@ -43,6 +45,7 @@ export class OrderFormPage {
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder);
   private readonly ordersService = inject(OrdersService);
+  private readonly customersService = inject(CustomersService);
   private readonly productsService = inject(ProductsService);
   private readonly notifications = inject(NotificationService);
   protected readonly i18n = inject(AdminLanguageService);
@@ -51,7 +54,10 @@ export class OrderFormPage {
   protected readonly isEditing = this.orderId !== null;
   protected readonly submitted = signal(false);
   protected readonly products = this.productsService.products;
+  protected readonly customers = this.customersService.customers;
+
   protected readonly form: FormGroup<OrderFormControls> = this.formBuilder.group<OrderFormControls>({
+    customerId: this.formBuilder.nonNullable.control('', Validators.required),
     customerName: this.formBuilder.nonNullable.control('', [Validators.required, Validators.minLength(2)]),
     email: this.formBuilder.nonNullable.control('', [Validators.required, Validators.email]),
     phoneNumber: this.formBuilder.nonNullable.control(''),
@@ -83,6 +89,15 @@ export class OrderFormPage {
     } else {
       this.addItem();
     }
+
+    this.form.controls.customerId.valueChanges.subscribe(customerId => {
+      const customer = this.customersService.getById(customerId);
+      if (customer) {
+        this.form.controls.customerName.setValue(customer.fullName);
+        this.form.controls.email.setValue(customer.email);
+        this.form.controls.phoneNumber.setValue(customer.phoneNumber);
+      }
+    });
   }
 
   protected text(key: OrdersCopyKey): string {
@@ -97,6 +112,16 @@ export class OrderFormPage {
   protected productLabel(productId: string): string {
     const product = this.productsService.getById(productId);
     return product ? `${product.name} · ${product.sku}` : '';
+  }
+
+  protected customerLabel(customerId: string): string {
+    const customer = this.customersService.getById(customerId);
+    return customer ? `${customer.fullName} · ${customer.phoneNumber}` : '';
+  }
+
+  protected hasCustomerError(error: string): boolean {
+    const field = this.form.controls.customerId;
+    return field.hasError(error) && (field.touched || field.dirty || this.submitted());
   }
 
   protected formatMoney(value: number): string {
@@ -156,6 +181,7 @@ export class OrderFormPage {
 
     const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
     const draft: OrderDraft = {
+      customerId: values.customerId,
       customerName: values.customerName.trim(),
       email: values.email.trim(),
       phoneNumber: values.phoneNumber.trim(),
@@ -186,6 +212,7 @@ export class OrderFormPage {
 
   private patchOrder(order: Order): void {
     this.form.patchValue({
+      customerId: order.customerId,
       customerName: order.customerName,
       email: order.email,
       phoneNumber: order.phoneNumber,

@@ -1,13 +1,16 @@
 using ECommerce.API.Authorization;
 using ECommerce.API.Middleware;
 using ECommerce.Application;
+using ECommerce.Application.Authorization;
 using ECommerce.Application.CurrentUser;
 using ECommerce.Infrastructure;
 using ECommerce.Infrastructure.Persistence;
 using ECommerce.Infrastructure.Tenancy;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -64,6 +67,14 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddScoped<IAuthorizationHandler, TenantRequirementHandler>();
 
+// Register the custom policy provider that decorates the default one
+builder.Services.AddSingleton<IAuthorizationPolicyProvider>(sp =>
+{
+    var defaultProvider = new DefaultAuthorizationPolicyProvider(
+        sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AuthorizationOptions>>());
+    return new PermissionPolicyProvider(defaultProvider, sp);
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -73,10 +84,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Pipeline order:
-// 1. Authentication - validates the JWT and establishes HttpContext.User
-// 2. Tenant resolution - resolves and validates tenant context using authenticated user
-// 3. Authorization - enforces policies on authenticated requests
 app.UseAuthentication();
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseAuthorization();
@@ -121,5 +128,34 @@ app.MapGet("/api/test/tenant-scoped", (ICurrentUser currentUser, ITenantContext 
     });
 })
 .RequireAuthorization("RequireTenant");
+
+// Permission-scoped diagnostic endpoint for testing permission-based authorization.
+app.MapGet("/api/test/permission/{permissionCode}", async (HttpContext http, IAuthorizationService authz, ICurrentUser currentUser, ITenantContext tenantContext, string permissionCode) =>
+{
+    if (!currentUser.IsAuthenticated)
+    {
+        return Results.Unauthorized();
+    }
+
+    if (!tenantContext.HasTenant)
+    {
+        return Results.Forbid();
+    }
+
+    var authResult = await authz.AuthorizeAsync(http.User, permissionCode);
+    if (!authResult.Succeeded)
+    {
+        return Results.Forbid();
+    }
+
+    return Results.Ok(new
+    {
+        userId = currentUser.UserId,
+        tenantId = tenantContext.TenantId,
+        permissionCode,
+        hasPermission = true
+    });
+})
+.RequireAuthorization();
 
 app.Run();

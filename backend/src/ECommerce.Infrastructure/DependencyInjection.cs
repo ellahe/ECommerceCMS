@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ECommerce.Application.Authorization;
 using ECommerce.Application.CurrentUser;
+using ECommerce.Infrastructure.Authorization;
 using ECommerce.Infrastructure.Persistence;
 using ECommerce.Infrastructure.Tenancy;
 
@@ -38,6 +40,7 @@ public static class DependencyInjection
         services.AddScoped<ITenantContext, TenantContext>();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, ECommerce.Infrastructure.Services.CurrentUser.CurrentUser>();
+        services.AddScoped<IPermissionService, PermissionService>();
 
         return services;
     }

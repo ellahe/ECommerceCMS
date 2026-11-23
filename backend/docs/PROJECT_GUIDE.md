@@ -60,6 +60,8 @@ Mandatory rules:
 - Keep methods and classes focused.
 - Handle errors consistently.
 - Never commit secrets or credentials.
+- **Eliminate compiler warnings**: Treat warnings as errors where possible (`<WarningsAsErrors>` or `/warnaserror`). Fix nullable reference type warnings (CS86xx) using pattern matching or explicit null checks.
+- **Minimize package references**: Do not add PackageReference for types already provided by FrameworkReferences (e.g., `Microsoft.Extensions.Configuration*` via `Microsoft.AspNetCore.App`). Run `dotnet build --verbosity normal` to detect NU1510 warnings.
 
 ## 6. Testing Rules
 
@@ -134,6 +136,8 @@ dotnet user-secrets set "Authentication:Jwt:Key" "your-signing-key-at-least-32-c
 
 `GET /api/test/tenant-scoped` — returns the authenticated user's identity and tenant context. Protected by `[Authorize(Policy = "RequireTenant")]`. **Requires an active tenant context.** Returns 403 Forbidden when no tenant context is set.
 
+`GET /api/test/permission/{permissionCode}` — checks if the authenticated user has the specified permission in the current tenant context. Protected by `[Authorize]`. Uses dynamic permission-based authorization. Returns 200 with permission details if authorized, 403 if the user lacks the permission, 401 if not authenticated, 403 if no tenant context.
+
 ### RequireTenant Authorization Policy
 
 `RequireTenant` is a reusable authorization policy that requires `ITenantContext.HasTenant == true`. To apply it to a future endpoint:
@@ -144,6 +148,32 @@ app.MapGet("/api/my/tenant-scoped-endpoint", (...) => { ... })
 ```
 
 Endpoints without `[Authorize(Policy = "RequireTenant")]` do not require tenant context. Public endpoints remain accessible to any authenticated user.
+
+### Permission-Based Authorization
+
+The application supports dynamic permission-based authorization using the `IPermissionService` and `IAuthorizationService`:
+
+- **IPermissionService** (`ECommerce.Application.Authorization.IPermissionService`): Provides `HasPermissionAsync(string permissionCode)` and `GetPermissionsForCurrentUserAsync()` methods. The implementation (`PermissionService` in Infrastructure) queries the database using explicit join tables (`MembershipRole`, `RolePermission`) to verify the user has an active membership, an active role in the current tenant, and the role has the requested permission.
+
+- **PermissionRequirement** (`ECommerce.Application.Authorization.PermissionRequirement`): An `IAuthorizationRequirement` wrapping a permission code.
+
+- **PermissionRequirementHandler** (`ECommerce.Application.Authorization.PermissionRequirementHandler`): Delegates to `IPermissionService.HasPermissionAsync`.
+
+- **PermissionPolicyProvider** (`ECommerce.API.Authorization.PermissionPolicyProvider`): Implements `IAuthorizationPolicyProvider`. When `AuthorizeAsync` is called with a policy name (permission code), it checks if the permission exists in the database. If it exists, it returns a policy requiring authentication and the `PermissionRequirement`. If not, it returns a failing policy (requires a non-existent claim).
+
+Usage in endpoints:
+
+```csharp
+app.MapGet("/api/test/permission/{permissionCode}", async (HttpContext http, IAuthorizationService authz, ...) =>
+{
+    var authResult = await authz.AuthorizeAsync(http.User, permissionCode);
+    if (!authResult.Succeeded) return Results.Forbid();
+    return Results.Ok(...);
+})
+.RequireAuthorization();
+```
+
+The permission code is passed directly as the policy name. The `PermissionPolicyProvider` dynamically creates the appropriate policy based on whether the permission exists in the database.
 
 ### Tenant Claim vs Header Conflict Policy
 

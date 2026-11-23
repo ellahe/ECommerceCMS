@@ -17,6 +17,8 @@ public sealed class ECommerceDbContext : DbContext
     public DbSet<Membership> Memberships => Set<Membership>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<MembershipRole> MembershipRoles => Set<MembershipRole>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
 
     public ECommerceDbContext(
         DbContextOptions<ECommerceDbContext> options,
@@ -39,25 +41,24 @@ public sealed class ECommerceDbContext : DbContext
     private static void ConfigureJoinTables(ModelBuilder modelBuilder)
     {
         // Membership <-> Role many-to-many join table.
-        modelBuilder.Entity("MembershipRole", j =>
+        modelBuilder.Entity<MembershipRole>(j =>
         {
             j.ToTable("MembershipRole");
-            j.Property<Guid>("MembershipId");
-            j.Property<Guid>("RoleId");
-            j.HasKey("MembershipId", "RoleId");
-            j.HasOne("ECommerce.Domain.Memberships.Membership").WithMany().HasForeignKey("MembershipId");
-            j.HasOne("ECommerce.Domain.Roles.Role").WithMany().HasForeignKey("RoleId");
+            j.HasKey(mr => new { mr.MembershipId, mr.RoleId });
+            j.Property(mr => mr.TenantId).IsRequired();
+            j.HasOne<Membership>().WithMany().HasForeignKey(mr => mr.MembershipId);
+            j.HasOne<Role>().WithMany().HasForeignKey(mr => mr.RoleId);
+            j.HasIndex(mr => mr.TenantId).HasDatabaseName("IX_MembershipRole_TenantId");
         });
 
         // Role <-> Permission many-to-many join table.
-        modelBuilder.Entity("RolePermission", j =>
+        modelBuilder.Entity<RolePermission>(j =>
         {
             j.ToTable("RolePermission");
-            j.Property<Guid>("RoleId");
-            j.Property<string>("PermissionCode")!.HasMaxLength(100);
-            j.HasKey("RoleId", "PermissionCode");
-            j.HasOne("ECommerce.Domain.Roles.Role").WithMany().HasForeignKey("RoleId");
-            j.HasOne("ECommerce.Domain.Permissions.Permission").WithMany().HasForeignKey("PermissionCode");
+            j.HasKey(rp => new { rp.RoleId, rp.PermissionCode });
+            j.Property(rp => rp.PermissionCode).HasMaxLength(100);
+            j.HasOne<Role>().WithMany().HasForeignKey(rp => rp.RoleId);
+            j.HasOne<Permission>().WithMany().HasForeignKey(rp => rp.PermissionCode);
         });
     }
 
@@ -80,6 +81,11 @@ public sealed class ECommerceDbContext : DbContext
         modelBuilder.Entity<Role>(entity =>
         {
             entity.HasQueryFilter(r => _tenantContext.TenantId != null && r.TenantId == _tenantContext.TenantId);
+        });
+
+        modelBuilder.Entity<MembershipRole>(entity =>
+        {
+            entity.HasQueryFilter(mr => _tenantContext.TenantId != null && mr.TenantId == _tenantContext.TenantId);
         });
     }
 
@@ -138,6 +144,19 @@ public sealed class ECommerceDbContext : DbContext
                         {
                             throw new InvalidOperationException(
                                 $"Role tenant ID '{role.TenantId}' does not match the current tenant context '{tenantId!.Value}'.");
+                        }
+                        break;
+
+                    case MembershipRole membershipRole:
+                        if (!hasTenant)
+                        {
+                            throw new InvalidOperationException(
+                                "Tenant context is required to create or modify a membership role.");
+                        }
+                        if (membershipRole.TenantId != tenantId!.Value)
+                        {
+                            throw new InvalidOperationException(
+                                $"MembershipRole tenant ID '{membershipRole.TenantId}' does not match the current tenant context '{tenantId!.Value}'.");
                         }
                         break;
 

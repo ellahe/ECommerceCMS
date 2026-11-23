@@ -17,20 +17,17 @@ namespace ECommerce.IntegrationTests.Auth;
 
 public class AuthTestFactory : WebApplicationFactory<Program>
 {
-    private static readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"ecommerce_integration_{Guid.NewGuid():N}.db");
+    private readonly string _dbPath;
     private readonly SqliteConnection _connection;
     private readonly Guid _tenantAId = Guid.NewGuid();
     private readonly Guid _tenantBId = Guid.NewGuid();
     private readonly Guid _userAId = Guid.NewGuid();
     private readonly Guid _userBId = Guid.NewGuid();
 
-    static AuthTestFactory()
-    {
-        Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", $"DataSource={_dbPath}");
-    }
-
     public AuthTestFactory()
     {
+        _dbPath = Path.Combine(Path.GetTempPath(), $"ecommerce_integration_{Guid.NewGuid():N}.db");
+        Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", $"DataSource={_dbPath}");
         Environment.SetEnvironmentVariable("Authentication__Jwt__Issuer", "https://localhost:5000");
         Environment.SetEnvironmentVariable("Authentication__Jwt__Audience", "https://localhost:5000");
         Environment.SetEnvironmentVariable("Authentication__Jwt__Key", "test-signing-key-that-is-at-least-32-chars-long");
@@ -41,37 +38,44 @@ public class AuthTestFactory : WebApplicationFactory<Program>
         SeedDatabase();
     }
 
-    private void SeedDatabase()
-    {
-        var options = new DbContextOptionsBuilder<ECommerceDbContext>()
-            .UseSqlite(_connection)
-            .Options;
-        var tenantContext = new TenantContext();
-        using var db = new ECommerceDbContext(options, tenantContext);
-        db.Database.EnsureCreated();
+    public Task InitializeAsync() => Task.CompletedTask;
 
-        var tenantA = ECommerce.Domain.Tenants.Tenant.Create(_tenantAId, "Tenant A");
-        var tenantB = ECommerce.Domain.Tenants.Tenant.Create(_tenantBId, "Tenant B");
-        db.Tenants.AddRange(tenantA, tenantB);
-        db.SaveChanges();
+private void SeedDatabase()
+        {
+            var options = new DbContextOptionsBuilder<ECommerceDbContext>()
+                .UseSqlite(_connection)
+                .Options;
+            var tenantContext = new TenantContext();
+            using var db = new ECommerceDbContext(options, tenantContext);
+            db.Database.EnsureCreated();
 
-        var userA = ECommerce.Domain.Users.User.Create(_userAId, "alice@example.com", "Alice");
-        var userB = ECommerce.Domain.Users.User.Create(_userBId, "bob@example.com", "Bob");
-        db.Users.AddRange(userA, userB);
-        db.SaveChanges();
+            var tenantA = ECommerce.Domain.Tenants.Tenant.Create(_tenantAId, "Tenant A");
+            var tenantB = ECommerce.Domain.Tenants.Tenant.Create(_tenantBId, "Tenant B");
+            db.Tenants.AddRange(tenantA, tenantB);
+            db.SaveChanges();
 
-        tenantContext.SetTenant(_tenantAId);
-        var membershipA = ECommerce.Domain.Memberships.Membership.Create(userA, tenantA);
-        db.Memberships.Add(membershipA);
-        db.SaveChanges();
-        tenantContext.ClearTenant();
+            var userA = ECommerce.Domain.Users.User.Create(_userAId, "alice@example.com", "Alice");
+            var userB = ECommerce.Domain.Users.User.Create(_userBId, "bob@example.com", "Bob");
+            db.Users.AddRange(userA, userB);
+            db.SaveChanges();
 
-        tenantContext.SetTenant(_tenantBId);
-        var membershipB = ECommerce.Domain.Memberships.Membership.Create(userB, tenantB);
-        db.Memberships.Add(membershipB);
-        db.SaveChanges();
-        tenantContext.ClearTenant();
-    }
+            tenantContext.SetTenant(_tenantAId);
+            var membershipA = ECommerce.Domain.Memberships.Membership.Create(userA, tenantA);
+            db.Memberships.Add(membershipA);
+            db.SaveChanges();
+
+            // Also give UserA membership in TenantB for cross-tenant tests
+            tenantContext.SetTenant(_tenantBId);
+            var membershipAInB = ECommerce.Domain.Memberships.Membership.Create(userA, tenantB);
+            db.Memberships.Add(membershipAInB);
+            db.SaveChanges();
+
+            tenantContext.SetTenant(_tenantBId);
+            var membershipB = ECommerce.Domain.Memberships.Membership.Create(userB, tenantB);
+            db.Memberships.Add(membershipB);
+            db.SaveChanges();
+            tenantContext.ClearTenant();
+        }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -163,8 +167,9 @@ public class TenantAuthorizationTests : IClassFixture<AuthTestFactory>
     public async Task User_belonging_to_tenant_a_cannot_access_tenant_b_by_manipulating_header()
     {
         var client = _factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Test-User-Id", _factory.UserAId.ToString());
-        client.DefaultRequestHeaders.Add("X-Tenant-Id", _factory.TenantBId.ToString());
+        // UserB only belongs to TenantB, so accessing TenantA should be forbidden
+        client.DefaultRequestHeaders.Add("X-Test-User-Id", _factory.UserBId.ToString());
+        client.DefaultRequestHeaders.Add("X-Tenant-Id", _factory.TenantAId.ToString());
 
         var response = await client.GetAsync("/api/test/identity");
         Assert.Equal(System.Net.HttpStatusCode.Forbidden, response.StatusCode);

@@ -145,6 +145,24 @@ On success, `ITenantContext.TenantId` is set for downstream authorization. On fa
 
 `RequireTenant` (`ECommerce.API.Authorization.RequireTenantRequirement`) is a reusable authorization policy that requires `ITenantContext.HasTenant == true`. It is registered as `"RequireTenant"` in authorization options and applied to tenant-scoped endpoints (e.g., `/api/test/tenant-scoped`). Endpoints without this policy do not require tenant context.
 
+### Permission-Based Authorization
+
+The application implements dynamic permission-based authorization:
+
+- **IPermissionService** (`ECommerce.Application.Authorization.IPermissionService`): Application-layer abstraction for permission checks. Provides `HasPermissionAsync(string permissionCode)` and `GetPermissionsForCurrentUserAsync()`.
+
+- **PermissionService** (`ECommerce.Infrastructure.Authorization.PermissionService`): Infrastructure implementation. Queries the database using explicit join tables (`MembershipRole`, `RolePermission`) — not navigation properties — to verify: active membership in current tenant, active role in same tenant, role has the requested permission via `RolePermission` join. Global query filters and tenant context are automatically applied.
+
+- **PermissionRequirement** (`ECommerce.Application.Authorization.PermissionRequirement`): `IAuthorizationRequirement` wrapping a permission code string.
+
+- **PermissionRequirementHandler** (`ECommerce.Application.Authorization.PermissionRequirementHandler`): `AuthorizationHandler<PermissionRequirement>` that delegates to `IPermissionService.HasPermissionAsync`.
+
+- **PermissionPolicyProvider** (`ECommerce.API.Authorization.PermissionPolicyProvider`): Implements `IAuthorizationPolicyProvider`. When `AuthorizeAsync` is called with a policy name (the permission code), it queries the database to check if the permission exists. If it exists, returns a policy requiring authentication and the `PermissionRequirement`. If not, returns a failing policy (requires non-existent claim). This enables dynamic policies like `AuthorizeAsync(user, "products.read")` without pre-registering policies.
+
+- **Domain Join Entities**: `MembershipRole` (many-to-many Membership↔Role) and `RolePermission` (many-to-many Role↔Permission) are explicit entities with tenant-scoped FKs, global query filters, and write validation in `ECommerceDbContext`. Navigation properties `Role.Permissions` and `Membership.Roles` are ignored in EF configuration to prevent lazy-loading and enforce explicit joins.
+
+- **Endpoint Usage**: Call `IAuthorizationService.AuthorizeAsync(HttpContext.User, permissionCode)` in endpoints to check permissions dynamically. The policy name is the permission code.
+
 ## 6. Persistence and Database Configuration
 
 ### EF Core and Database Providers

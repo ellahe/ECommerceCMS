@@ -1,0 +1,121 @@
+<main class="campaign-form-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" [attr.aria-label]="text('title')"><a routerLink="/discounts/campaigns">{{ text('breadcrumbsCampaigns') }}</a><span>/</span><span>{{ text(isEditing ? 'editCampaignTitle' : 'createCampaign') }}</span></nav>
+      <h1>{{ text(isEditing ? 'editCampaignTitle' : 'createCampaign') }}</h1>
+      <p>{{ text(isEditing ? 'editCampaignDescription' : 'pageDescription') }}</p>
+    </div>
+    <a class="cancel-button" routerLink="/discounts/campaigns">{{ text('cancel') }}</a>
+  </header>
+
+  <form class="campaign-form" [formGroup]="form" (ngSubmit)="saveCampaign()" novalidate>
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideMegaphone [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('name') }}</h2><p>{{ text('description') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field full-width">
+          <label for="campaign-name">{{ text('name') }} <b>*</b></label>
+          <input id="campaign-name" type="text" formControlName="name" [placeholder]="text('namePlaceholder')" autocomplete="off" />
+          @if (hasError('name', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+          @else if (hasError('name', 'minlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+        </div>
+        <div class="field full-width">
+          <label for="campaign-description">{{ text('description') }}</label>
+          <textarea id="campaign-description" formControlName="description" rows="2" [placeholder]="text('descriptionPlaceholder')"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideMegaphone [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('startDate') }} / {{ text('endDate') }}</h2><p>{{ text('dateRequired') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="campaign-start-date">{{ text('startDate') }} <b>*</b></label>
+          <input id="campaign-start-date" type="datetime-local" formControlName="startDate" />
+          @if (hasError('startDate', 'required')) { <small class="field-error">{{ text('dateRequired') }}</small> }
+          @else if (!isStartDateValid()) { <small class="field-error">{{ text('datePast') }}</small> }
+        </div>
+        <div class="field">
+          <label for="campaign-end-date">{{ text('endDate') }} <b>*</b></label>
+          <input id="campaign-end-date" type="datetime-local" formControlName="endDate" />
+          @if (hasError('endDate', 'required')) { <small class="field-error">{{ text('dateRequired') }}</small> }
+          @else if (!isDateRangeValid()) { <small class="field-error">{{ text('dateInvalidRange') }}</small> }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideMegaphone [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('scopeLabel') }}</h2><p>{{ text('productsLabel') }}, {{ text('categoriesLabel') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field full-width">
+          <label>{{ text('scopeLabel') }} <b>*</b></label>
+          <div class="select-wrap">
+            <select formControlName="scope">
+              <option value="order">{{ text('scopeOrder') }}</option>
+              <option value="products">{{ text('scopeProducts') }}</option>
+              <option value="categories">{{ text('scopeCategories') }}</option>
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideMegaphone [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('discountsLabel') }}</h2><p>{{ text('selectDiscounts') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field full-width">
+          <label>{{ text('selectDiscounts') }}</label>
+          <div class="selection-chips">
+            @for (discount of discounts(); track discount.id) {
+              <span class="chip" [class.selected]="isDiscountSelected(discount.id)" (click)="toggleDiscount(discount.id)">
+                {{ discountLabel(discount.id) }}
+              </span>
+            }
+            @if (discounts().length === 0) {
+              <span class="empty-chip">{{ text('notApplicable') }}</span>
+            }
+          </div>
+          @if (discountIds.controls.length === 0 && submitted()) {
+            <small class="field-error">{{ text('discountRequired') }}</small>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideMegaphone [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('isActive') }}</h2></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field full-width">
+          <label>{{ text('isActive') }}</label>
+          <div class="select-wrap">
+            <select formControlName="status">
+              <option value="active">{{ text('isActive') }}</option>
+              <option value="inactive">{{ text('isInactive') }}</option>
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="form-actions">
+      <a class="cancel-button" routerLink="/discounts/campaigns">{{ text('cancel') }}</a>
+      <button class="save-button" type="submit">{{ text(isEditing ? 'updateCampaign' : 'saveCampaign') }}</button>
+    </footer>
+  </form>
+</main>

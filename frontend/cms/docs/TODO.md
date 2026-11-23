@@ -110,3 +110,34 @@
 - [x] Display customer name and phone number in Orders list table
 - [x] Add customer selector copy keys (en/fa/de)
 - [x] Add component tests for order-customer relationship (create, edit, change customer, invalid customer)
+
+## Discounts Module
+- [x] Add Discount, DiscountType, DiscountScope, DiscountStatus models to discount.models.ts
+- [x] Add DiscountsService with signal-based CRUD (getById, create, update, delete, setActive, codeExists)
+- [x] Add mock data: discount-mock-data.ts with MOCK_DISCOUNTS
+- [x] Add DiscountListPage (search, status/type filters, pagination, empty state, confirm-delete dialog) — reused for both Coupons and Product Discounts with route-data pre-set scope filter
+- [x] Add DiscountFormPage (create/edit form with Reactive Forms, code uniqueness validation, type select, scope fields, value/duration fields, success notification)
+- [x] Add routes (/discounts for Coupons/scope=order, /discounts/products for Product Discounts/scope=products|categories, /discounts/create, /discounts/:id/edit)
+- [x] Add localized copy keys (en/fa/de)
+- [x] Add Discounts permissions (Discounts.View, Discounts.Create, Discounts.Edit, Discounts.Delete)
+- [x] Add Discounts menu items under Discounts & Campaigns section: Coupons → /discounts, Product Discounts → /discounts/products
+- [x] Add component tests for discounts service
+- [x] Fix discount code import and copy key issues (DiscountStatus import, confirmDelete key, notifications injection, service visibility, invalid template copy keys)
+- [x] Fix discount list page styling to match CMS design system (CSS rewrite matching Orders pattern)
+- [x] Fix discount list page template copy keys (aria-hidden breadcrumb separator, wrong copy keys)
+- [x] Fix navigation: Coupons and Product Discounts menu entries no longer point to the same route; DiscountListPage pre-filters by scope via route data (discountScope: 'order' vs 'products')
+
+## Campaigns Module
+- [x] Add Campaign, CampaignStatus models to campaign.models.ts
+- [x] Add CampaignsService with signal-based CRUD (getById, create, update, delete, setActive)
+- [x] Add mock data: campaign-mock-data.ts with MOCK_CAMPAIGNS
+- [x] Add CampaignListPage (search, status/scope filters, pagination, empty state, confirm-delete dialog)
+- [x] Add CampaignFormPage (create/edit form with Reactive Forms, code uniqueness validation, scope select, discount type/value fields, date range fields, success notification)
+- [x] Add routes (/discounts/campaigns, /discounts/campaigns/create, /discounts/campaigns/:id/edit)
+- [x] Add localized copy keys (en/fa/de)
+- [x] Add Campaigns permissions (Campaigns.View, Campaigns.Create, Campaigns.Edit, Campaigns.Delete)
+- [x] Add Campaigns menu item under Discounts & Campaigns section
+- [x] Add component tests for campaigns service
+- [x] Fix campaigns.copy.ts (add status, createdAt keys; fix corrupted fa translation line; add scopeFilter key)
+- [x] Fix campaign list page styling to match CMS design system (CSS rewrite matching Orders pattern)
+- [x] Fix campaign list page template copy keys (aria-hidden breadcrumb separator, status/isActive key, createdAt/name key, scopeLabel→scopeFilter key)

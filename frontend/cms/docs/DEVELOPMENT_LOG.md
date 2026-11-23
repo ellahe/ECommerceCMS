@@ -1,5 +1,24 @@
 # Development Log
 
+## 2026-11-23 - Discounts Module Navigation & Routing Fix
+- Fixed both `Coupons` and `Product Discounts` menu entries pointing to the same `/discounts` route (admin-menu.config.ts:234 changed `productDiscounts` routePath from `/discounts` to `/discounts/products`).
+- Added `/discounts/products` route in app.routes.ts loading DiscountListPage with `data: { discountScope: 'products' }`; `/discounts` route now has `data: { discountScope: 'order' }`.
+- Updated DiscountListPage to inject `ActivatedRoute` and read `discountScope` from route data: `scopeFilter` initialised from route data; `filteredDiscounts` additionally excludes `order`-scope discounts on the Product Discounts page (`discount.scope !== 'order'`) and excludes non-`order` discounts on the Coupons page (`discount.scope === 'order'`).
+- Both menu entries reuse the same `DiscountListPage` component and `DiscountsService`, keeping workflows distinguishable via pre-set scope filter.
+- Campaigns route (`/discounts/campaigns` → CampaignListPage) unchanged.
+
+## 2026-11-23 - Discounts & Campaigns List Page Styling Correction
+- Rewrote `discount-list-page.css` and `campaign-list-page.css` to match the CMS design system (Orders list page reference): page wrapper, page heading, breadcrumbs, primary action button, panel, filter bar (search field, filter fields, clear filters), table (scroll wrapper, table, th, td, row hover), state pill badges (success/warning/danger), row actions, icon action buttons, pagination bar/controls, empty state, details backdrop/dialog, visually-hidden helper, media queries (920px/520px breakpoints).
+- Removed duplicated shared layout CSS from both component CSS files; these patterns now match the existing Orders list page CSS structure exactly.
+- Added `aria-hidden="true"` to breadcrumb separator spans in both `discount-list-page.html` and `campaign-list-page.html`.
+- Fixed `text('scopeLabel')` → `text('scopeFilter')` for scope column header in `campaign-list-page.html` (key didn't exist in campaigns.copy.ts).
+- Fixed `text('isActive')` → `text('status')` for status column header in `campaign-list-page.html` (key didn't exist).
+- Fixed `text('name')` → `text('createdAt')` for created date label in campaign details dialog (key didn't exist).
+- Added `status` and `createdAt` keys to `campaigns.copy.ts` (en/fa/de).
+- Added `scopeFilter` key to `campaigns.copy.ts` fa translation (fixed corrupted entry).
+- Verified with `npx tsc --noEmit` (clean), `ng build` (succeeded, initial bundle 968.77 kB under 1 MB error budget; only maxWarning CSS budget warnings, same as Orders list page), `ng test --watch=false` (289 passed, 1 pre-existing failure in app.spec.ts unrelated to this change).
+- CRUD functionality, models, services, mock data, routes, permissions, and navigation left unchanged.
+
 ## 2026-11-23 - Orders-Customer Relationship
 - Linked Orders module to Customers module via `customerId` on the Order model.
 - Added `customerId: string` to `Order` interface in `order.models.ts`; kept `customerName`, `email`, `phoneNumber` as snapshot fields preserved at order time.

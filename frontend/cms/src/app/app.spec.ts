@@ -204,11 +204,11 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelectorAll('app-permission-module-card').length).toBe(17);
+    expect(compiled.querySelectorAll('app-permission-module-card').length).toBe(18);
     expect(compiled.querySelector('.selected-counter strong')?.textContent).toBe('0');
     compiled.querySelector<HTMLButtonElement>('.global-actions button:first-child')?.click();
     fixture.detectChanges();
-    expect(compiled.querySelector('.selected-counter strong')?.textContent).toBe('62');
+    expect(compiled.querySelector('.selected-counter strong')?.textContent).toBe('66');
 
     compiled.querySelector<HTMLButtonElement>('.global-actions button:last-child')?.click();
     fixture.detectChanges();

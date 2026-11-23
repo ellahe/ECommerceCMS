@@ -1,0 +1,184 @@
+<main class="discount-form-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" [attr.aria-label]="text('title')"><a routerLink="/discounts">{{ text('breadcrumbsDiscounts') }}</a><span>/</span><span>{{ text(isEditing ? 'editDiscountTitle' : 'createDiscount') }}</span></nav>
+      <h1>{{ text(isEditing ? 'editDiscountTitle' : 'createDiscount') }}</h1>
+      <p>{{ text(isEditing ? 'editDiscountDescription' : 'pageDescription') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/discounts">{{ text('cancel') }}</a>
+  </header>
+
+  <form class="discount-form" [formGroup]="form" (ngSubmit)="saveDiscount()" novalidate>
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideTag [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('name') }}</h2><p>{{ text('codeLabel') }}, {{ text('typeLabel') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="discount-name">{{ text('name') }} <b>*</b></label>
+          <input id="discount-name" type="text" formControlName="name" [placeholder]="text('namePlaceholder')" autocomplete="off" />
+          @if (hasError('name', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+          @else if (hasError('name', 'minlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+        </div>
+        <div class="field">
+          <label for="discount-code">{{ text('codeLabel') }} <b>*</b></label>
+          <input id="discount-code" type="text" formControlName="code" [placeholder]="text('codePlaceholder')" autocomplete="off" />
+          @if (hasError('code', 'required')) { <small class="field-error">{{ text('codeRequired') }}</small> }
+          @else if (hasError('code', 'pattern')) { <small class="field-error">{{ text('codeFormat') }}</small> }
+          @else if (isCodeDuplicate()) { <small class="field-error">{{ text('codeDuplicate') }}</small> }
+        </div>
+        <div class="field full-width">
+          <label for="discount-description">{{ text('description') }}</label>
+          <textarea id="discount-description" formControlName="description" rows="2" [placeholder]="text('descriptionPlaceholder')"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideTag [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('typeLabel') }}</h2><p>{{ text('valueLabel') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field">
+          <label>{{ text('typeLabel') }} <b>*</b></label>
+          <div class="select-wrap">
+            <select formControlName="type">
+              <option value="percentage">{{ text('typePercentage') }}</option>
+              <option value="fixed">{{ text('typeFixed') }}</option>
+              <option value="free-shipping">{{ text('typeFreeShipping') }}</option>
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+        <div class="field">
+          <label for="discount-value">{{ text('valueLabel') }} <b>*</b></label>
+          <input id="discount-value" type="number" step="0.01" min="0" formControlName="value" [placeholder]="text('valuePlaceholder')" [disabled]="isFreeShipping()" />
+          @if (hasError('value', 'required')) { <small class="field-error">{{ text('valueRequired') }}</small> }
+          @else if (hasError('value', 'min')) { <small class="field-error">{{ text('valuePositive') }}</small> }
+          @else if (hasError('value', 'max') && isPercentage()) { <small class="field-error">{{ text('valuePercentageMax') }}</small> }
+          @if (isFreeShipping()) { <small class="field-error">{{ text('typeFreeShipping') }} {{ text('valueLabel').toLowerCase() }} {{ text('notApplicable') }}</small> }
+        </div>
+        <div class="field">
+          <label for="discount-start-date">{{ text('startDate') }} <b>*</b></label>
+          <input id="discount-start-date" type="datetime-local" formControlName="startDate" />
+          @if (hasError('startDate', 'required')) { <small class="field-error">{{ text('dateRequired') }}</small> }
+          @else if (!isStartDateValid()) { <small class="field-error">{{ text('datePast') }}</small> }
+        </div>
+        <div class="field">
+          <label for="discount-end-date">{{ text('endDate') }} <b>*</b></label>
+          <input id="discount-end-date" type="datetime-local" formControlName="endDate" />
+          @if (hasError('endDate', 'required')) { <small class="field-error">{{ text('dateRequired') }}</small> }
+          @else if (!isDateRangeValid()) { <small class="field-error">{{ text('dateInvalidRange') }}</small> }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideTag [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('minOrderAmount') }}</h2><p>{{ text('maxDiscountAmount') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="discount-min-order">{{ text('minOrderAmount') }}</label>
+          <input id="discount-min-order" type="number" step="0.01" min="0" formControlName="minOrderAmount" [placeholder]="text('minOrderAmountPlaceholder')" />
+          @if (hasError('minOrderAmount', 'min')) { <small class="field-error">{{ text('minOrderAmountPositive') }}</small> }
+        </div>
+        <div class="field">
+          <label for="discount-max-amount">{{ text('maxDiscountAmount') }}</label>
+          <input id="discount-max-amount" type="number" step="0.01" min="0" formControlName="maxDiscountAmount" [placeholder]="text('maxDiscountAmountPlaceholder')" [disabled]="!isPercentage()" />
+          @if (hasError('maxDiscountAmount', 'min')) { <small class="field-error">{{ text('maxDiscountAmountPositive') }}</small> }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideTag [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('usageLimit') }}</h2><p>{{ text('usagePerCustomer') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="discount-usage-limit">{{ text('usageLimit') }}</label>
+          <input id="discount-usage-limit" type="number" min="1" formControlName="usageLimit" [placeholder]="text('usageLimitPlaceholder')" />
+          @if (hasError('usageLimit', 'min')) { <small class="field-error">{{ text('usageLimitPositive') }}</small> }
+        </div>
+        <div class="field">
+          <label for="discount-usage-per-customer">{{ text('usagePerCustomer') }}</label>
+          <input id="discount-usage-per-customer" type="number" min="1" formControlName="usagePerCustomer" [placeholder]="text('usagePerCustomerPlaceholder')" />
+          @if (hasError('usagePerCustomer', 'min')) { <small class="field-error">{{ text('usagePerCustomerPositive') }}</small> }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideTag [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('scopeLabel') }}</h2><p>{{ text('productsLabel') }}, {{ text('categoriesLabel') }}</p></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field full-width">
+          <label>{{ text('scopeLabel') }} <b>*</b></label>
+          <div class="select-wrap">
+            <select formControlName="scope">
+              <option value="order">{{ text('scopeOrder') }}</option>
+              <option value="products">{{ text('scopeProducts') }}</option>
+              <option value="categories">{{ text('scopeCategories') }}</option>
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+        @if (isScopeProducts()) {
+          <div class="field full-width">
+            <label>{{ text('productsLabel') }}</label>
+            <div class="selection-chips">
+              @for (product of products(); track product.id) {
+                <span class="chip" [class.selected]="productIds.controls.some(c => c.value === product.id)" (click)="productIds.controls.some(c => c.value === product.id) ? removeProductId(productIds.controls.findIndex(c => c.value === product.id)) : addProductId(product.id)">
+                  {{ product.name }} · {{ product.sku }}
+                </span>
+              }
+            </div>
+          </div>
+        }
+        @if (isScopeCategories()) {
+          <div class="field full-width">
+            <label>{{ text('categoriesLabel') }}</label>
+            <div class="selection-chips">
+              @for (category of categories; track category.id) {
+                <span class="chip" [class.selected]="categoryIds.controls.some(c => c.value === category.id)" (click)="categoryIds.controls.some(c => c.value === category.id) ? removeCategoryId(categoryIds.controls.findIndex(c => c.value === category.id)) : addCategoryId(category.id)">
+                  {{ categoryName(category.id) }}
+                </span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideTag [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('status') }}</h2></div>
+      </header>
+      <div class="fields-grid">
+        <div class="field full-width">
+          <label>{{ text('status') }}</label>
+          <div class="select-wrap">
+            <select formControlName="status">
+              <option value="active">{{ text('isActive') }}</option>
+              <option value="inactive">{{ text('isInactive') }}</option>
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="form-actions">
+      <a class="cancel-button" routerLink="/discounts">{{ text('cancel') }}</a>
+      <button class="save-button" type="submit">{{ text(isEditing ? 'updateDiscount' : 'saveDiscount') }}</button>
+    </footer>
+  </form>
+</main>

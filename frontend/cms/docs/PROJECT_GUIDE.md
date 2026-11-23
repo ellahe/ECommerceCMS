@@ -78,6 +78,13 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/customers/create` | `cms/src/app/customers/customer-form-page.ts` (`CustomerFormPage`) | Customers.Create | Complete |
 | `/customers/:id/edit` | `cms/src/app/customers/customer-form-page.ts` (`CustomerFormPage`) | Customers.Edit | Complete |
 | `/customers/groups` | `cms/src/app/customers/customer-groups-page.ts` (`CustomerGroupsPage`) | Customers.View | Complete |
+| `/discounts` | `cms/src/app/discounts/discount-list-page.ts` (`DiscountListPage`) | Discounts.View | Complete |
+| `/discounts/create` | `cms/src/app/discounts/discount-form-page.ts` (`DiscountFormPage`) | Discounts.Create | Complete |
+| `/discounts/:id/edit` | `cms/src/app/discounts/discount-form-page.ts` (`DiscountFormPage`) | Discounts.Edit | Complete |
+| `/discounts/products` | `cms/src/app/discounts/discount-list-page.ts` (`DiscountListPage`) | Discounts.View | Complete |
+| `/discounts/campaigns` | `cms/src/app/campaigns/campaign-list-page.ts` (`CampaignListPage`) | Campaigns.View | Complete |
+| `/discounts/campaigns/create` | `cms/src/app/campaigns/campaign-form-page.ts` (`CampaignFormPage`) | Campaigns.Create | Complete |
+| `/discounts/campaigns/:id/edit` | `cms/src/app/campaigns/campaign-form-page.ts` (`CampaignFormPage`) | Campaigns.Edit | Complete |
 
 **Route resolution notes:**
 - Section items without their own page (e.g. Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
@@ -119,8 +126,13 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Customers form | Complete | `CustomerFormPage` at `/customers/create` and `/customers/:id/edit` |
 | Customer groups | Complete | `CustomerGroupsPage` at `/customers/groups` |
 | Customer addresses | Complete | Managed inline in `CustomerFormPage` at `/customers/create` and `/customers/:id/edit`; separate addresses page removed |
+| Discounts list (Coupons, scope=order) | Complete | `DiscountListPage` at `/discounts` |
+| Discounts list (Product Discounts, scope=products|categories) | Complete | `DiscountListPage` at `/discounts/products` |
+| Discounts form | Complete | `DiscountFormPage` at `/discounts/create` and `/discounts/:id/edit` |
+| Campaigns list | Complete | `CampaignListPage` at `/discounts/campaigns` |
+| Campaigns form | Complete | `CampaignFormPage` at `/discounts/campaigns/create` and `/discounts/campaigns/:id/edit` |
 | Product Reviews | Not Implemented | Menu item only; no page |
-| Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
+| Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 
 ---
 
@@ -318,6 +330,8 @@ The sidebar uses a CSS Grid two-column layout in `app.css`:
 - `cms/src/app/attributes/attributes.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, active/inactive filtering, status toggle, signal reactivity, value add/update/delete, duplicate value detection
 - `cms/src/app/attributes/attribute-list-page.spec.ts` — attribute rows from service, localized name display, type/values/product count, status pills, search filtering across en/fa/de, reactive updates, single source of truth, View Details dialog
 - `cms/src/app/attributes/attribute-form-page.spec.ts` — invalid required fields in create mode, duplicate name rejection, new attribute creation + success notification, form pre-population in edit mode, add/delete attribute values
+- `cms/src/app/discounts/discounts.service.spec.ts` — CRUD lifecycle, duplicate code detection, signal reactivity
+- `cms/src/app/campaigns/campaigns.service.spec.ts` — CRUD lifecycle, signal reactivity
 
 ---
 
@@ -460,6 +474,8 @@ Copy files:
 - Brands: `brands/brands.copy.ts` (`BrandsCopyKey`)
 - Attributes: `attributes/attributes.copy.ts` (`AttributesCopyKey`)
 - Access control: `access-control/i18n/access-control.copy.ts` (`AccessCopyKey`)
+- Discounts: `discounts/discounts.copy.ts` (`DiscountsCopyKey`)
+- Campaigns: `campaigns/campaigns.copy.ts` (`CampaignsCopyKey`)
 
 ### Inline localized data
 `product-mock-data.ts` localizes category/brand/warehouse names inline:

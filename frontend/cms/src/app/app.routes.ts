@@ -16,6 +16,10 @@ import { OrderFormPage } from './orders/order-form-page';
 import { CustomerListPage } from './customers/customer-list-page';
 import { CustomerFormPage } from './customers/customer-form-page';
 import { CustomerGroupsPage } from './customers/customer-groups-page';
+import { DiscountListPage } from './discounts/discount-list-page';
+import { DiscountFormPage } from './discounts/discount-form-page';
+import { CampaignListPage } from './campaigns/campaign-list-page';
+import { CampaignFormPage } from './campaigns/campaign-form-page';
 import { permissionGuard } from './access-control/guards/permission.guard';
 import { AccessDeniedPage } from './access-control/shared/pages/access-denied-page';
 
@@ -55,6 +59,13 @@ export const routes: Routes = [
 	{ path: 'orders/returns', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View', statusFilter: 'refunded' } },
 	{ path: 'orders/create', component: OrderFormPage, canActivate: [permissionGuard], data: { permission: 'Orders.Edit' } },
 	{ path: 'orders/:id/edit', component: OrderFormPage, canActivate: [permissionGuard], data: { permission: 'Orders.Edit' } },
+	{ path: 'discounts', loadComponent: () => import('./discounts/discount-list-page').then(m => m.DiscountListPage), canActivate: [permissionGuard], data: { permission: 'Discounts.View', discountScope: 'order' } },
+	{ path: 'discounts/create', loadComponent: () => import('./discounts/discount-form-page').then(m => m.DiscountFormPage), canActivate: [permissionGuard], data: { permission: 'Discounts.Create' } },
+	{ path: 'discounts/:id/edit', loadComponent: () => import('./discounts/discount-form-page').then(m => m.DiscountFormPage), canActivate: [permissionGuard], data: { permission: 'Discounts.Edit' } },
+	{ path: 'discounts/products', loadComponent: () => import('./discounts/discount-list-page').then(m => m.DiscountListPage), canActivate: [permissionGuard], data: { permission: 'Discounts.View', discountScope: 'products' } },
+	{ path: 'discounts/campaigns', loadComponent: () => import('./campaigns/campaign-list-page').then(m => m.CampaignListPage), canActivate: [permissionGuard], data: { permission: 'Discounts.View' } },
+	{ path: 'discounts/campaigns/create', loadComponent: () => import('./campaigns/campaign-form-page').then(m => m.CampaignFormPage), canActivate: [permissionGuard], data: { permission: 'Discounts.Create' } },
+	{ path: 'discounts/campaigns/:id/edit', loadComponent: () => import('./campaigns/campaign-form-page').then(m => m.CampaignFormPage), canActivate: [permissionGuard], data: { permission: 'Discounts.Edit' } },
 	{ path: 'products/categories/add', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Create' } },
 	{ path: 'products/categories/:id/edit', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Edit' } },
 	{ path: 'products/brands/add', component: BrandFormPage, canActivate: [permissionGuard], data: { permission: 'Brands.Create' } },

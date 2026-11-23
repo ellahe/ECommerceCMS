@@ -11,6 +11,7 @@ const permissionIds = [
   'Inventory.View', 'Inventory.Manage', 'Inventory.StockIn', 'Inventory.StockOut',
   'Customers.View', 'Customers.Create', 'Customers.Edit', 'Customers.Delete',
   'Discounts.View', 'Discounts.Create', 'Discounts.Edit', 'Discounts.Delete',
+  'Campaigns.View', 'Campaigns.Create', 'Campaigns.Edit', 'Campaigns.Delete',
   'Payments.View', 'Payments.Manage', 'Payments.Refund',
   'Shipping.View', 'Shipping.Manage',
   'Content.View', 'Content.Create', 'Content.Edit', 'Content.Delete', 'Content.Publish',

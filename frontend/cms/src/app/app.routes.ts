@@ -13,6 +13,10 @@ import { VariantListPage } from './variants/variant-list-page';
 import { VariantFormPage } from './variants/variant-form-page';
 import { OrdersListPage } from './orders/orders-list-page';
 import { OrderFormPage } from './orders/order-form-page';
+import { CustomerListPage } from './customers/customer-list-page';
+import { CustomerFormPage } from './customers/customer-form-page';
+import { CustomerGroupsPage } from './customers/customer-groups-page';
+import { CustomerAddressesPage } from './customers/customer-addresses-page';
 import { permissionGuard } from './access-control/guards/permission.guard';
 import { AccessDeniedPage } from './access-control/shared/pages/access-denied-page';
 
@@ -40,6 +44,11 @@ export const routes: Routes = [
 	{ path: 'roles', loadComponent: () => import('./access-control/roles/pages/roles-list-page').then(m => m.RolesListPage), canActivate: [permissionGuard], data: { permission: 'Roles.View' } },
 	{ path: 'roles/create', loadComponent: () => import('./access-control/roles/pages/role-form-page').then(m => m.RoleFormPage), canActivate: [permissionGuard], data: { permission: 'Roles.Create' } },
 	{ path: 'roles/:id/edit', loadComponent: () => import('./access-control/roles/pages/role-form-page').then(m => m.RoleFormPage), canActivate: [permissionGuard], data: { permission: 'Roles.Edit' } },
+	{ path: 'customers/list', loadComponent: () => import('./customers/customer-list-page').then(m => m.CustomerListPage), canActivate: [permissionGuard], data: { permission: 'Customers.View' } },
+	{ path: 'customers/create', loadComponent: () => import('./customers/customer-form-page').then(m => m.CustomerFormPage), canActivate: [permissionGuard], data: { permission: 'Customers.Create' } },
+	{ path: 'customers/:id/edit', loadComponent: () => import('./customers/customer-form-page').then(m => m.CustomerFormPage), canActivate: [permissionGuard], data: { permission: 'Customers.Edit' } },
+	{ path: 'customers/groups', loadComponent: () => import('./customers/customer-groups-page').then(m => m.CustomerGroupsPage), canActivate: [permissionGuard], data: { permission: 'Customers.View' } },
+	{ path: 'customers/addresses', loadComponent: () => import('./customers/customer-addresses-page').then(m => m.CustomerAddressesPage), canActivate: [permissionGuard], data: { permission: 'Customers.View' } },
 	{ path: 'products/:id/edit', component: AddProductPage, canActivate: [permissionGuard], data: { permission: 'Products.Edit' } },
 	{ path: 'orders', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View' } },
 	{ path: 'orders/pending', component: OrdersListPage, canActivate: [permissionGuard], data: { permission: 'Orders.View', statusFilter: 'pending' } },

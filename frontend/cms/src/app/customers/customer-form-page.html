@@ -1,0 +1,69 @@
+<main class="access-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" aria-label="{{ text('customers') }}"><a routerLink="/customers/list">{{ text('customers') }}</a><span>/</span><span>{{ text(isEditing ? 'editCustomer' : 'createCustomer') }}</span></nav>
+      <h1>{{ text(isEditing ? 'editCustomerTitle' : 'createCustomerTitle') }}</h1>
+    </div>
+  </header>
+
+  <form class="user-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideUserRound [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('customerInformation') }}</h2><p>{{ text('fullName') }}, {{ text('email') }}, {{ text('phoneNumber') }}</p></div>
+      </header>
+
+      <div class="fields-grid">
+        <div class="field">
+          <label for="full-name">{{ text('fullName') }} <b>*</b></label>
+          <input id="full-name" type="text" formControlName="fullName" [placeholder]="text('fullNamePlaceholder')" autocomplete="name" />
+          @if (hasError('fullName', 'required')) { <small class="field-error">{{ text('fullNameRequired') }}</small> }
+          @else if (hasError('fullName', 'minlength')) { <small class="field-error">{{ text('fullNameMin') }}</small> }
+          @else if (hasError('fullName', 'maxlength')) { <small class="field-error">{{ text('fullNameMax') }}</small> }
+        </div>
+
+        <div class="field">
+          <label for="email">{{ text('email') }} <b>*</b></label>
+          <input id="email" type="email" formControlName="email" dir="ltr" [placeholder]="text('emailPlaceholder')" autocomplete="email" />
+          @if (hasError('email', 'required')) { <small class="field-error">{{ text('emailRequired') }}</small> }
+          @else if (hasError('email', 'email')) { <small class="field-error">{{ text('emailInvalid') }}</small> }
+          @else if (hasError('email', 'duplicate')) { <small class="field-error">{{ text('emailDuplicate') }}</small> }
+        </div>
+
+        <div class="field">
+          <label for="phone-number">{{ text('phoneNumber') }}</label>
+          <input id="phone-number" type="tel" formControlName="phoneNumber" dir="ltr" [placeholder]="text('phonePlaceholder')" autocomplete="tel" />
+        </div>
+
+        <div class="field">
+          <label for="customer-group">{{ text('customerGroup') }}</label>
+          <div class="select-wrap">
+            <select id="customer-group" formControlName="groupId">
+              <option value="">{{ text('selectGroup') }}</option>
+              @for (group of groups(); track group.id) {
+                <option [value]="group.id">{{ group.name }}</option>
+              }
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="customer-status">{{ text('accountStatus') }}</label>
+          <div class="select-wrap">
+            <select id="customer-status" formControlName="status">
+              <option [ngValue]="true">{{ text('active') }}</option>
+              <option [ngValue]="false">{{ text('inactive') }}</option>
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="form-actions">
+      <a class="cancel-button" routerLink="/customers/list">{{ text('cancelAction') }}</a>
+      <button class="save-button" type="submit"><svg lucideCheck [size]="16" aria-hidden="true"></svg>{{ text('saveChanges') }}</button>
+    </footer>
+  </form>
+</main>

@@ -74,10 +74,15 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/orders/:id/edit` | `cms/src/app/orders/order-form-page.ts` (`OrderFormPage`) | Orders.Edit | Complete |
 | `/inventory/stock` | `cms/src/app/inventory/stock-overview-page.ts` (`StockOverviewPage`) | Inventory.View | Complete |
 | `/inventory/stock-in` | `cms/src/app/inventory/stock-in-page.ts` (`StockInPage`) | Inventory.View | Complete |
+| `/customers/list` | `cms/src/app/customers/customer-list-page.ts` (`CustomerListPage`) | Customers.View | Complete |
+| `/customers/create` | `cms/src/app/customers/customer-form-page.ts` (`CustomerFormPage`) | Customers.Create | Complete |
+| `/customers/:id/edit` | `cms/src/app/customers/customer-form-page.ts` (`CustomerFormPage`) | Customers.Edit | Complete |
+| `/customers/groups` | `cms/src/app/customers/customer-groups-page.ts` (`CustomerGroupsPage`) | Customers.View | Complete |
+| `/customers/addresses` | `cms/src/app/customers/customer-addresses-page.ts` (`CustomerAddressesPage`) | Customers.View | Complete |
 
 **Route resolution notes:**
-- Section items without their own page (e.g. Customer List, Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
-- `/inventory/stock` and `/inventory/stock-in` use lazy `loadComponent`; all other pages are eagerly imported.
+- Section items without their own page (e.g. Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
+- `/inventory/stock` and `/inventory/stock-in` use lazy `loadComponent`; all customer routes and all ADMIN_MENU page routes use lazy `loadComponent`; remaining pages are eagerly imported.
 - Wildcard `**` redirects to `/`.
 - Section index routes (e.g. `/products`) redirect to the first child.
 
@@ -111,8 +116,11 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Attributes form | Complete | `AttributeFormPage` at `/products/attributes/add` and `/products/attributes/:id/edit` |
 | Variants list | Complete | `VariantListPage` at `/products/variants` |
 | Variants form | Complete | `VariantFormPage` at `/products/variants/add` and `/products/variants/:id/edit` |
+| Customers list | Complete | `CustomerListPage` at `/customers/list` |
+| Customers form | Complete | `CustomerFormPage` at `/customers/create` and `/customers/:id/edit` |
+| Customer groups | Complete | `CustomerGroupsPage` at `/customers/groups` |
+| Customer addresses | Complete | `CustomerAddressesPage` at `/customers/addresses` |
 | Product Reviews | Not Implemented | Menu item only; no page |
-| Customers sub-menus (beyond list) | Not Implemented | Menu items only |
 | Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 
 ---

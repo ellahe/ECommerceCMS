@@ -259,3 +259,37 @@ Added authentication, tenant resolution middleware, and full integration test co
 - `dotnet test ECommerce.slnx --nologo` passes: **108 tests total** (92 unit tests, 16 integration tests), 0 failures.
 
 ---
+
+## 2026-11-23 - Build Warning Resolution
+
+### Warning Analysis and Fixes
+
+Investigated and resolved all build/restore warnings:
+
+**1. NU1510 - Unnecessary PackageReference entries** (`ECommerce.Infrastructure.csproj`)
+- **Cause**: Four `Microsoft.Extensions.Configuration*` packages were explicitly referenced but are automatically available through the `Microsoft.AspNetCore.App` FrameworkReference in ASP.NET Core 11.
+- **Packages removed**:
+  - `Microsoft.Extensions.Configuration` 11.0.0
+  - `Microsoft.Extensions.Configuration.EnvironmentVariables` 11.0.0
+  - `Microsoft.Extensions.Configuration.Json` 11.0.0
+  - `Microsoft.Extensions.Configuration.UserSecrets` 11.0.0
+- **Fix**: Removed the four redundant PackageReference entries. The code uses `IConfiguration`, `AddJsonFile()`, `AddEnvironmentVariables()`, `AddUserSecrets()` which are all provided by the shared framework.
+- **Files changed**: `backend/src/ECommerce.Infrastructure/ECommerce.Infrastructure.csproj`
+
+**2. CS8629 - Nullable value type may be null** (`PermissionService.cs`, lines 45 and 88)
+- **Cause**: Accessing `.Value` on `Guid?` (`UserId` and `TenantId`) after null-checks that the compiler couldn't fully track across async methods.
+- **Fix**: Used pattern matching (`is not { } variable`) to capture non-null values in the conditional, making the compiler aware the values are non-null in the following scope.
+- **Files changed**: `backend/src/ECommerce.Infrastructure/Authorization/PermissionService.cs`
+
+**3. NU1900 - NuGet vulnerability data service connectivity**
+- **Warning**: "Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json"
+- **Root cause**: Network/environmental issue - the machine cannot reach the NuGet vulnerability data service (`https://api.nuget.org/v3-vulnerabilities/`). The configured package sources include `https://api.nuget.org/v3/index.json` (primary) and `https://mirror-nuget.runflare.com/v3/index.json` (mirror). The mirror serves vulnerability data from cache, but the primary source's vulnerability endpoint is unreachable (likely firewall/proxy/DNS).
+- **Resolution**: This is an external environmental issue that cannot be fixed in the repository. The vulnerability audit still runs against the mirror's cached data. No code changes required.
+- **Note**: Do NOT disable NuGet Audit, suppress NU1900, or add NoWarn - the warning correctly reflects a real environmental limitation.
+
+### Verification
+
+- `dotnet build ECommerce.slnx --nologo` succeeds with only environmental NU1900 warnings (4 projects × 2-3 occurrences each).
+- `dotnet test ECommerce.slnx --nologo` passes: **132 tests total** (105 unit tests, 27 integration tests), 0 failures.
+- All repository-level warnings (NU1510, CS8629) resolved.
+- NU1900 remains as an environmental issue outside repository control.

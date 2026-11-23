@@ -51,6 +51,8 @@
 - [x] User status validation during tenant resolution.
 - [x] RequireTenant authorization policy for tenant-scoped endpoints.
 - [x] Tenant claim/header conflict rejection.
+- [x] Permission-based authorization with dynamic policies.
+- [x] Explicit join tables for MembershipRole and RolePermission.
 
 ## 6. Business Modules
 
@@ -67,5 +69,6 @@
 - [x] Configure structured logging.
 - [x] Add API documentation.
 - [x] Improve integration test coverage.
+- [x] Resolve build warnings (NU1510, CS8629).
 - [ ] Review security and tenant isolation.
 - [ ] Prepare deployment configuration.

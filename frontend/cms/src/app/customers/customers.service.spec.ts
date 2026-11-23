@@ -80,6 +80,72 @@ describe('CustomersService', () => {
     expect(service.getById(created.id)).toBeUndefined();
   });
 
+  it('creates a customer with addresses and enforces single default', () => {
+    const beforeCount = service.customers().length;
+    const draft: CustomerDraft = {
+      fullName: 'Address Customer',
+      email: 'addr.customer@example.com',
+      phoneNumber: '+98 912 000 0000',
+      groupId: null,
+      status: 'active',
+      isActive: true,
+      addresses: [
+        { label: 'Home', addressType: 'home', street: '123 Main St', city: 'Tehran', postalCode: '12345', country: 'Iran', isDefault: true },
+        { label: 'Work', addressType: 'work', street: '456 Work Ave', city: 'Tehran', postalCode: '54321', country: 'Iran', isDefault: true }
+      ]
+    };
+    const created = service.create(draft);
+    expect(created.addresses.length).toBe(2);
+    const defaults = created.addresses.filter(a => a.isDefault);
+    expect(defaults.length).toBe(1);
+    expect(defaults[0].label).toBe('Work');
+    expect(service.customers().length).toBe(beforeCount + 1);
+  });
+
+  it('updates a customer and preserves existing address IDs', () => {
+    const customer = service.customers()[0];
+    const existingAddress = customer.addresses[0];
+    const updated = service.update(customer.id, {
+      fullName: 'Updated Name',
+      email: customer.email,
+      phoneNumber: customer.phoneNumber,
+      groupId: customer.groupId ?? null,
+      status: customer.status,
+      isActive: customer.isActive,
+      addresses: customer.addresses.map(addr => ({
+        id: addr.id,
+        label: addr.label,
+        addressType: addr.addressType,
+        street: addr.street,
+        city: addr.city,
+        postalCode: addr.postalCode,
+        country: addr.country,
+        isDefault: addr.isDefault
+      }))
+    });
+    expect(updated?.fullName).toBe('Updated Name');
+    const preserved = service.getById(customer.id);
+    expect(preserved?.addresses.find(a => a.id === existingAddress?.id)).toBeDefined();
+  });
+
+  it('update replaces addresses when new ones provided', () => {
+    const customer = service.customers()[0];
+    const updated = service.update(customer.id, {
+      fullName: customer.fullName,
+      email: customer.email,
+      phoneNumber: customer.phoneNumber,
+      groupId: customer.groupId ?? null,
+      status: customer.status,
+      isActive: customer.isActive,
+      addresses: [
+        { label: 'New Home', addressType: 'home', street: 'New St', city: 'New City', postalCode: '00000', country: 'Iran', isDefault: true }
+      ]
+    });
+    const preserved = service.getById(customer.id);
+    expect(preserved?.addresses.length).toBe(1);
+    expect(preserved?.addresses[0].label).toBe('New Home');
+  });
+
   it('returns undefined for unknown customer id', () => {
     expect(service.getById('unknown-id')).toBeUndefined();
   });

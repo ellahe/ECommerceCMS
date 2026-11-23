@@ -23,7 +23,7 @@ Defined in `cms/src/app/navigation/admin-menu.config.ts`. The menu is built from
 | Products | LucidePackage | Product List (`product-list`), Add Product (`add-product`), Categories (`categories`), Brands (`brands`), Attributes (`attributes`), Variants (`variants`), Product Reviews (`reviews`) |
 | Orders | LucideClipboardList | All Orders (`all`), Pending Orders (`pending`), Completed Orders (`completed`), Cancelled Orders (`cancelled`), Returns & Refunds (`returns`) |
 | Inventory | LucideWarehouse | Product Stock (`stock`), Stock In (`stock-in`), Stock Out (`stock-out`), Stock History (`history`) |
-| Customers | LucideUsers | Customer List (`list`), Customer Groups (`groups`), Customer Addresses (`addresses`) |
+| Customers | LucideUsers | Customer List (`list`), Customer Groups (`groups`) |
 | Discounts & Campaigns | LucideBadgePercent | Coupons (`coupons`), Product Discounts (`products`), Sales Campaigns (`campaigns`) |
 | Payments | LucideCreditCard | Transactions (`transactions`), Successful Payments (`successful`), Failed Payments (`failed`) |
 | Shipping | LucideTruck | Shipping Methods (`methods`), Shipments (`shipments`), Order Tracking (`tracking`) |
@@ -78,7 +78,6 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/customers/create` | `cms/src/app/customers/customer-form-page.ts` (`CustomerFormPage`) | Customers.Create | Complete |
 | `/customers/:id/edit` | `cms/src/app/customers/customer-form-page.ts` (`CustomerFormPage`) | Customers.Edit | Complete |
 | `/customers/groups` | `cms/src/app/customers/customer-groups-page.ts` (`CustomerGroupsPage`) | Customers.View | Complete |
-| `/customers/addresses` | `cms/src/app/customers/customer-addresses-page.ts` (`CustomerAddressesPage`) | Customers.View | Complete |
 
 **Route resolution notes:**
 - Section items without their own page (e.g. Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
@@ -119,7 +118,7 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Customers list | Complete | `CustomerListPage` at `/customers/list` |
 | Customers form | Complete | `CustomerFormPage` at `/customers/create` and `/customers/:id/edit` |
 | Customer groups | Complete | `CustomerGroupsPage` at `/customers/groups` |
-| Customer addresses | Complete | `CustomerAddressesPage` at `/customers/addresses` |
+| Customer addresses | Complete | Managed inline in `CustomerFormPage` at `/customers/create` and `/customers/:id/edit`; separate addresses page removed |
 | Product Reviews | Not Implemented | Menu item only; no page |
 | Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 

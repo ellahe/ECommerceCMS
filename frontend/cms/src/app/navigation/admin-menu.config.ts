@@ -162,8 +162,7 @@ const baseAdminMenu: AdminMenuItem[] = [
   ]),
   section('customers', 'customers', LucideUsers, [
     leaf('customerList', 'list', LucideUserRound),
-    leaf('customerGroups', 'groups', LucideUsersRound),
-    leaf('customerAddresses', 'addresses', LucideMapPin)
+    leaf('customerGroups', 'groups', LucideUsersRound)
   ]),
   section('discountsCampaigns', 'discounts', LucideBadgePercent, [
     leaf('coupons', 'coupons', LucideTicketPercent),
@@ -210,7 +209,7 @@ const requiredPermissionById: Record<string, string> = {
   productList: 'Products.View', addProduct: 'Products.Create', categories: 'Categories.View', brands: 'Brands.View', attributes: 'Attributes.View', variants: 'Variants.View', productReviews: 'Products.View',
   allOrders: 'Orders.View', pendingOrders: 'Orders.View', completedOrders: 'Orders.View', cancelledOrders: 'Orders.View', returnsRefunds: 'Orders.View',
   productStock: 'Inventory.View', stockIn: 'Inventory.View', stockOut: 'Inventory.View', stockHistory: 'Inventory.View',
-  customerList: 'Customers.View', customerGroups: 'Customers.View', customerAddresses: 'Customers.View',
+  customerList: 'Customers.View', customerGroups: 'Customers.View',
   coupons: 'Discounts.View', productDiscounts: 'Discounts.View', salesCampaigns: 'Discounts.View',
   transactions: 'Payments.View', successfulPayments: 'Payments.View', failedPayments: 'Payments.View',
   shippingMethods: 'Shipping.View', shipments: 'Shipping.View', orderTracking: 'Shipping.View',
@@ -230,8 +229,7 @@ const routePathById: Record<string, string> = {
   cancelledOrders: '/orders/cancelled',
   returnsRefunds: '/orders/returns',
   customerList: '/customers/list',
-  customerGroups: '/customers/groups',
-  customerAddresses: '/customers/addresses'
+  customerGroups: '/customers/groups'
 };
 
 const addAccessMetadata = (item: AdminMenuItem): AdminMenuItem => ({

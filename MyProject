@@ -1,0 +1,24 @@
+warning: in the working copy of 'frontend/cms/docs/TODO.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/cms/src/app/access-control/users/pages/users-list-page.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/cms/src/app/app.routes.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/cms/src/app/brands/brand-list-page.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/cms/src/app/categories/category-list-page.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/cms/src/app/orders/orders-list-page.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/cms/src/app/products/product-list-page.css', LF will be replaced by CRLF the next time Git touches it
+ frontend/cms/docs/DEVELOPMENT_LOG.md               |  42 [32m++++[m
+ frontend/cms/docs/PROJECT_GUIDE.md                 |  42 [32m+++[m[31m-[m
+ frontend/cms/docs/TODO.md                          |  30 [32m+++[m
+ .../access-control/users/pages/users-list-page.css |  34 [32m+[m[31m--[m
+ .../users/pages/users-list-page.html               |  56 [32m++[m[31m---[m
+ frontend/cms/src/app/app.routes.ts                 |  57 [32m+++[m[31m--[m
+ frontend/cms/src/app/brands/brand-list-page.css    |  34 [32m+[m[31m--[m
+ frontend/cms/src/app/brands/brand-list-page.html   |  50 [32m++[m[31m--[m
+ .../cms/src/app/categories/category-list-page.css  |  30 [32m+[m[31m--[m
+ .../cms/src/app/categories/category-list-page.html |  44 [32m++[m[31m--[m
+ .../cms/src/app/navigation/admin-menu.config.ts    |   5 [32m+[m[31m-[m
+ frontend/cms/src/app/orders/orders-list-page.css   |  73 [32m++[m[31m----[m
+ frontend/cms/src/app/orders/orders-list-page.html  |  50 [32m++[m[31m--[m
+ .../cms/src/app/products/product-list-page.css     |  40 [32m+[m[31m---[m
+ .../cms/src/app/products/product-list-page.html    |  56 [32m++[m[31m---[m
+ frontend/cms/src/styles.css                        | 261 [32m+++++++++++++++++++++[m
+ 16 files changed, 564 insertions(+), 340 deletions(-)

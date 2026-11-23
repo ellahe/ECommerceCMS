@@ -228,7 +228,10 @@ const routePathById: Record<string, string> = {
   pendingOrders: '/orders/pending',
   completedOrders: '/orders/completed',
   cancelledOrders: '/orders/cancelled',
-  returnsRefunds: '/orders/returns'
+  returnsRefunds: '/orders/returns',
+  customerList: '/customers/list',
+  customerGroups: '/customers/groups',
+  customerAddresses: '/customers/addresses'
 };
 
 const addAccessMetadata = (item: AdminMenuItem): AdminMenuItem => ({

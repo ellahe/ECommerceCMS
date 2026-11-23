@@ -1,5 +1,13 @@
 # Development Log
 
+## 2026-11-23 - Customers Module Routing
+- Configured Customers routes in `app.routes.ts` following the existing standalone Angular architecture and lazy-loading pattern (matching Users/Roles/Orders).
+- Added routes: `/customers/list` (CustomerListPage, `Customers.View`), `/customers/create` (CustomerFormPage, `Customers.Create`), `/customers/:id/edit` (CustomerFormPage, `Customers.Edit`), `/customers/groups` (CustomerGroupsPage, `Customers.View`), `/customers/addresses` (CustomerAddressesPage, `Customers.View`).
+- All customer pages are lazy-loaded via `loadComponent()` with `permissionGuard` and `data.permission` for authorization, consistent with other modules.
+- Added customer route paths to `routePathById` in `admin-menu.config.ts` (`customerList`, `customerGroups`, `customerAddresses`) so sidebar navigation links resolve correctly.
+- Existing `requiredPermissionById` entries for customer pages (`Customers.View`) were already present; no new permissions needed for menu items.
+- Verified with `npx tsc --noEmit` (clean) and `ng build` (succeeded, initial bundle 956.79 kB under 1 MB error budget).
+
 ## 2026-11-02 - Inventory Stock Overview
 - Added a standalone, lazy-loaded Stock Overview page at `/inventory/stock` using the existing ProductsService and mock product inventory.
 - Added localized English, Persian, and German summary cards, search, category/status filters, responsive table, and empty states.

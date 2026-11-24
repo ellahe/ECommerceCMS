@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { LucideCheck, LucideChevronDown, LucideMinus, LucidePlus, LucideTag, LucideTrash2 } from '@lucide/angular';
+import { LucideCheck, LucideChevronDown, LucideTag } from '@lucide/angular';
 import { AdminLanguageService } from '../admin-language.service';
 import { NotificationService } from '../access-control/services/notification.service';
 import { DISCOUNTS_COPY, type DiscountsCopyKey } from './discounts.copy';
@@ -32,7 +32,7 @@ interface DiscountFormControls {
 @Component({
   selector: 'app-discount-form-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, LucideCheck, LucideChevronDown, LucideMinus, LucidePlus, LucideTag, LucideTrash2],
+  imports: [ReactiveFormsModule, RouterLink, LucideChevronDown, LucideTag],
   templateUrl: './discount-form-page.html',
   styleUrl: './discount-form-page.css'
 })

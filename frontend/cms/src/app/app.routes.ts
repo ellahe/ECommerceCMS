@@ -18,6 +18,7 @@ import { CustomerFormPage } from './customers/customer-form-page';
 import { CustomerGroupsPage } from './customers/customer-groups-page';
 import { DiscountListPage } from './discounts/discount-list-page';
 import { DiscountFormPage } from './discounts/discount-form-page';
+import { PaymentListPage } from './payments/payment-list-page';
 import { CampaignListPage } from './campaigns/campaign-list-page';
 import { CampaignFormPage } from './campaigns/campaign-form-page';
 import { permissionGuard } from './access-control/guards/permission.guard';
@@ -66,6 +67,9 @@ export const routes: Routes = [
 	{ path: 'discounts/campaigns', loadComponent: () => import('./campaigns/campaign-list-page').then(m => m.CampaignListPage), canActivate: [permissionGuard], data: { permission: 'Discounts.View' } },
 	{ path: 'discounts/campaigns/create', loadComponent: () => import('./campaigns/campaign-form-page').then(m => m.CampaignFormPage), canActivate: [permissionGuard], data: { permission: 'Discounts.Create' } },
 	{ path: 'discounts/campaigns/:id/edit', loadComponent: () => import('./campaigns/campaign-form-page').then(m => m.CampaignFormPage), canActivate: [permissionGuard], data: { permission: 'Discounts.Edit' } },
+	{ path: 'payments/transactions', loadComponent: () => import('./payments/payment-list-page').then(m => m.PaymentListPage), canActivate: [permissionGuard], data: { permission: 'Payments.View', paymentStatus: 'all' } },
+	{ path: 'payments/successful', loadComponent: () => import('./payments/payment-list-page').then(m => m.PaymentListPage), canActivate: [permissionGuard], data: { permission: 'Payments.View', paymentStatus: 'paid' } },
+	{ path: 'payments/failed', loadComponent: () => import('./payments/payment-list-page').then(m => m.PaymentListPage), canActivate: [permissionGuard], data: { permission: 'Payments.View', paymentStatus: 'failed' } },
 	{ path: 'products/categories/add', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Create' } },
 	{ path: 'products/categories/:id/edit', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Edit' } },
 	{ path: 'products/brands/add', component: BrandFormPage, canActivate: [permissionGuard], data: { permission: 'Brands.Create' } },

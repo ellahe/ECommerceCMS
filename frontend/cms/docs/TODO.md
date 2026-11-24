@@ -141,3 +141,14 @@
 - [x] Fix campaigns.copy.ts (add status, createdAt keys; fix corrupted fa translation line; add scopeFilter key)
 - [x] Fix campaign list page styling to match CMS design system (CSS rewrite matching Orders pattern)
 - [x] Fix campaign list page template copy keys (aria-hidden breadcrumb separator, status/isActive key, createdAt/name key, scopeLabel→scopeFilter key)
+
+## Payments Module
+- [x] Add Payment, PaymentDraft models, PaymentStatus, PaymentMethod, PaymentGateway types to payment.models.ts
+- [x] Add PaymentsService with signal-based CRUD (getById, create, update, delete, setStatus) plus computed successfulPayments/failedPayments/pendingPayments
+- [x] Add mock data: payment-mock-data.ts with MOCK_TRANSACTIONS (10 records covering paid/pending/failed/refunded, multiple gateways/methods/currencies)
+- [x] Add PaymentListPage (search, status/method/gateway filters, pagination, empty state, transaction details dialog, confirm-delete)
+- [x] Add routes (/payments/transactions, /payments/successful, /payments/failed) with route-data paymentStatus pre-filter, guarded by Payments.View permission
+- [x] Add localized copy keys (en/fa/de) in payments.copy.ts
+- [x] Add routePath entries in admin-menu.config.ts for transactions/successfulPayments/failedPayments (reusing existing Payments.View permission and menu labels)
+- [x] Follow CMS design system CSS (same tokens/patterns as Orders/Discounts list pages)
+- [x] Verify: `npx tsc --noEmit` clean, `ng build` succeeds under 1 MB budget, `ng test --watch=false` passes

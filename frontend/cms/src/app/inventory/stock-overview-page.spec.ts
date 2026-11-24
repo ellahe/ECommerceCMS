@@ -100,14 +100,14 @@ describe('StockOverviewPage', () => {
     const initialCount = categoriesService.categories().length;
     expect(page.categories()).toHaveLength(initialCount);
 
-    const draft: CategoryDraft = { name: { en: 'Test Category', fa: 'دسته‌بندی تست', de: 'Testkategorie' } };
+    const draft: CategoryDraft = { name: { en: 'Test Category', fa: 'دسته‌بندی تست', de: 'Testkategorie', ar: 'تصنيف تجريبي' } };
     const created = categoriesService.create(draft);
     fixture.detectChanges();
 
     expect(page.categories()).toHaveLength(initialCount + 1);
     expect(page.categoryName(created.id)).toBe('Test Category');
 
-    categoriesService.update(created.id, { name: { en: 'Updated Category', fa: 'دسته‌بندی به‌روزرسانی', de: 'Aktualisiert' } });
+    categoriesService.update(created.id, { name: { en: 'Updated Category', fa: 'دسته‌بندی به‌روزرسانی', de: 'Aktualisiert', ar: 'تصنيف محدث' } });
     fixture.detectChanges();
 
     expect(page.categoryName(created.id)).toBe('Updated Category');

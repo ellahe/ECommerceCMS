@@ -162,7 +162,7 @@ export class VariantFormPage {
   }
 
   protected formatPrice(value: number | null): string {
-    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
+    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
     return value === null || !Number.isFinite(value) ? '' : new Intl.NumberFormat(locale).format(value);
   }
 

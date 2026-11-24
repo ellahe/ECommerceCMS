@@ -77,7 +77,7 @@ export class CampaignListPage {
   }
 
   protected formatDate(value: string): string {
-    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
+    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
     return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(value));
   }
 

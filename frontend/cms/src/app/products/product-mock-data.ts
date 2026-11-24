@@ -1,73 +1,73 @@
 import { Brand, Category, Product, Warehouse, Attribute, Variant } from './product.models';
 
 export const PRODUCT_CATEGORIES: Category[] = [
-  { id: 'electronics', name: { en: 'Mobile & accessories', fa: 'موبایل و لوازم جانبی', de: 'Mobilgeräte & Zubehör' } },
-  { id: 'home', name: { en: 'Home & kitchen', fa: 'خانه و آشپزخانه', de: 'Wohnen & Küche' } },
-  { id: 'fashion', name: { en: 'Clothing & accessories', fa: 'پوشاک و اکسسوری', de: 'Mode & Accessoires' } },
-  { id: 'beauty', name: { en: 'Beauty & health', fa: 'زیبایی و سلامت', de: 'Beauty & Gesundheit' } },
-  { id: 'books', name: { en: 'Books & stationery', fa: 'کتاب و نوشت‌افزار', de: 'Bücher & Schreibwaren' } }
+  { id: 'electronics', name: { en: 'Mobile & accessories', fa: 'موبایل و لوازم جانبی', de: 'Mobilgeräte & Zubehör', ar: 'الهواتف المحمولة وملحقاتها' } },
+  { id: 'home', name: { en: 'Home & kitchen', fa: 'خانه و آشپزخانه', de: 'Wohnen & Küche', ar: 'المنزل والمطبخ' } },
+  { id: 'fashion', name: { en: 'Clothing & accessories', fa: 'پوشاک و اکسسوری', de: 'Mode & Accessoires', ar: 'الملابس والإكسسوارات' } },
+  { id: 'beauty', name: { en: 'Beauty & health', fa: 'زیبایی و سلامت', de: 'Beauty & Gesundheit', ar: 'الجمال والصحة' } },
+  { id: 'books', name: { en: 'Books & stationery', fa: 'کتاب و scrittuario', de: 'Bücher & Schreibwaren', ar: 'الكتب واللوازم المكتبية' } }
 ];
 
 export const PRODUCT_BRANDS: Brand[] = [
-  { id: 'nava', name: { en: 'Nava', fa: 'ناوا', de: 'Nava' }, description: { en: 'Consumer electronics and accessories brand', fa: 'برند Ilکترونیک مدرن و لوازم جانبی', de: 'Marke für Unterhaltungselektronik und Zubehör' }, logoUrl: '', isActive: true },
-  { id: 'mehr', name: { en: 'Mehr', fa: 'مهر', de: 'Mehr' }, description: { en: 'Home appliances and lighting brand', fa: 'برند أدوات خانگی و چراغ', de: 'Marke für Haushaltsgeräte und Beleuchtung' }, logoUrl: '', isActive: true },
-  { id: 'dorsa', name: { en: 'Dorsa', fa: 'درسا', de: 'Dorsa' }, description: { en: 'Fashion and accessories brand', fa: 'برند پوشاک و اکسسوری', de: 'Modemarke und Accessoires' }, logoUrl: '', isActive: true },
-  { id: 'other', name: { en: 'Other brands', fa: 'سایر برندها', de: 'Weitere Marken' }, description: { en: 'Miscellaneous brands', fa: 'برندهای متنوع', de: 'Verschiedene Marken' }, logoUrl: '', isActive: false }
+  { id: 'nava', name: { en: 'Nava', fa: 'ناوا', de: 'Nava', ar: 'ناوا' }, description: { en: 'Consumer electronics and accessories brand', fa: 'برند Ilکترونیک مدرن و لوازم جانبی', de: 'Marke für Unterhaltungselektronik und Zubehör', ar: 'علامة تجارية للإلكترونيات الاستهلاكية وملحقاتها' }, logoUrl: '', isActive: true },
+  { id: 'mehr', name: { en: 'Mehr', fa: 'مهر', de: 'Mehr', ar: 'مهر' }, description: { en: 'Home appliances and lighting brand', fa: 'برند أدوات خانگی و چراغ', de: 'Marke für Haushaltsgeräte und Beleuchtung', ar: 'علامة تجارية للأجهزة المنزلية والإضاءة' }, logoUrl: '', isActive: true },
+  { id: 'dorsa', name: { en: 'Dorsa', fa: 'درسا', de: 'Dorsa', ar: 'درسا' }, description: { en: 'Fashion and accessories brand', fa: 'برند پوشاک و اکسسوری', de: 'Modemarke und Accessoires', ar: 'علامة تجارية للأزياء والإكسسوارات' }, logoUrl: '', isActive: true },
+  { id: 'other', name: { en: 'Other brands', fa: 'سایر برندها', de: 'Weitere Marken', ar: 'علامات تجارية أخرى' }, description: { en: 'Miscellaneous brands', fa: 'برندهای متنوع', de: 'Verschiedene Marken', ar: 'علامات تجارية متنوعة' }, logoUrl: '', isActive: false }
 ];
 
 export const PRODUCT_WAREHOUSES: Warehouse[] = [
-  { id: 'tehran', name: { en: 'Tehran central warehouse', fa: 'انبار مرکزی تهران', de: 'Zentrallager Teheran' } },
-  { id: 'karaj', name: { en: 'Karaj warehouse', fa: 'انبار کرج', de: 'Lager Karadsch' } },
-  { id: 'tabriz', name: { en: 'Tabriz warehouse', fa: 'انبار تبریز', de: 'Lager Täbris' } }
+  { id: 'tehran', name: { en: 'Tehran central warehouse', fa: 'انبار مرکزی تهران', de: 'Zentrallager Teheran', ar: 'المستودع المركزي في طهران' } },
+  { id: 'karaj', name: { en: 'Karaj warehouse', fa: 'انبار کرج', de: 'Lager Karadsch', ar: 'مستودع كرج' } },
+  { id: 'tabriz', name: { en: 'Tabriz warehouse', fa: 'انبار تبریز', de: 'Lager Täbris', ar: 'مستودع تبريز' } }
 ];
 
 export const PRODUCT_ATTRIBUTES: Attribute[] = [
   {
     id: 'color',
-    name: { en: 'Color', fa: 'رنگ', de: 'Farbe' },
+    name: { en: 'Color', fa: 'رنگ', de: 'Farbe', ar: 'اللون' },
     type: 'select',
     values: [
-      { id: 'color-red', value: { en: 'Red', fa: 'قرمز', de: 'Rot' } },
-      { id: 'color-blue', value: { en: 'Blue', fa: 'آبی', de: 'Blau' } },
-      { id: 'color-black', value: { en: 'Black', fa: 'سیاه', de: 'Schwarz' } },
-      { id: 'color-white', value: { en: 'White', fa: 'سفید', de: 'Weiß' } }
+      { id: 'color-red', value: { en: 'Red', fa: 'قرمز', de: 'Rot', ar: 'أحمر' } },
+      { id: 'color-blue', value: { en: 'Blue', fa: 'آبی', de: 'Blau', ar: 'أزرق' } },
+      { id: 'color-black', value: { en: 'Black', fa: 'سیاه', de: 'Schwarz', ar: 'أسود' } },
+      { id: 'color-white', value: { en: 'White', fa: 'سفید', de: 'Weiß', ar: 'أبيض' } }
     ],
     isActive: true
   },
   {
     id: 'size',
-    name: { en: 'Size', fa: 'اندازه', de: 'Größe' },
+    name: { en: 'Size', fa: 'اندازه', de: 'Größe', ar: 'الحجم' },
     type: 'select',
     values: [
-      { id: 'size-s', value: { en: 'Small', fa: 'کوچک', de: 'Klein' } },
-      { id: 'size-m', value: { en: 'Medium', fa: 'متوسط', de: 'Mittel' } },
-      { id: 'size-l', value: { en: 'Large', fa: 'بزرگ', de: 'Groß' } },
-      { id: 'size-xl', value: { en: 'Extra Large', fa: 'بزرگ‌المثل', de: 'Extra groß' } }
+      { id: 'size-s', value: { en: 'Small', fa: 'کوچک', de: 'Klein', ar: 'صغير' } },
+      { id: 'size-m', value: { en: 'Medium', fa: 'متوسط', de: 'Mittel', ar: 'متوسط' } },
+      { id: 'size-l', value: { en: 'Large', fa: 'بزرگ', de: 'Groß', ar: 'كبير' } },
+      { id: 'size-xl', value: { en: 'Extra Large', fa: 'بزرگ‌المثل', de: 'Extra groß', ar: 'كبير جداً' } }
     ],
     isActive: true
   },
   {
     id: 'material',
-    name: { en: 'Material', fa: 'ماده', de: 'Material' },
+    name: { en: 'Material', fa: 'ماده', de: 'Material', ar: 'المادة' },
     type: 'multi-select',
     values: [
-      { id: 'material-cotton', value: { en: 'Cotton', fa: 'پامبو', de: 'Baumwolle' } },
-      { id: 'material-polyester', value: { en: 'Polyester', fa: 'پلیستر', de: 'Polyester' } },
-      { id: 'material-wool', value: { en: 'Wool', fa: 'صوف', de: 'Wolle' } },
-      { id: 'material-leather', value: { en: 'Leather', fa: 'چرم', de: 'Leder' } }
+      { id: 'material-cotton', value: { en: 'Cotton', fa: 'پامبو', de: 'Baumwolle', ar: 'قطن' } },
+      { id: 'material-polyester', value: { en: 'Polyester', fa: 'پلیستر', de: 'Polyester', ar: 'بوليستر' } },
+      { id: 'material-wool', value: { en: 'Wool', fa: 'صوف', de: 'Wolle', ar: 'صوف' } },
+      { id: 'material-leather', value: { en: 'Leather', fa: 'چرم', de: 'Leder', ar: 'جلد' } }
     ],
     isActive: true
   },
   {
     id: 'warranty',
-    name: { en: 'Warranty (months)', fa: 'گارانتی (ماه)', de: 'Garantie (Monate)' },
+    name: { en: 'Warranty (months)', fa: 'گارانتی (ماه)', de: 'Garantie (Monate)', ar: 'الضمان (أشهر)' },
     type: 'text',
     values: [],
     isActive: true
   },
   {
     id: 'discontinued',
-    name: { en: 'Discontinued', fa: 'توقف‌شده', de: 'Eingestellt' },
+    name: { en: 'Discontinued', fa: 'توقف‌شده', de: 'Eingestellt', ar: 'متوقف' },
     type: 'text',
     values: [],
     isActive: false

@@ -8,14 +8,14 @@ This is the frontend admin CMS for an e-commerce platform. It is an Angular 21 s
 - **Source root:** `cms/src/app/`
 - **Test runner:** Vitest (`ng test`)
 - **Build:** `ng build`
-- **Languages:** en, fa (Persian, RTL), de
+- **Languages:** en, fa (Persian, RTL), de, ar (Arabic, RTL)
 - **Default language:** en
 
 ---
 
 ## 1. Sidebar Menus and Submenus
 
-Defined in `cms/src/app/navigation/admin-menu.config.ts`. The menu is built from `baseAdminMenu` sections and leaves, then enriched with `routePath` and `requiredPermission` via `addAccessPermission()`. Each item has localized labels (`en`/`fa`/`de`) and a Lucide icon.
+Defined in `cms/src/app/navigation/admin-menu.config.ts`. The menu is built from `baseAdminMenu` sections and leaves, then enriched with `routePath` and `requiredPermission` via `addAccessPermission()`. Each item has localized labels (`en`/`fa`/`de`/`ar`) and a Lucide icon.
 
 | Section | Icon | Submenus (path) |
 |---------|------|-----------------|
@@ -289,7 +289,7 @@ The sidebar uses a CSS Grid two-column layout in `app.css`:
 ### Services
 | File | Responsibility |
 |------|----------------|
-| `cms/src/app/admin-language.service.ts` | Language (`en`/`fa`/`de`), direction (`ltr`/`rtl`), shell copy text |
+| `cms/src/app/admin-language.service.ts` | Language (`en`/`fa`/`de`/`ar`), direction (`ltr`/`rtl`), shell copy text |
 | `cms/src/app/products/products.service.ts` | Product CRUD + signal state (`MOCK_PRODUCTS`) |
 | `cms/src/app/orders/orders.service.ts` | Order CRUD + signal state (`MOCK_ORDERS`) |
 | `cms/src/app/access-control/services/users.service.ts` | User CRUD + computed users from records + roles |
@@ -326,7 +326,7 @@ The sidebar uses a CSS Grid two-column layout in `app.css`:
 ### Copy / Localization
 | File | Key Type |
 |------|----------|
-| `cms/src/app/admin-language.service.ts` | `ShellCopyKey` (shell UI) |
+| `cms/src/app/admin-language.service.ts` | `ShellCopyKey` (shell UI; includes `ar:` block + `arabicOption`) |
 | `cms/src/app/inventory/inventory-overview.copy.ts` | `InventoryCopyKey` |
 | `cms/src/app/orders/orders-page.copy.ts` | `OrdersCopyKey` |
 | `cms/src/app/products/product-list.copy.ts` | `ProductListCopyKey` |
@@ -468,8 +468,8 @@ StockInService ───┘  (record() increases product.inventory.quantity)
 
 ### Language service
 `cms/src/app/admin-language.service.ts`:
-- `language = signal<AdminLanguage>('en')` — `AdminLanguage = 'en' | 'fa' | 'de'`
-- `direction = computed(() => this.language() === 'fa' ? 'rtl' : 'ltr')`
+- `language = signal<AdminLanguage>('en')` — `AdminLanguage = 'en' | 'fa' | 'de' | 'ar'`
+- `direction = computed(() => this.language() === 'fa' || this.language() === 'ar' ? 'rtl' : 'ltr')`
 - `text(key)` returns the localized string for the current language
 - `setLanguage(event)` reads a `<select>` value and updates the signal
 
@@ -480,12 +480,13 @@ const english = { ... } satisfies Record<string, string>;
 export type XxxCopyKey = keyof typeof english;
 const persian: Record<XxxCopyKey, string> = { ... };
 const german: Record<XxxCopyKey, string> = { ... };
-export const XXX_COPY: Record<AdminLanguage, Record<XxxCopyKey, string>> = { en: english, fa: persian, de: german };
+const arabic: Record<XxxCopyKey, string> = { ... };
+export const XXX_COPY: Record<AdminLanguage, Record<XxxCopyKey, string>> = { en: english, fa: persian, de: german, ar: arabic };
 export function xxxText(language, key) { return XXX_COPY[language][key]; }
 ```
 
 Copy files:
-- Shell UI: `admin-language.service.ts` (`ShellCopyKey`)
+- Shell UI: `admin-language.service.ts` (`ShellCopyKey`) — includes `ar:` block + `arabicOption` ShellCopyKey
 - Inventory: `inventory/inventory-overview.copy.ts` (`InventoryCopyKey`)
 - Orders: `orders/orders-page.copy.ts` (`OrdersCopyKey`)
 - Products: `products/product-list.copy.ts`, `products/product-page.copy.ts`
@@ -505,13 +506,13 @@ Copy files:
 
 ### RTL
 - Every page template binds `[attr.dir]="i18n.direction()"`.
-- Persian (`fa`) switches the whole page to `dir="rtl"`; numeric inputs use `dir="ltr"`.
-- Number formatting: `en-US`, `fa-IR`, `de-DE` via `Intl.NumberFormat`.
-- Date formatting: `en-US`, `fa-IR`, `de-DE` via `Intl.DateTimeFormat`.
+- Persian (`fa`) and Arabic (`ar`) switch the whole page to `dir="rtl"`; numeric inputs use `dir="ltr"`.
+- Number formatting: `en-US`, `fa-IR`, `de-DE`, `ar-SA` via `Intl.NumberFormat`.
+- Date formatting: `en-US`, `fa-IR`, `de-DE`, `ar-SA` via `Intl.DateTimeFormat`.
 - The admin sidebar computes `isRtl` from the language input.
 
 ### Access control permission labels
-`access-control.copy.ts` provides `localizedPermissionLabel()` and `localizedRoleName()`/`localizedRoleDescription()` for displaying permissions and roles in the user's language, with German using `Module: Action` order and others using `Action Module`.
+`access-control.copy.ts` provides `localizedPermissionLabel()` and `localizedRoleName()`/`localizedRoleDescription()` for displaying permissions and roles in the user's language, with German using `Module: Action` order and others (including Arabic) using `Action Module`.
 
 ---
 

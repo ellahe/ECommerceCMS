@@ -1,5 +1,20 @@
 # Development Log
 
+## 2026-11-24 - Arabic (ar) Language Support (RTL)
+- Added `ar` as the fourth supported language alongside `en` (LTR), `fa` (RTL), `de` (LTR).
+- `AdminLanguage` type in `admin-menu.config.ts`: `'en' | 'fa' | 'de' | 'ar'`.
+- `AdminLanguageService`: `direction()` returns `'rtl'` for `fa` or `ar`; `shellCopy` gained an `ar:` block (~38 keys); added `arabicOption` ShellCopyKey; Arabic option added to `app.html` language selector.
+- RTL detection fixed in `admin-sidebar.ts` and `permission-module-card.html` to check `fa || ar`.
+- Arabic translations added to all 13 `*.copy.ts` files (shell + all feature modules).
+- Menu labels: 56 entries updated with `ar:` translations in `admin-menu.config.ts`.
+- Locale maps (~22 occurrences across 14 files) updated to `{ en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }`.
+- Hardcoded currency text in `order-form-page.html` localized via `text()` calls; `currencyUsd`/`currencyEur` keys added to `orders-page.copy.ts` for all 4 languages.
+- Mock data Arabic translations: `roles.mock.ts` (8 roles), `product-mock-data.ts` (categories, brands, warehouses, attributes, values), `customer-groups.mock.ts` (3 groups).
+- Form/service files fixed: `customer-groups.service.ts`, `attribute-form-page.ts` (AdminLanguage import, `updateValueLanguage` lang param), `brand-form-page.ts`, `category-form-page.ts`.
+- All spec files for attributes, brands, categories, inventory, products updated with `ar:` entries in test drafts.
+- Vazirmatn font import added to `styles.css` via Google Fonts.
+- Verified with `npx tsc --noEmit` (clean), `ng test --watch=false` (289 passed, 1 pre-existing failure in app.spec.ts unrelated), `ng build` (succeeded, 1.05 MB under 1.2 MB error budget; angular.json `maximumError` bumped from 1MB to 1.2MB to accommodate the 4th language).
+
 ## 2026-11-24 - Payments Module
 - Created `cms/src/app/payments/` feature folder with: `payment.models.ts`, `payment-mock-data.ts`, `payments.service.ts`, `payments.copy.ts`, `payment-list-page.*` (ts/html/css).
 - Models: `Payment`, `PaymentDraft`, `PaymentStatus` ('pending'|'paid'|'failed'|'refunded'|'cancelled'), `PaymentMethod` ('credit-card'|'debit-card'|'bank-transfer'|'wallet'|'cash-on-delivery'), `PaymentGateway` ('zarinpal'|'idpay'|'paypal'|'stripe'|'sadad'|'sample-gateway').

@@ -108,7 +108,7 @@ describe('AttributeListPage', () => {
     expect(page.attributes()).toHaveLength(initialCount);
 
     const draft: AttributeDraft = {
-      name: { en: 'React Attribute', fa: 'ویژگی ری‌اکت', de: 'React-Attribut' },
+      name: { en: 'React Attribute', fa: 'ویژگی ری‌اکت', de: 'React-Attribut', ar: 'سمة React' },
       type: 'text' as AttributeType,
       values: [],
       isActive: true
@@ -122,7 +122,7 @@ describe('AttributeListPage', () => {
     const nameTexts = Array.from(compiled.querySelectorAll('td strong')).map(el => el.textContent?.trim());
     expect(nameTexts).toContain('React Attribute');
 
-    attributesService.update(created.id, { name: { en: 'Updated React Attribute', fa: 'ویژگی بروزرسانی', de: 'Aktualisiert' }, type: 'text', values: [], isActive: true });
+    attributesService.update(created.id, { name: { en: 'Updated React Attribute', fa: 'ویژگی بروزرسانی', de: 'Aktualisiert', ar: 'سمة React المحدثة' }, type: 'text', values: [], isActive: true });
     fixture.detectChanges();
 
     expect(page.attributes().find(c => c.id === created.id)?.name['en']).toBe('Updated React Attribute');

@@ -7,6 +7,7 @@ type ShellCopyKey =
   | 'englishOption'
   | 'persianOption'
   | 'germanOption'
+  | 'arabicOption'
   | 'adminKicker'
   | 'brandSubtitle'
   | 'storeName'
@@ -45,6 +46,7 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     englishOption: 'English',
     persianOption: 'Persian',
     germanOption: 'German',
+    arabicOption: 'Arabic',
     adminKicker: 'COMMERCE / CMS',
     brandSubtitle: 'COMMERCE CONTROL',
     storeName: 'Simple Studio',
@@ -82,6 +84,7 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     englishOption: 'انگلیسی',
     persianOption: 'فارسی',
     germanOption: 'آلمانی',
+    arabicOption: 'عربية',
     adminKicker: 'فروشگاه / مدیریت',
     brandSubtitle: 'مدیریت فروشگاه',
     storeName: 'مرکز مدیریت فروشگاه',
@@ -119,6 +122,7 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     englishOption: 'Englisch',
     persianOption: 'Persisch',
     germanOption: 'Deutsch',
+    arabicOption: 'Arabisch',
     adminKicker: 'SHOP / CMS',
     brandSubtitle: 'SHOP-VERWALTUNG',
     storeName: 'Shop-Verwaltung',
@@ -149,13 +153,51 @@ const shellCopy: Record<AdminLanguage, Record<ShellCopyKey, string>> = {
     netSales: 'Nettoumsatz',
     activeProducts: 'Aktive Produkte',
     customers: 'Kunden'
+  },
+  ar: {
+    navigation: 'التنقل الرئيسي',
+    home: 'لوحة التحكم في النظام',
+    englishOption: 'الإنجليزية',
+    persianOption: 'الفارسية',
+    germanOption: 'الألمانية',
+    arabicOption: 'العربية',
+    adminKicker: 'التجارة / النظام',
+    brandSubtitle: 'إدارة التجارة',
+    storeName: 'إدارة المتجر',
+    workspaceSubtitle: 'مساحة العمل التجارية',
+    storeManagement: 'إدارة المتجر',
+    administrator: 'المدير',
+    administratorRole: 'مسؤول المتجر',
+    online: 'متصل',
+    language: 'اللغة',
+    mobileMenu: 'فتح التنقل',
+    closeNavigation: 'إغلاق التنقل',
+    collapseSidebar: 'طي الشريط الجانبي',
+    expandSidebar: 'فتح الشريط الجانبي',
+    login: 'الحساب',
+    close: 'إغلاق',
+    accountKicker: 'النظام / الحساب',
+    loginTitle: 'تسجيل الدخول إلى حسابك',
+    loginDescription: 'أدخل تفاصيل حسابك.',
+    email: 'البريد الإلكتروني',
+    emailPlaceholder: 'name@example.com',
+    password: 'كلمة المرور',
+    passwordPlaceholder: 'أدخل كلمة المرور',
+    submitLogin: 'تسجيل الدخول',
+    loginNotConnected: 'سيتم ربط تسجيل الدخول بخدمة في خطوة لاحقة.',
+    dashboardEyebrow: 'نظرة عامة على المتجر',
+    dashboardDescription: 'نظرة واضحة على متجرك في لمحة.',
+    totalOrders: 'إجمالي الطلبات',
+    netSales: 'صافي المبيعات',
+    activeProducts: 'المنتجات النشطة',
+    customers: 'العملاء'
   }
 };
 
 @Injectable({ providedIn: 'root' })
 export class AdminLanguageService {
   readonly language = signal<AdminLanguage>('en');
-  readonly direction = computed(() => this.language() === 'fa' ? 'rtl' : 'ltr');
+  readonly direction = computed(() => this.language() === 'fa' || this.language() === 'ar' ? 'rtl' : 'ltr');
 
   text(key: ShellCopyKey): string {
     return shellCopy[this.language()][key];

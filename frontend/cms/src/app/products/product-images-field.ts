@@ -40,7 +40,7 @@ export class ProductImagesField {
   }
 
   protected formatFileSize(file: File): string {
-    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
+    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
     return Math.round(file.size / 1024).toLocaleString(locale);
   }
 

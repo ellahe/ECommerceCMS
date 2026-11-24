@@ -106,8 +106,8 @@
               <div class="cms-select-wrap">
                 <select id="order-currency" formControlName="currency">
                   <option value="IRR">{{ text('selectCurrency') }}</option>
-                  <option value="USD">{{ i18n.language() === 'fa' ? 'دلار آمریکا' : i18n.language() === 'de' ? 'US-Dollar' : 'US dollar' }}</option>
-                  <option value="EUR">{{ i18n.language() === 'fa' ? 'یورو' : 'Euro' }}</option>
+                  <option value="USD">{{ text('currencyUsd') }}</option>
+                  <option value="EUR">{{ text('currencyEur') }}</option>
                 </select>
                 <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
               </div>

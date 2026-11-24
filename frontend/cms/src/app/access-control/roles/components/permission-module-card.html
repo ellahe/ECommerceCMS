@@ -1,4 +1,4 @@
-<section class="permission-card" [attr.dir]="language() === 'fa' ? 'rtl' : 'ltr'">
+<section class="permission-card" [attr.dir]="language() === 'fa' || language() === 'ar' ? 'rtl' : 'ltr'">
   <header class="module-heading">
     <div><h3>{{ moduleLabel() }}</h3><span>{{ selectedCount() }} / {{ permissions().length }}</span></div>
     <button type="button" (click)="toggleModule()">{{ selectLabel() }}</button>

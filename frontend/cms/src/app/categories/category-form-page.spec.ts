@@ -78,7 +78,7 @@ describe('CategoryFormPage', () => {
 
     const categoriesService = TestBed.inject(CategoriesService);
     const created = categoriesService.create({
-      name: { en: 'Original Name', fa: 'نام اصلی', de: 'Originaler Name' }
+      name: { en: 'Original Name', fa: 'نام اصلی', de: 'Originaler Name', ar: 'الاسم الأصلي' }
     });
 
     const fixture = TestBed.createComponent(CategoryFormPage);

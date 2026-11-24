@@ -152,3 +152,20 @@
 - [x] Add routePath entries in admin-menu.config.ts for transactions/successfulPayments/failedPayments (reusing existing Payments.View permission and menu labels)
 - [x] Follow CMS design system CSS (same tokens/patterns as Orders/Discounts list pages)
 - [x] Verify: `npx tsc --noEmit` clean, `ng build` succeeds under 1 MB budget, `ng test --watch=false` passes
+
+## Localization (Arabic / RTL)
+- [x] Add `ar` as fourth supported language (`AdminLanguage = 'en' | 'fa' | 'de' | 'ar'`)
+- [x] `direction()` returns `'rtl'` for `fa` or `ar`
+- [x] Arabic block (~38 keys) added to `shellCopy` in `admin-language.service.ts` + `arabicOption` ShellCopyKey
+- [x] Arabic option added to language selector in `app.html`
+- [x] RTL detection updated in `admin-sidebar.ts` and `permission-module-card.html` (`fa || ar`)
+- [x] Arabic translations added to all 13 `*.copy.ts` files
+- [x] 56 menu labels updated with `ar:` translations in `admin-menu.config.ts`
+- [x] Locale maps updated across 14 files (`en-US`, `fa-IR`, `de-DE`, `ar-SA`)
+- [x] Currency text localized in `order-form-page.html`; `currencyUsd`/`currencyEur` keys added to `orders-page.copy.ts`
+- [x] Mock data Arabic translations: `roles.mock.ts`, `product-mock-data.ts`, `customer-groups.mock.ts`
+- [x] Form/service files fixed: `customer-groups.service.ts`, `attribute-form-page.ts`, `brand-form-page.ts`, `category-form-page.ts`
+- [x] Spec files updated with `ar:` entries (attributes, brands, categories, inventory, products)
+- [x] Vazirmatn font import added to `styles.css`
+- [x] `angular.json` `maximumError` budget bumped from 1MB to 1.2MB
+- [x] Verify: `npx tsc --noEmit` clean, `ng test --watch=false` (289 passed), `ng build` succeeds (1.05 MB)

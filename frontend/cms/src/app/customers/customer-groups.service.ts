@@ -15,9 +15,9 @@ export class CustomerGroupsService {
     const group: CustomerGroup = {
       id: crypto.randomUUID(),
       name: draft.name.trim(),
-      localizedName: { en: draft.name.trim(), fa: draft.name.trim(), de: draft.name.trim() },
+      localizedName: { en: draft.name.trim(), fa: draft.name.trim(), de: draft.name.trim(), ar: draft.name.trim() },
       description: draft.description?.trim(),
-      localizedDescription: draft.description ? { en: draft.description.trim(), fa: draft.description.trim(), de: draft.description.trim() } : undefined,
+      localizedDescription: draft.description ? { en: draft.description.trim(), fa: draft.description.trim(), de: draft.description.trim(), ar: draft.description.trim() } : undefined,
       discountPercent: draft.discountPercent,
       isActive: draft.isActive
     };
@@ -34,9 +34,9 @@ export class CustomerGroupsService {
       updated = {
         ...group,
         name: draft.name.trim(),
-        localizedName: { en: draft.name.trim(), fa: draft.name.trim(), de: draft.name.trim() },
+        localizedName: { en: draft.name.trim(), fa: draft.name.trim(), de: draft.name.trim(), ar: draft.name.trim() },
         description: draft.description?.trim(),
-        localizedDescription: draft.description ? { en: draft.description.trim(), fa: draft.description.trim(), de: draft.description.trim() } : undefined,
+        localizedDescription: draft.description ? { en: draft.description.trim(), fa: draft.description.trim(), de: draft.description.trim(), ar: draft.description.trim() } : undefined,
         discountPercent: draft.discountPercent,
         isActive: draft.isActive
       };

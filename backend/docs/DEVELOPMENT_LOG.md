@@ -293,3 +293,109 @@ Investigated and resolved all build/restore warnings:
 - `dotnet test ECommerce.slnx --nologo` passes: **132 tests total** (105 unit tests, 27 integration tests), 0 failures.
 - All repository-level warnings (NU1510, CS8629) resolved.
 - NU1900 remains as an environmental issue outside repository control.
+
+---
+
+## 2026-11-24 - Milestone 3: First CQRS Business Use Case (Tenant-Scoped Role Management)
+
+### Overview
+Implemented the first CQRS business use case — Tenant-Scoped Role Management — using the existing Clean Architecture, EF Core, and permission infrastructure. This milestone establishes the CQRS pattern for all future business modules.
+
+### Architectural Decisions (Pre-approved)
+- Custom lightweight dispatchers (no MediatR)
+- Separate `ICommand` / `IQuery<T>` markers
+- `Result<T>` / `Error` with `ProblemDetails` mapping
+- EF Core read models (`AsNoTracking()`) — Dapper deferred to Milestone 4
+- RFC 9457 `ProblemDetails` for API errors
+- Scope: Create/Update/Assign/Remove Permission/Get (Delete deferred)
+
+### Implementation Summary
+
+#### CQRS Infrastructure (`ECommerce.Application.Common`)
+- `Result<T>` / `Result` — discriminated union for success/failure with `Error`
+- `Error` — structured error with Code, Message, optional metadata
+- `ICommand` / `ICommand<TResult>` — command markers
+- `IQuery<TResult>` — query marker
+- `ICommandHandler` / `ICommandHandler<TResult>` — handler interfaces
+- `IQueryHandler<TQuery, TResult>` — query handler interface
+- `CommandDispatcher` / `QueryDispatcher` — lightweight dispatchers using `IServiceProvider`
+
+#### DTOs (`ECommerce.Application.DTOs`)
+- `RoleDto` — read model: Id, TenantId, Name, Description, PermissionCodes
+
+#### Commands (`ECommerce.Application.Commands.Roles`)
+- `CreateRoleCommand` — Name, Description, PermissionCodes → returns RoleId (Guid)
+- `UpdateRoleCommand` — RoleId, Name, Description
+- `AssignPermissionToRoleCommand` — RoleId, PermissionCode
+- `RemovePermissionFromRoleCommand` — RoleId, PermissionCode
+
+#### Queries (`ECommerce.Application.Queries.Roles`)
+- `GetRoleByIdQuery` — RoleId → returns RoleDto
+- `GetRolesQuery` — Page, PageSize → returns paginated IReadOnlyList<RoleDto>
+
+#### Handler Interfaces (`ECommerce.Application.Handlers.Roles`)
+- `ICreateRoleCommandHandler`, `IUpdateRoleCommandHandler`
+- `IAssignPermissionToRoleCommandHandler`, `IRemovePermissionFromRoleCommandHandler`
+- `IGetRoleByIdQueryHandler`, `IGetRolesQueryHandler`
+
+#### Handler Implementations (`ECommerce.Infrastructure.Handlers.Roles`)
+All 6 handlers using EF Core, `ITenantContext`, `ECommerceDbContext`:
+- Commands validate tenant context, permission existence, role ownership
+- Queries use `AsNoTracking()` with `IgnoreQueryFilters()` for tenant-scoped reads
+- RolePermission join table managed explicitly in handlers
+
+#### Dependency Injection (`ECommerce.Application.DependencyInjection`, `ECommerce.Infrastructure.DependencyInjection`)
+- Dispatchers registered in Application layer
+- Handler implementations registered in Infrastructure layer (separation of concerns)
+
+#### API Endpoints (`ECommerce.API/Program.cs`)
+| Endpoint | Method | Permission | Description |
+|----------|--------|------------|-------------|
+| `/api/roles` | POST | `roles.create` | Create role with permissions |
+| `/api/roles/{roleId}` | GET | `roles.read` | Get role by ID with permissions |
+| `/api/roles` | GET | `roles.read` | Paginated list of tenant roles |
+| `/api/roles/{roleId}` | PUT | `roles.update` | Update role name/description |
+| `/api/roles/{roleId}/permissions` | POST | `roles.assign-permission` | Assign permission to role |
+| `/api/roles/{roleId}/permissions/{permissionCode}` | DELETE | `roles.assign-permission` | Remove permission from role |
+
+- All endpoints use dispatchers and `AuthorizeAsync` with permission codes
+- Error responses mapped to RFC 9457 `ProblemDetails`
+
+#### Authorization
+- Reuses existing `IPermissionService`, `PermissionRequirement`, `PermissionRequirementHandler`, `PermissionService`
+- `PermissionPolicyProvider` generates dynamic policies from permission codes
+- Explicit join entities `MembershipRole` / `RolePermission` for EF Core queries
+
+### Testing
+
+#### Unit Tests (`tests/ECommerce.UnitTests/Handlers/Roles/RoleHandlerTests.cs`)
+13 tests covering all 6 handlers (SQLite file-based, FK enabled):
+- Create: success, permission not found, no tenant context
+- GetById: success, not found
+- GetList: pagination, tenant isolation
+- Update: success, not found
+- Assign Permission: success, conflict (already assigned)
+- Remove Permission: success, not found (not assigned)
+
+#### Integration Tests
+All 27 existing integration tests pass, including:
+- `TenantAuthorizationTests` (16 tests): auth, tenant resolution, cross-tenant isolation
+- `PermissionAuthorizationTests` (11 tests): permission-based auth flows
+- `JwtValidationTests`: JWT startup validation, token validation
+
+### Verification
+- `dotnet build ECommerce.slnx --nologo` succeeds with 0 errors, only environmental NU1900 warnings
+- `dotnet test ECommerce.slnx --nologo` passes: **145 tests total** (118 unit tests, 27 integration tests), 0 failures
+
+### Files Created/Modified
+- `src/ECommerce.Application/Common/Result.cs`, `Error.cs`, `ICommand.cs`, `IQuery.cs`, `ICommandHandler.cs`, `IQueryHandler.cs`, `CommandDispatcher.cs`, `QueryDispatcher.cs`
+- `src/ECommerce.Application/DTOs/RoleDto.cs`
+- `src/ECommerce.Application/Commands/Roles/CreateRoleCommand.cs`, `UpdateRoleCommand.cs`, `AssignPermissionToRoleCommand.cs`, `RemovePermissionFromRoleCommand.cs`
+- `src/ECommerce.Application/Queries/Roles/GetRoleByIdQuery.cs`, `GetRolesQuery.cs`
+- `src/ECommerce.Application/Handlers/Roles/RoleHandlerInterfaces.cs`
+- `src/ECommerce.Infrastructure/Handlers/Roles/CreateRoleCommandHandler.cs`, `UpdateRoleCommandHandler.cs`, `AssignPermissionToRoleCommandHandler.cs`, `RemovePermissionFromRoleCommandHandler.cs`, `GetRoleByIdQueryHandler.cs`, `GetRolesQueryHandler.cs`
+- `src/ECommerce.Application/DependencyInjection.cs`
+- `src/ECommerce.Infrastructure/DependencyInjection.cs`
+- `src/ECommerce.API/Program.cs`
+- `tests/ECommerce.UnitTests/Handlers/Roles/RoleHandlerTests.cs`
+- `docs/TODO.md`, `docs/DEVELOPMENT_LOG.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT_GUIDE.md`

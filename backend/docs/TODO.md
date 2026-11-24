@@ -33,12 +33,12 @@
 
 ## 4. Application Architecture
 
-- [ ] Establish CQRS command and query patterns.
-- [ ] Implement command handlers.
-- [ ] Implement query handlers.
-- [ ] Add request validation.
-- [ ] Define consistent error handling.
-- [ ] Define API response conventions.
+- [x] Establish CQRS command and query patterns.
+- [x] Implement command handlers (Role Management).
+- [x] Implement query handlers (Role Management).
+- [x] Add request validation (in handlers).
+- [x] Define consistent error handling (Result<T>, Error, ProblemDetails).
+- [x] Define API response conventions.
 
 ## 5. Authentication and Authorization
 
@@ -56,6 +56,7 @@
 
 ## 6. Business Modules
 
+- [x] Role Management (CQRS - Create, Read, Update, Assign/Remove Permission)
 - [ ] Products
 - [ ] Product Categories
 - [ ] Product Attributes
@@ -72,3 +73,17 @@
 - [x] Resolve build warnings (NU1510, CS8629).
 - [ ] Review security and tenant isolation.
 - [ ] Prepare deployment configuration.
+
+## 8. Milestone 3 - First CQRS Business Use Case (COMPLETED)
+
+- [x] CQRS Infrastructure: Result<T>, Error, ICommand, IQuery<T>, CommandDispatcher, QueryDispatcher
+- [x] Role Management DTOs: RoleDto
+- [x] Commands: CreateRoleCommand, UpdateRoleCommand, AssignPermissionToRoleCommand, RemovePermissionFromRoleCommand
+- [x] Queries: GetRoleByIdQuery, GetRolesQuery
+- [x] Handler Interfaces: ICreateRoleCommandHandler, IUpdateRoleCommandHandler, IAssignPermissionToRoleCommandHandler, IRemovePermissionFromRoleCommandHandler, IGetRoleByIdQueryHandler, IGetRolesQueryHandler
+- [x] Handler Implementations (Infrastructure layer): All 6 handlers using EF Core, ITenantContext
+- [x] Dependency Injection: Register dispatchers and handler implementations
+- [x] API Endpoints: /api/roles (POST, GET by ID, GET list, PUT, POST permissions, DELETE permissions)
+- [x] Authorization: Permission-based (roles.create, roles.read, roles.update, roles.assign-permission)
+- [x] Unit Tests: All 13 handler tests passing (SQLite in-memory)
+- [x] Integration Tests: All 27 integration tests passing (WebApplicationFactory)

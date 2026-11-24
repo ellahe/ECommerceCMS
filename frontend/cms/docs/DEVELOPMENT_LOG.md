@@ -1,5 +1,16 @@
 # Development Log
 
+## 2026-11-24 - Payments Module
+- Created `cms/src/app/payments/` feature folder with: `payment.models.ts`, `payment-mock-data.ts`, `payments.service.ts`, `payments.copy.ts`, `payment-list-page.*` (ts/html/css).
+- Models: `Payment`, `PaymentDraft`, `PaymentStatus` ('pending'|'paid'|'failed'|'refunded'|'cancelled'), `PaymentMethod` ('credit-card'|'debit-card'|'bank-transfer'|'wallet'|'cash-on-delivery'), `PaymentGateway` ('zarinpal'|'idpay'|'paypal'|'stripe'|'sadad'|'sample-gateway').
+- Mock data: 10 `MOCK_TRANSACTIONS` covering paid, pending, failed, refunded statuses across multiple gateways/methods, referencing existing order/customer IDs.
+- `PaymentsService`: signal-based CRUD (getById, create, update, delete, setStatus) plus computed `successfulPayments`, `failedPayments`, `pendingPayments`.
+- Localization: `payments.copy.ts` with en/fa/de keys for titles, filters, status labels, method/gateway labels, dialog fields, confirm delete.
+- `PaymentListPage`: reused for all three routes. Reads `paymentStatus` from route data to pre-filter (all|paid|failed). Search, status/method/gateway filters, pagination, transaction details dialog, confirm-delete. Follows CMS design system CSS (same tokens/patterns as Orders/Discounts list pages).
+- Routes: `/payments/transactions` (paymentStatus: 'all'), `/payments/successful` (paymentStatus: 'paid'), `/payments/failed` (paymentStatus: 'failed'), all guarded by `Payments.View` permission.
+- Menu config: added routePath entries for `transactions` (`/payments/transactions`), `successfulPayments` (`/payments/successful`), `failedPayments` (`/payments/failed`) in `routePathById`. Existing menu labels and `Payments.View` permission reused — no duplication.
+- Verified with `npx tsc --noEmit` (clean), `ng build` (succeeded, under 1 MB budget), `ng test --watch=false` (all payment-related tests pass; 1 pre-existing failure in app.spec.ts unrelated).
+
 ## 2026-11-23 - Discounts Module Navigation & Routing Fix
 - Fixed both `Coupons` and `Product Discounts` menu entries pointing to the same `/discounts` route (admin-menu.config.ts:234 changed `productDiscounts` routePath from `/discounts` to `/discounts/products`).
 - Added `/discounts/products` route in app.routes.ts loading DiscountListPage with `data: { discountScope: 'products' }`; `/discounts` route now has `data: { discountScope: 'order' }`.

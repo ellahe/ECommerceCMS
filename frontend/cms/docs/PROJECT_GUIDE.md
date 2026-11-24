@@ -85,6 +85,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/discounts/campaigns` | `cms/src/app/campaigns/campaign-list-page.ts` (`CampaignListPage`) | Campaigns.View | Complete |
 | `/discounts/campaigns/create` | `cms/src/app/campaigns/campaign-form-page.ts` (`CampaignFormPage`) | Campaigns.Create | Complete |
 | `/discounts/campaigns/:id/edit` | `cms/src/app/campaigns/campaign-form-page.ts` (`CampaignFormPage`) | Campaigns.Edit | Complete |
+| `/payments/transactions` | `cms/src/app/payments/payment-list-page.ts` (`PaymentListPage`) | Payments.View | Complete |
+| `/payments/successful` | `cms/src/app/payments/payment-list-page.ts` (`PaymentListPage`) | Payments.View | Complete |
+| `/payments/failed` | `cms/src/app/payments/payment-list-page.ts` (`PaymentListPage`) | Payments.View | Complete |
 
 **Route resolution notes:**
 - Section items without their own page (e.g. Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
@@ -131,8 +134,11 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Discounts form | Complete | `DiscountFormPage` at `/discounts/create` and `/discounts/:id/edit` |
 | Campaigns list | Complete | `CampaignListPage` at `/discounts/campaigns` |
 | Campaigns form | Complete | `CampaignFormPage` at `/discounts/campaigns/create` and `/discounts/campaigns/:id/edit` |
+| Payments - Transactions list | Complete | `PaymentListPage` at `/payments/transactions` |
+| Payments - Successful Payments list | Complete | `PaymentListPage` at `/payments/successful` |
+| Payments - Failed Payments list | Complete | `PaymentListPage` at `/payments/failed` |
 | Product Reviews | Not Implemented | Menu item only; no page |
-| Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
+| Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 
 ---
 
@@ -171,6 +177,14 @@ Inventory monitoring. Four summary cards (total products, total stock, low-stock
 ### Stock In (`cms/src/app/inventory/stock-in-page.ts`)
 Receive new stock. Form: product selection (only inventory-tracked products), quantity (required, min 1), unit cost (optional), reference number (optional), notes (optional). On submit, records a transaction and increases the product's inventory quantity via `StockInService` → `ProductsService`. Shows a transaction history table.
 
+### Payments (`cms/src/app/payments/payment-list-page.ts`)
+Payment transaction management. Three filtered views reuse a single `PaymentListPage` component:
+- `/payments/transactions` — all transactions
+- `/payments/successful` — paid transactions only
+- `/payments/failed` — failed transactions only
+
+Each view supports search, status/method/gateway filters, pagination, and a transaction details dialog showing order, customer, gateway response, and failure reason where applicable.
+
 ### Access Denied (`cms/src/app/access-control/shared/pages/access-denied-page.ts`)
 Shown when the `permissionGuard` blocks navigation.
 
@@ -200,6 +214,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/access-control/roles/pages/roles-list-page.ts` + `roles-list-page.html` | Roles list |
 | `cms/src/app/inventory/stock-overview-page.ts` + `stock-overview-page.html` | Stock overview |
 | `cms/src/app/inventory/stock-in-page.ts` + `stock-in-page.html` | Stock in form + transactions |
+| `cms/src/app/payments/payment-list-page.ts` + `payment-list-page.html` | Payment transactions list (all/successful/failed) with details dialog |
 | `cms/src/app/access-control/shared/components/toast-host.ts` | Toast notification host |
 
 #### CMS List Page Design System (global via `src/styles.css`)
@@ -215,7 +230,7 @@ Shared patterns extracted from list pages to reduce per-component CSS bundle siz
 These are used by product-list-page, users-list-page, and other list pages. Component CSS files only contain page-specific overrides.
 
 ### Styles (co-located CSS per page)
-- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `attribute-list-page.css`, `attribute-form-page.css`, `variant-list-page.css`, `variant-form-page.css`, `admin-sidebar.css`, `toast-host.css`
+- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `attribute-list-page.css`, `attribute-form-page.css`, `variant-list-page.css`, `variant-form-page.css`, `discount-list-page.css`, `campaign-list-page.css`, `payment-list-page.css`, `admin-sidebar.css`, `toast-host.css`
 
 #### CSS Bundle Budgets (`angular.json`)
 - **Initial bundle:** 500 kB warning / 1 MB error — production build must stay under 1 MB
@@ -285,6 +300,7 @@ The sidebar uses a CSS Grid two-column layout in `app.css`:
 | `cms/src/app/attributes/attributes.service.ts` | Attribute CRUD + signal state seeded from `PRODUCT_ATTRIBUTES`, with value management and deletion protection when products reference the attribute |
 | `cms/src/app/access-control/services/notification.service.ts` | Toast notifications (success/error/info) |
 | `cms/src/app/access-control/services/permission.service.ts` | Permission checks from mock user's roles |
+| `cms/src/app/payments/payments.service.ts` | Payment transaction CRUD + signal state (`MOCK_TRANSACTIONS`), computed successful/failed/pending views |
 
 ### Models
 | File | Contents |
@@ -293,6 +309,7 @@ The sidebar uses a CSS Grid two-column layout in `app.css`:
 | `cms/src/app/orders/order.models.ts` | `Order`, `OrderItem`, `OrderDraft`, `OrderStatus`, `PaymentStatus` |
 | `cms/src/app/access-control/models/access-control.models.ts` | `User`, `UserRecord`, `UserDraft`, `Role`, `Permission`, `RoleDraft`, `LocalizedText` |
 | `cms/src/app/inventory/inventory.models.ts` | `StockOverviewRow`, `StockOverviewStatus`, `StockInTransaction` |
+| `cms/src/app/payments/payment.models.ts` | `Payment`, `PaymentDraft`, `PaymentStatus`, `PaymentMethod`, `PaymentGateway` |
 | `cms/src/app/navigation/admin-menu.config.ts` | `AdminLanguage`, `LocalizedLabel`, `AdminMenuItem`, `ADMIN_MENU` |
 
 ### Mock Data
@@ -304,6 +321,7 @@ The sidebar uses a CSS Grid two-column layout in `app.css`:
 | `cms/src/app/access-control/mock-data/roles.mock.ts` | `MOCK_ROLES` (8 roles with permissions) |
 | `cms/src/app/access-control/mock-data/permissions.mock.ts` | `MOCK_PERMISSIONS` (module.action IDs) |
 | `cms/src/app/access-control/mock-data/session.mock.ts` | `MOCK_AUTHENTICATED_USER_ID = 'user-001'` |
+| `cms/src/app/payments/payment-mock-data.ts` | `MOCK_TRANSACTIONS` (10 transactions across paid/pending/failed/refunded, multiple gateways/methods/currencies) |
 
 ### Copy / Localization
 | File | Key Type |
@@ -314,6 +332,7 @@ The sidebar uses a CSS Grid two-column layout in `app.css`:
 | `cms/src/app/products/product-list.copy.ts` | `ProductListCopyKey` |
 | `cms/src/app/products/product-page.copy.ts` | `ProductPageCopyKey` |
 | `cms/src/app/access-control/i18n/access-control.copy.ts` | `AccessCopyKey` + `localizedPermissionLabel()`, `localizedRoleName()`, `localizedRoleDescription()` |
+| `cms/src/app/payments/payments.copy.ts` | `PaymentsCopyKey` |
 
 ### Tests
 - `cms/src/app/app.spec.ts` — shell navigation, language switching, product catalog, users/roles routing, orders, stock overview route
@@ -476,6 +495,7 @@ Copy files:
 - Access control: `access-control/i18n/access-control.copy.ts` (`AccessCopyKey`)
 - Discounts: `discounts/discounts.copy.ts` (`DiscountsCopyKey`)
 - Campaigns: `campaigns/campaigns.copy.ts` (`CampaignsCopyKey`)
+- Payments: `payments/payments.copy.ts` (`PaymentsCopyKey`)
 
 ### Inline localized data
 `product-mock-data.ts` localizes category/brand/warehouse names inline:

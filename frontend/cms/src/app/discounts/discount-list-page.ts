@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucidePlus, LucideSearch, LucidePencil, LucideTrash2, LucideTag, LucideClock } from '@lucide/angular';
+import { LucidePlus, LucideSearch, LucidePencil, LucideTrash2, LucideTag } from '@lucide/angular';
 import { AdminLanguageService } from '../admin-language.service';
 import { ConfirmDialog } from '../access-control/shared/components/confirm-dialog';
 import { HasPermissionDirective } from '../access-control/directives/has-permission.directive';
@@ -13,7 +13,7 @@ import type { Discount, DiscountStatus, DiscountScope, DiscountType } from './di
 @Component({
   selector: 'app-discount-list-page',
   standalone: true,
-  imports: [RouterLink, HasPermissionDirective, ConfirmDialog, LucidePlus, LucideSearch, LucidePencil, LucideTrash2, LucideTag, LucideClock],
+  imports: [RouterLink, HasPermissionDirective, ConfirmDialog, LucidePlus, LucideSearch, LucidePencil, LucideTrash2, LucideTag],
   templateUrl: './discount-list-page.html',
   styleUrl: './discount-list-page.css'
 })

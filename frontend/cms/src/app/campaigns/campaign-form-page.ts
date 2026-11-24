@@ -24,7 +24,7 @@ interface CampaignFormControls {
 @Component({
   selector: 'app-campaign-form-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, LucideChevronDown, LucideMegaphone, LucideTrash2],
+  imports: [ReactiveFormsModule, RouterLink, LucideChevronDown, LucideMegaphone],
   templateUrl: './campaign-form-page.html',
   styleUrl: './campaign-form-page.css'
 })

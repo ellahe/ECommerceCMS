@@ -14,7 +14,7 @@ The architecture is designed to support a multi-store e-commerce platform with s
 - Domain Modeling: Pragmatic DDD
 - Application Pattern: CQRS
 - Write Operations: Entity Framework Core
-- Read Operations: Dapper
+- Read Operations: EF Core read models (`AsNoTracking()`) — Dapper deferred to Milestone 4
 - Database: PostgreSQL
 - Testing: xUnit
 
@@ -62,7 +62,6 @@ Contains:
 - EF Core DbContext
 - Entity Configurations
 - Database Migrations
-- Dapper Implementations
 - Repository Implementations when needed
 - External Service Integrations
 
@@ -98,14 +97,34 @@ The application separates write and read operations.
 - Use Entity Framework Core.
 - Apply business rules through the Domain model.
 - Validate tenant ownership and permissions.
+- Return `Result<T>` with success value or `Error`.
 
 ### Queries
 - Retrieve data without changing application state.
-- Use Dapper for read operations.
+- Use EF Core read models with `AsNoTracking()` and `IgnoreQueryFilters()`.
 - Return DTOs or read models.
-- Explicitly enforce tenant filtering
+- Explicitly enforce tenant filtering via `ITenantContext`.
 
-## 5. Authentication and Tenant Resolution
+### CQRS Infrastructure (`ECommerce.Application.Common`)
+- `Result<T>` / `Result` — discriminated union for success/failure with `Error`
+- `Error` — structured error with Code, Message, optional metadata
+- `ICommand` / `ICommand<TResult>` — command markers
+- `IQuery<TResult>` — query marker
+- `ICommandHandler` / `ICommandHandler<TResult>` — command handler interfaces
+- `IQueryHandler<TQuery, TResult>` — query handler interface
+- `CommandDispatcher` / `QueryDispatcher` — lightweight dispatchers using `IServiceProvider` (no MediatR)
+
+### Handler Organization
+- **Handler Interfaces** in `ECommerce.Application.Handlers.{Module}` — defines contracts
+- **Handler Implementations** in `ECommerce.Infrastructure.Handlers.{Module}` — EF Core implementation
+- **Dependency Injection**: Dispatchers registered in Application layer; handler implementations registered in Infrastructure layer (separation of concerns)
+
+### Error Handling
+- Handlers return `Result<T>` / `Result`
+- API endpoints map `Error` to RFC 9457 `ProblemDetails` via `ResultExtensions.ToProblemDetails()`
+- Error codes: `ValidationError` (400), `NotFound` (404), `Conflict` (409), `Unauthorized` (401), `Forbidden` (403), others (500)
+
+## 6. Authentication and Tenant Resolution
 
 ### Authentication
 
@@ -163,7 +182,7 @@ The application implements dynamic permission-based authorization:
 
 - **Endpoint Usage**: Call `IAuthorizationService.AuthorizeAsync(HttpContext.User, permissionCode)` in endpoints to check permissions dynamically. The policy name is the permission code.
 
-## 6. Persistence and Database Configuration
+## 7. Persistence and Database Configuration
 
 ### EF Core and Database Providers
 
@@ -208,3 +227,44 @@ Never commit connection strings containing credentials:
 ### Multi-Tenancy and Data Isolation
 
 Shared Database + Shared Schema is used. Each store is a `Tenant`. Tenant-specific entities carry `TenantId`. EF Core global query filters restrict reads to the current tenant. `SaveChanges()` overrides validate tenant ownership for writes. Permission is platform-level (not tenant-owned).
+
+## 8. Milestone 3: First CQRS Business Use Case — Tenant-Scoped Role Management
+
+### Scope
+- Create Role
+- Get Role by ID
+- Get Roles (paginated)
+- Update Role Details
+- Assign Permission to Role
+- Remove Permission from Role
+- Delete Role — deferred
+
+### API Endpoints
+
+| Endpoint | Method | Permission | Description |
+|----------|--------|------------|-------------|
+| `/api/roles` | POST | `roles.create` | Create role with permissions |
+| `/api/roles/{roleId}` | GET | `roles.read` | Get role by ID with permissions |
+| `/api/roles` | GET | `roles.read` | Paginated list of tenant roles |
+| `/api/roles/{roleId}` | PUT | `roles.update` | Update role name/description |
+| `/api/roles/{roleId}/permissions` | POST | `roles.assign-permission` | Assign permission to role |
+| `/api/roles/{roleId}/permissions/{permissionCode}` | DELETE | `roles.assign-permission` | Remove permission from role |
+
+### Implementation Files
+
+#### Application Layer
+- `ECommerce.Application.Common` — CQRS infrastructure (Result, Error, ICommand, IQuery, Dispatchers)
+- `ECommerce.Application.DTOs.RoleDto` — read model
+- `ECommerce.Application.Commands.Roles` — 4 command records
+- `ECommerce.Application.Queries.Roles` — 2 query records
+- `ECommerce.Application.Handlers.Roles.RoleHandlerInterfaces` — 6 handler interfaces
+
+#### Infrastructure Layer
+- `ECommerce.Infrastructure.Handlers.Roles` — 6 handler implementations using EF Core
+
+#### API Layer
+- `ECommerce.API.Program.cs` — `/api/roles` endpoint group with authorization
+
+### Testing
+- **Unit Tests**: 13 tests in `tests/ECommerce.UnitTests/Handlers/Roles/RoleHandlerTests.cs` (SQLite file-based, FK enabled)
+- **Integration Tests**: All 27 existing tests pass, covering auth, tenant isolation, and permission flows

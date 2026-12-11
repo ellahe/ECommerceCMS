@@ -183,3 +183,23 @@
 ### Verified
 - `npx ng build` succeeds (existing unrelated CSS budget warnings only).
 - `npx ng test --watch=false` - 42 test files, 383 tests all passing.
+
+## 2026-12-11 - Pages Module
+
+### Implemented
+- Added a mock-only Pages module under `frontend/cms/src/app/content/pages/`.
+- `page.models.ts` - `CmsPage`, `PageDraft`, `PageStatus` (`draft`, `published`), `PageStatusFilter`, and `PAGE_STATUSES`. Pages carry title, unique slug, content, excerpt, status, SEO title/description, and created/updated dates.
+- `pages.mock.ts` - twelve seeded pages with unique slugs and a mix of draft and published statuses; content is long enough to span two pages at the default page size of 10.
+- `PagesService` - signal-based in-memory CRUD (`getById`, `create`, `update`, `delete`, `setStatus`) plus `slugExists` with trimmed, case-insensitive comparison. Create/update reject duplicate slugs and set timestamps; updates preserve `createdAt` and refresh `updatedAt`.
+- `PagesListPage` - search by title and slug (case-insensitive, immediate), All/Draft/Published status filter, combined filtering, clear-filters, pagination (10 per page), empty and no-result states, publish/unpublish, and shared `ConfirmDialog` delete flow with notifications.
+- Pagination resets to page 1 on search and status changes, clamps to the last valid page when filtering or deletion reduces results, and respects previous/next boundaries.
+- `PageFormPage` - Reactive Forms create/edit page with title, slug, content, excerpt, status, SEO title, and SEO description; trimmed values, edit pre-population, and unknown-ID redirect. Users without `Content.Publish` get a disabled status control and can only save drafts.
+- Validation covers required title/slug/content, slug format (lowercase letters, numbers, hyphens), duplicate slugs, and field length limits.
+- `pages.copy.ts` - English, Persian, German, and Arabic copy. Persian and Arabic render RTL; English and German render LTR.
+- Reused shared CMS classes and tokens (`cms-form-page`, `cms-page-heading`, `cms-breadcrumbs`, `cms-form-section`, `cms-field`, `cms-form-actions`, `cms-success-notice`, `cms-empty-state`, `cms-icon-action`, `cms-pagination-*`).
+- Routing: the existing Content Management > Pages menu entry now lazy-loads the list at `/content/pages` with `Content.View`; `/content/pages/create` uses `Content.Create` and `/content/pages/:id/edit` uses `Content.Edit`. Publish and delete actions use the existing `Content.Publish` and `Content.Delete` permissions via `HasPermissionDirective`. No permission IDs were added. Blog & Articles, Banners & Sliders, and Website Menus keep their existing fallback routes.
+- Tests: added service, list page, and form page specs covering seeding, duplicate-slug protection, CRUD, publishing, combined search/status filtering, pagination boundaries, page reset after filtering, deletion of the last item on the current page, validation, permission-gated actions, and four-language direction; added app-level tests for menu navigation, direct create URL, and unauthorized access.
+
+### Verified
+- `npx ng build` succeeds (existing unrelated CSS budget warnings only).
+- `npx ng test --watch=false` - 45 test files, 411 tests all passing.

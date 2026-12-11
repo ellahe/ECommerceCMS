@@ -235,3 +235,21 @@
 - [x] Add app-level tests for Order Tracking menu navigation and unauthorized access
 - [x] Verify: `ng test --watch=false` (42 files / 383 tests passed), `ng build` succeeds (existing CSS budget warnings only)
 - [ ] Connect tracking data to the future backend API
+
+## Pages Module
+- [x] Add CmsPage, PageDraft, PageStatus, and PageStatusFilter types to content/pages/page.models.ts
+- [x] Add 12 mock pages with unique slugs, mixed draft/published statuses, content, excerpts, SEO fields, and created/updated dates
+- [x] Add PagesService with signal-based in-memory CRUD (getById, create, update, delete, setStatus) and case-insensitive duplicate-slug protection
+- [x] Add PagesListPage (search by title and slug, All/Draft/Published status filter, clear filters, pagination, empty/no-result states)
+- [x] Add publish/unpublish action and shared ConfirmDialog delete flow with success notifications
+- [x] Add PageFormPage (Reactive Forms create/edit; title, slug, content, excerpt, status, SEO title, SEO description)
+- [x] Add validation for required title/slug/content, slug format, duplicate slugs, and field length limits
+- [x] Add localized copy keys (en/fa/de/ar) in content/pages/pages.copy.ts; RTL for fa/ar, LTR for en/de
+- [x] Lazy-load the existing Content Management > Pages menu route at /content/pages with Content.View
+- [x] Add /content/pages/create (Content.Create) and /content/pages/:id/edit (Content.Edit) routes; gate publish with Content.Publish and delete with Content.Delete
+- [x] Reset pagination on search/status changes and clamp to the last valid page when filtering or deletion reduces results
+- [x] Add service, list page, and form page tests (rendering, search/filtering, pagination boundaries, page reset, combined filters, CRUD, publishing, slug validation, permissions, en/fa/de/ar direction)
+- [x] Add app-level tests for Pages menu navigation, direct create URL, and unauthorized access
+- [x] Verify: `ng test --watch=false` (45 files / 411 tests passed), `ng build` succeeds (existing CSS budget warnings only)
+- [ ] Connect page CRUD to the future backend API
+- [ ] Implement Blog & Articles, Banners & Sliders, and Website Menus in separate tasks

@@ -383,4 +383,53 @@ describe('App', () => {
     expect(router.url).toBe('/access-denied');
     expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
   });
+
+  it('should load Pages from the existing Content Management menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/pages');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Pages');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/content/pages');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the page create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/content/pages/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create page');
+  });
+
+  it('should deny page creation without Content.Create', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-002');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/pages/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct pages navigation without Content.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/pages');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
 });

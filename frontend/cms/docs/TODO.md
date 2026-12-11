@@ -204,3 +204,20 @@
 - [x] Add app-level tests for menu navigation, direct URL access, and unauthorized access
 - [x] Verify: `ng test --watch=false` (37 files / 332 tests passed), `ng build` succeeds (existing CSS budget warnings only)
 - [ ] Connect shipping method CRUD to the future backend API
+
+## Shipments Module
+- [x] Add Shipment, ShipmentDraft, ShipmentStatus, and ShipmentStatusFilter types to shipping/shipment.models.ts
+- [x] Add mock shipments referencing existing order and shipping method mock IDs with carrier, tracking number, method, shipment date, estimated delivery date, and status
+- [x] Add ShipmentsService with signal-based in-memory CRUD (getById, create, update, setStatus), order/method existence checks, and duplicate-order protection
+- [x] Add ShipmentsListPage (search across shipment, order, customer, carrier, and tracking number; status and shipping method filters; clear filters; pagination; empty/no-result states)
+- [x] Add shipment details dialog and inline status workflow control (pending, processing, shipped, delivered, failed, cancelled)
+- [x] Add ShipmentFormPage (Reactive Forms create/edit, existing-order select, existing shipping method select, carrier, tracking number, shipment/estimated delivery dates, status)
+- [x] Add validation for required fields, unknown order/method references, orders that already have a shipment, and estimated delivery before shipment date
+- [x] Add localized copy keys (en/fa/de/ar) in shipping/shipments.copy.ts; RTL for fa/ar, LTR for en/de
+- [x] Lazy-load the existing Shipping > Shipments menu route at /shipping/shipments with Shipping.View
+- [x] Add /shipping/shipments/create and /shipping/shipments/:id/edit routes guarded by Shipping.Manage; hide management actions without Shipping.Manage
+- [x] Add service, list page, and form page tests (rendering, search, filtering, pagination, creation, editing, status transitions, validation, permissions, en/fa/de/ar direction)
+- [x] Add app-level tests for Shipments menu navigation, direct create URL, and unauthorized access
+- [x] Verify: `ng test --watch=false` (40 files / 365 tests passed), `ng build` succeeds (existing CSS budget warnings only)
+- [ ] Connect shipment CRUD to the future backend API
+- [ ] Implement Order Tracking in a separate task

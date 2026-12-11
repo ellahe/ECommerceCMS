@@ -107,3 +107,20 @@
 - `tsc --noEmit` passes clean.
 - `ng build` succeeds.
 - `ng test --watch=false` — 13 test files, 118 tests all passing.
+
+## 2026-12-11 - Product Reviews Module
+
+### Implemented
+- Completed the existing Product Reviews module without recreating it; preserved the in-progress route and component files.
+- product-review.models.ts - added customerId and ProductReviewRatingFilter; moderation status remains separate from any publication state.
+- product-reviews.mock.ts - aligned review product IDs/names and customer IDs/names with the existing Products and Customers mock modules; fixed the invalid product-009 reference and mixed-language product name.
+- ProductReviewListPage - review list now shows product, customer, rating, comment, date, and moderation status; added search across localized product names, customer, title, and comment; added status and rating filters, pagination, empty/no-result states, clear-filters behavior, and the review details dialog.
+- Approve/reject actions use the shared ConfirmDialog, NotificationService, and HasPermissionDirective (Products.Edit).
+- product-reviews.copy.ts - added rating-filter copy for English, Persian, German, and Arabic. Persian and Arabic render RTL; English and German render LTR.
+- product-review-list-page.css - reuses shared CMS classes (cms-form-page, cms-page-heading, cms-breadcrumbs, cms-details-*, cms-icon-action, cms-pagination-*, cms-empty-state) and design tokens.
+- app.routes.ts already lazy-loads /products/reviews; navigation remains under Products > Product Reviews with Products.View.
+- Tests: expanded page tests for rendering, search, status/rating filters, pagination, filter clearing, moderation flows, details, permissions, and four-language direction; added service reference-integrity tests and an app route test. Fixed a pre-existing product-list test selector that used .danger-action instead of .cms-danger-action.
+
+### Verified
+- `ng build` succeeds (existing CSS budget warnings only).
+- `ng test --watch=false` - 34 test files, 307 tests all passing.

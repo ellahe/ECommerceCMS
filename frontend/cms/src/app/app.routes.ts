@@ -24,6 +24,7 @@ import { CampaignFormPage } from './campaigns/campaign-form-page';
 import { permissionGuard } from './access-control/guards/permission.guard';
 import { AccessDeniedPage } from './access-control/shared/pages/access-denied-page';
 
+
 const pageRoute = (item: AdminMenuItem): Route => ({
 	path: item.path ?? '',
 	...(item.id === 'productStock'
@@ -34,11 +35,14 @@ const pageRoute = (item: AdminMenuItem): Route => ({
 		? { loadComponent: () => import('./inventory/stock-out-page').then(module => module.StockOutPage) }
 		: item.id === 'stockHistory'
 		? { loadComponent: () => import('./inventory/stock-history-page').then(module => module.StockHistoryPage) }
+		: item.id === 'productReviews'
+		? { loadComponent: () => import('./product-reviews/product-review-list-page').then(module => module.ProductReviewListPage) }
 		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : item.id === 'categories' ? CategoryListPage : item.id === 'brands' ? BrandListPage : item.id === 'attributes' ? AttributeListPage : item.id === 'variants' ? VariantListPage : AdminPage }),
 	...(item.requiredPermission ? { canActivate: [permissionGuard] } : {}),
 	...(item.path ? {} : { pathMatch: 'full' as const }),
 	data: { menuId: item.id, menuLabel: item.label, permission: item.requiredPermission }
 });
+
 
 export const routes: Routes = [
 	{ path: 'access-denied', component: AccessDeniedPage },

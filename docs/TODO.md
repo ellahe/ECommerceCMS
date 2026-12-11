@@ -37,10 +37,16 @@
 - [ ] Add validation and tests.
 
 ### Product Reviews
-- [ ] Implement reviews list.
-- [ ] Add review filtering.
-- [ ] Support approve/reject actions.
-- [ ] Support review status management.
+- [x] Implement reviews list with product, customer, rating, comment, date, and moderation status.
+- [x] Add search across product, customer, title, and comment.
+- [x] Add status and rating filters.
+- [x] Add pagination and empty/no-result states.
+- [x] Implement review details dialog.
+- [x] Support approve/reject actions with confirmation and toasts.
+- [x] Support review status management (pending/approved/rejected).
+- [x] Enforce moderation permission (Products.Edit) in the UI.
+- [x] Add en/fa/de/ar copy with RTL support for fa and ar.
+- [x] Add page and service tests.
 
 ### Existing Product Features
 - [x] Product list page.

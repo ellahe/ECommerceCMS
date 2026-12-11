@@ -14,7 +14,7 @@
 - [x] Add CategoryListPage (search, create, edit, delete, table).
 - [x] Add CategoryFormPage (create/edit form with name uniqueness validation).
 - [x] Add routes (/products/categories, /products/categories/:id/edit).
-- [x] Add localized copy keys (en/fa/de).
+- [x] Add localized copy keys (en/fa/de/ar).
 - [x] Add component tests for categories service.
 - [x] Add component tests for product-list-page category reactivity.
 - [x] Add component tests for category list page.
@@ -26,7 +26,7 @@
 - [x] Add BrandListPage (search, status filter, product count column, view details dialog, create/edit/delete actions).
 - [x] Add BrandFormPage (create/edit form with localized name fields, name uniqueness validation, optional description/logo URL, isActive toggle).
 - [x] Add routes (/products/brands, /products/brands/add, /products/brands/:id/edit).
-- [x] Add localized copy keys (en/fa/de).
+- [x] Add localized copy keys (en/fa/de/ar).
 - [x] Add component tests for brands service.
 - [x] Add component tests for brand list page.
 - [x] Add component tests for brand form page.
@@ -39,7 +39,7 @@
 - [x] Add AttributeListPage (search, type/values/product count columns, view details dialog, create/edit/delete actions).
 - [x] Add AttributeFormPage (create/edit form with localized name fields, name uniqueness validation, type select, attribute value add/edit/delete, duplicate value prevention).
 - [x] Add routes (/products/attributes, /products/attributes/add, /products/attributes/:id/edit).
-- [x] Add localized copy keys (en/fa/de).
+- [x] Add localized copy keys (en/fa/de/ar).
 - [x] Add Attributes permissions (Attributes.View, Attributes.Create, Attributes.Edit, Attributes.Delete).
 - [x] Integrate attributes into AddProductPage (attribute value assignment on product create/edit).
 - [x] Add component tests for attributes service.
@@ -53,12 +53,29 @@
 - [x] Add VariantListPage (search, SKU/product/attributes/price/stock/status columns, view/edit/delete actions, pagination, empty state, confirm-delete dialog, details dialog, RTL support).
 - [x] Add VariantFormPage (create/edit form with Reactive Forms, product selection, SKU + uniqueness/combination validation, prices, per-product attribute value inputs, inventory fields, isActive toggle, success notification).
 - [x] Add routes (/products/variants, /products/variants/add, /products/variants/:id/edit).
-- [x] Add localized copy keys (en/fa/de).
+- [x] Add localized copy keys (en/fa/de/ar).
 - [x] Add Variants permissions (Variants.View, Variants.Create, Variants.Edit, Variants.Delete).
 - [x] Add Variants menu item under Products section (LucidePackage icon, Variants.View permission).
 - [x] Add component tests for variants service (12 tests).
 - [x] Add component tests for variant list page (10 tests).
 - [x] Add component tests for variant form page (8 tests).
+
+## Product Reviews
+- [x] Add ProductReview model and status/filter types (productName/productId and customerName/customerId references) to product-review.models.ts.
+- [x] Add MOCK_PRODUCT_REVIEWS mock data referencing existing product and customer mock IDs.
+- [x] Add ProductReviewsService with signal-based in-memory state (getById, approve, reject, setStatus).
+- [x] Add ProductReviewListPage (product, customer, rating, comment, date, and moderation status columns).
+- [x] Add search across product, customer, review title, and comment.
+- [x] Add status and rating filters, pagination, empty state, and clear-filters behavior.
+- [x] Add review details dialog with full review content and comment.
+- [x] Add approve/reject moderation actions using the shared ConfirmDialog and notifications.
+- [x] Enforce moderation permission using Products.Edit (HasPermissionDirective + canModerate).
+- [x] Add localized copy keys (en/fa/de/ar) for the reviews page.
+- [x] Add RTL support for Persian and Arabic via AdminLanguageService direction.
+- [x] Add component tests for product review list page (rendering, search, filters, pagination, details, moderation, permission gating, en/fa/de/ar direction).
+- [x] Add service tests for product reviews (seeding, product/customer reference integrity, approve/reject/setStatus, unknown IDs).
+- [x] Add lazy route (/products/reviews) and Product Reviews menu item under Products (Products.View).
+- [ ] Connect product review moderation to the future backend API (currently mock/in-memory only).
 
 ## UI Standardization (Form Design System)
 - [x] Create shared CMS Form Design System (CSS tokens + reusable classes in `src/styles.css`)
@@ -94,7 +111,7 @@
 - [x] Add CustomerGroupsPage (list, create, edit, delete groups)
 - [x] Remove separate Customer Addresses page; addresses managed inside Customer Create/Edit form
 - [x] Add routes (/customers/list, /customers/create, /customers/:id/edit, /customers/groups)
-- [x] Add localized copy keys (en/fa/de) including address types and validation messages
+- [x] Add localized copy keys (en/fa/de/ar) including address types and validation messages
 - [x] Add Customers permissions (Customers.View, Customers.Create, Customers.Edit, Customers.Delete)
 - [x] Add Customers menu items under Customers section (Customer List, Customer Groups)
 - [x] Add component tests for customers service, customer list page, customer form page (including address management)
@@ -108,7 +125,7 @@
 - [x] Integrate customer selector dropdown into Order Create/Edit form (required field)
 - [x] Auto-fill customerName/email/phone from selected customer in Order form
 - [x] Display customer name and phone number in Orders list table
-- [x] Add customer selector copy keys (en/fa/de)
+- [x] Add customer selector copy keys (en/fa/de/ar)
 - [x] Add component tests for order-customer relationship (create, edit, change customer, invalid customer)
 
 ## Discounts Module
@@ -118,7 +135,7 @@
 - [x] Add DiscountListPage (search, status/type filters, pagination, empty state, confirm-delete dialog) — reused for both Coupons and Product Discounts with route-data pre-set scope filter
 - [x] Add DiscountFormPage (create/edit form with Reactive Forms, code uniqueness validation, type select, scope fields, value/duration fields, success notification)
 - [x] Add routes (/discounts for Coupons/scope=order, /discounts/products for Product Discounts/scope=products|categories, /discounts/create, /discounts/:id/edit)
-- [x] Add localized copy keys (en/fa/de)
+- [x] Add localized copy keys (en/fa/de/ar)
 - [x] Add Discounts permissions (Discounts.View, Discounts.Create, Discounts.Edit, Discounts.Delete)
 - [x] Add Discounts menu items under Discounts & Campaigns section: Coupons → /discounts, Product Discounts → /discounts/products
 - [x] Add component tests for discounts service
@@ -134,7 +151,7 @@
 - [x] Add CampaignListPage (search, status/scope filters, pagination, empty state, confirm-delete dialog)
 - [x] Add CampaignFormPage (create/edit form with Reactive Forms, code uniqueness validation, scope select, discount type/value fields, date range fields, success notification)
 - [x] Add routes (/discounts/campaigns, /discounts/campaigns/create, /discounts/campaigns/:id/edit)
-- [x] Add localized copy keys (en/fa/de)
+- [x] Add localized copy keys (en/fa/de/ar)
 - [x] Add Campaigns permissions (Campaigns.View, Campaigns.Create, Campaigns.Edit, Campaigns.Delete)
 - [x] Add Campaigns menu item under Discounts & Campaigns section
 - [x] Add component tests for campaigns service
@@ -148,7 +165,7 @@
 - [x] Add mock data: payment-mock-data.ts with MOCK_TRANSACTIONS (10 records covering paid/pending/failed/refunded, multiple gateways/methods/currencies)
 - [x] Add PaymentListPage (search, status/method/gateway filters, pagination, empty state, transaction details dialog, confirm-delete)
 - [x] Add routes (/payments/transactions, /payments/successful, /payments/failed) with route-data paymentStatus pre-filter, guarded by Payments.View permission
-- [x] Add localized copy keys (en/fa/de) in payments.copy.ts
+- [x] Add localized copy keys (en/fa/de/ar) in payments.copy.ts
 - [x] Add routePath entries in admin-menu.config.ts for transactions/successfulPayments/failedPayments (reusing existing Payments.View permission and menu labels)
 - [x] Follow CMS design system CSS (same tokens/patterns as Orders/Discounts list pages)
 - [x] Verify: `npx tsc --noEmit` clean, `ng build` succeeds under 1 MB budget, `ng test --watch=false` passes

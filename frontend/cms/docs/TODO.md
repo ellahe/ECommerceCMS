@@ -252,4 +252,23 @@
 - [x] Add app-level tests for Pages menu navigation, direct create URL, and unauthorized access
 - [x] Verify: `ng test --watch=false` (45 files / 411 tests passed), `ng build` succeeds (existing CSS budget warnings only)
 - [ ] Connect page CRUD to the future backend API
-- [ ] Implement Blog & Articles, Banners & Sliders, and Website Menus in separate tasks
+- [ ] Implement Banners & Sliders and Website Menus in separate tasks
+
+## Blog & Articles Module
+- [x] Add Article, ArticleDraft, ArticleStatus, ArticleStatusFilter, ARTICLE_STATUSES, and ARTICLE_CATEGORIES types to content/blog/article.models.ts
+- [x] Add 14 mock articles across five categories with unique slugs, draft/published/archived statuses, featured image URLs, authors, tags, SEO fields, and created/updated/published dates
+- [x] Add ArticlesService with signal-based in-memory CRUD (getById, create, update, delete, setStatus), case-insensitive duplicate-slug protection, and published-date handling
+- [x] Add ArticlesListPage (case-insensitive search by title and slug, All/Draft/Published/Archived status filter, category filter, combined filtering, clear filters, pagination at 10 per page, empty/no-result states)
+- [x] Add article details dialog with category, author, tags, featured image, SEO metadata, content, and created/updated/published dates
+- [x] Add publish/unpublish action and shared ConfirmDialog delete flow with success notifications
+- [x] Add ArticleFormPage (Reactive Forms create/edit; title, slug, excerpt, content, featured image URL, category, author, tags, SEO title/description, status)
+- [x] Validate required title/slug/content/category/author, slug format, duplicate slugs, image URL format, and field length limits; parse comma-separated tags into a deduplicated list
+- [x] Add localized copy keys (en/fa/de/ar) in content/blog/articles.copy.ts; RTL for fa/ar, LTR for en/de
+- [x] Lazy-load the existing Content Management > Blog & Articles menu route at /content/blog with Content.View
+- [x] Add /content/blog/create (Content.Create) and /content/blog/:id/edit (Content.Edit) routes; gate publish with Content.Publish and delete with Content.Delete
+- [x] Reset pagination on search/status/category changes and clamp to the last valid page when filtering or deletion reduces results
+- [x] Add service, list page, and form page tests (rendering, details, search, combined filters, pagination boundaries, page reset, CRUD, publishing, slug/image validation, permissions, en/fa/de/ar direction)
+- [x] Add app-level tests for Blog & Articles menu navigation, direct create URL, and unauthorized access
+- [x] Verify: `ng test --watch=false` (48 files / 441 tests passed), `ng build` succeeds (existing CSS budget warnings only)
+- [ ] Connect article CRUD to the future backend API
+- [ ] Implement Banners & Sliders and Website Menus in separate tasks

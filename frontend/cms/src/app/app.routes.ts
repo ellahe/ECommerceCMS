@@ -45,6 +45,8 @@ const pageRoute = (item: AdminMenuItem): Route => ({
 		? { loadComponent: () => import('./shipping/order-tracking-page').then(module => module.OrderTrackingPage) }
 		: item.id === 'pages'
 		? { loadComponent: () => import('./content/pages/pages-list-page').then(module => module.PagesListPage) }
+		: item.id === 'blogArticles'
+		? { loadComponent: () => import('./content/blog/articles-list-page').then(module => module.ArticlesListPage) }
 		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : item.id === 'categories' ? CategoryListPage : item.id === 'brands' ? BrandListPage : item.id === 'attributes' ? AttributeListPage : item.id === 'variants' ? VariantListPage : AdminPage }),
 	...(item.requiredPermission ? { canActivate: [permissionGuard] } : {}),
 	...(item.path ? {} : { pathMatch: 'full' as const }),
@@ -88,6 +90,8 @@ export const routes: Routes = [
 	{ path: 'shipping/shipments/:id/edit', loadComponent: () => import('./shipping/shipment-form-page').then(m => m.ShipmentFormPage), canActivate: [permissionGuard], data: { permission: 'Shipping.Manage' } },
 	{ path: 'content/pages/create', loadComponent: () => import('./content/pages/page-form-page').then(m => m.PageFormPage), canActivate: [permissionGuard], data: { permission: 'Content.Create' } },
 	{ path: 'content/pages/:id/edit', loadComponent: () => import('./content/pages/page-form-page').then(m => m.PageFormPage), canActivate: [permissionGuard], data: { permission: 'Content.Edit' } },
+	{ path: 'content/blog/create', loadComponent: () => import('./content/blog/article-form-page').then(m => m.ArticleFormPage), canActivate: [permissionGuard], data: { permission: 'Content.Create' } },
+	{ path: 'content/blog/:id/edit', loadComponent: () => import('./content/blog/article-form-page').then(m => m.ArticleFormPage), canActivate: [permissionGuard], data: { permission: 'Content.Edit' } },
 	{ path: 'products/categories/add', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Create' } },
 	{ path: 'products/categories/:id/edit', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Edit' } },
 	{ path: 'products/brands/add', component: BrandFormPage, canActivate: [permissionGuard], data: { permission: 'Brands.Create' } },

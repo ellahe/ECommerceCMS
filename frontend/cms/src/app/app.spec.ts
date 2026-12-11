@@ -357,4 +357,30 @@ describe('App', () => {
     expect(router.url).toBe('/access-denied');
     expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
   });
+
+  it('should load Order Tracking from the existing Shipping menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/tracking');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Order Tracking');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/shipping/tracking');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should deny direct order tracking navigation without Shipping.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/tracking');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
 });

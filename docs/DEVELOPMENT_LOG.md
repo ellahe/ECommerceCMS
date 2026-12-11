@@ -143,3 +143,23 @@
 ### Verified
 - `npx ng build` succeeds (existing unrelated CSS budget warnings only).
 - `npx ng test --watch=false` - 37 test files, 332 tests all passing.
+
+## 2026-12-11 - Shipments Module
+
+### Implemented
+- Added a new mock-only Shipments module under `frontend/cms/src/app/shipping/`.
+- `shipment.models.ts` - `Shipment`, `ShipmentDraft`, `ShipmentStatus` (`pending`, `processing`, `shipped`, `delivered`, `failed`, `cancelled`), `ShipmentStatusFilter`, and the `SHIPMENT_STATUSES` list. Shipments reference existing orders (`orderId`) and shipping methods (`shippingMethodId`) by ID.
+- `shipments.mock.ts` - seven seeded shipments linked to the existing `MOCK_ORDERS` and `MOCK_SHIPPING_METHODS`, covering every status and several carriers.
+- `ShipmentsService` - signal-based in-memory CRUD (`getById`, `create`, `update`, `setStatus`) with order/method existence checks, duplicate-order protection, generated `SHP-*` numbers, denormalized order/customer/method names, and status-transition validation.
+- `ShipmentsListPage` - search across shipment number, order number, customer name, carrier, and tracking number; status and shipping method filters; clear-filters; pagination; empty and no-result states; details dialog; inline status workflow; create/edit actions.
+- `ShipmentFormPage` - Reactive Forms create/edit page with existing-order and existing-method selects, carrier and tracking number fields, shipment and estimated delivery dates, status, trimmed values, reference validation, duplicate-order protection, edit pre-population, and redirect for unknown IDs.
+- `shipments.copy.ts` - English, Persian, German, and Arabic copy. Persian and Arabic render RTL; English and German render LTR.
+- Reused shared CMS classes and tokens (`cms-form-page`, `cms-page-heading`, `cms-breadcrumbs`, `cms-form-section`, `cms-field`, `cms-form-actions`, `cms-empty-state`, `cms-icon-action`, `cms-details-*`, `cms-pagination-*`).
+- Routing: the existing Shipping > Shipments menu entry now lazy-loads the list at `/shipping/shipments`; `/shipping/shipments/create` and `/shipping/shipments/:id/edit` are guarded by `Shipping.Manage`. List access remains protected by the existing `Shipping.View` permission. Order Tracking keeps its existing generic fallback route.
+- Actions are hidden with the existing `HasPermissionDirective` when the user lacks `Shipping.Manage`.
+- Tests: added service, list page, and form page specs covering seeding, reference validation, duplicate-order protection, CRUD, status transitions, search/filtering, pagination, creation, editing, permissions, and four-language direction; added app-level route tests for menu navigation, direct URL access, and unauthorized access.
+- Also fixed the row status select to preselect the current shipment status via `[selected]` so the control reflects the stored workflow state on first render.
+
+### Verified
+- `npx ng build` succeeds (existing unrelated CSS budget warnings only).
+- `npx ng test --watch=false` - 40 test files, 365 tests all passing.

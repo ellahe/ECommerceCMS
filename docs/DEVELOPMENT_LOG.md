@@ -203,3 +203,23 @@
 ### Verified
 - `npx ng build` succeeds (existing unrelated CSS budget warnings only).
 - `npx ng test --watch=false` - 45 test files, 411 tests all passing.
+
+## 2026-12-11 - Blog & Articles Module
+
+### Implemented
+- Added a mock-only Blog & Articles module under `frontend/cms/src/app/content/blog/`.
+- `article.models.ts` - `Article`, `ArticleDraft`, `ArticleStatus` (`draft`, `published`, `archived`), `ArticleStatusFilter`, `ARTICLE_STATUSES`, and `ARTICLE_CATEGORIES`. Articles carry title, unique slug, excerpt, content, featured image URL, category, author, tags, SEO title/description, status, and created/updated/published dates.
+- `articles.mock.ts` - fourteen seeded articles across five categories with unique slugs, a mix of draft, published, and archived statuses, and enough rows to span two pages at the default page size of 10.
+- `ArticlesService` - signal-based in-memory CRUD (`getById`, `create`, `update`, `delete`, `setStatus`) plus `slugExists` with trimmed, case-insensitive comparison. Create/update reject duplicate slugs and set timestamps; updates preserve `createdAt`; published dates are set on first publish, retained when archived, and cleared when returned to draft.
+- `ArticlesListPage` - case-insensitive search by title and slug, All/Draft/Published/Archived status filter, All + five-category category filter, combined filtering, clear-filters, pagination (10 per page), empty and no-result states, publish/unpublish, details dialog, and shared `ConfirmDialog` delete flow with notifications.
+- Pagination resets to page 1 on search/status/category changes, clamps to the last valid page when filtering or deletion reduces results, and respects previous/next boundaries.
+- `ArticleFormPage` - Reactive Forms create/edit with title, slug, excerpt, content (textarea, as no rich-text editor exists in the project), featured image URL, category, author, comma-separated tags, SEO title/description, and status; trimmed values, tag de-duplication, edit pre-population, and unknown-ID redirect. Users without `Content.Publish` get a disabled status control and keep articles in draft.
+- Validation covers required title/slug/content/category/author, slug format (lowercase letters, numbers, hyphens), duplicate slugs, http(s) featured image URLs, and field length limits.
+- `articles.copy.ts` - English, Persian, German, and Arabic copy. Persian and Arabic render RTL; English and German render LTR.
+- Reused shared CMS classes and tokens (`cms-form-page`, `cms-page-heading`, `cms-breadcrumbs`, `cms-form-section`, `cms-field`, `cms-form-actions`, `cms-success-notice`, `cms-empty-state`, `cms-details-dialog`, `cms-icon-action`, `cms-danger-action`, `cms-pagination-*`).
+- Routing: the existing Content Management > Blog & Articles menu entry now lazy-loads the list at `/content/blog` with `Content.View`; `/content/blog/create` uses `Content.Create` and `/content/blog/:id/edit` uses `Content.Edit`. Publish and delete actions use the existing `Content.Publish` and `Content.Delete` permissions via `HasPermissionDirective`. No permission IDs were added and Pages routes are unchanged. Banners & Sliders and Website Menus keep their existing fallback routes.
+- Tests: added service, list page, and form page specs covering seeding, duplicate-slug protection, CRUD, publishing and archived dates, details rendering, combined search/status/category filtering, pagination boundaries, page reset after filtering, deletion of the last item on the current page, validation, permission-gated actions, and four-language direction; added app-level tests for menu navigation, direct create URL, and unauthorized access.
+
+### Verified
+- `npx ng build` succeeds (existing unrelated CSS budget warnings only).
+- `npx ng test --watch=false` - 48 test files, 441 tests all passing.

@@ -432,4 +432,53 @@ describe('App', () => {
     expect(router.url).toBe('/access-denied');
     expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
   });
+
+  it('should load Blog & Articles from the existing Content Management menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/blog');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Blog & Articles');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/content/blog');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the article create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/content/blog/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create article');
+  });
+
+  it('should deny article creation without Content.Create', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-002');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/blog/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct blog navigation without Content.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/blog');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
 });

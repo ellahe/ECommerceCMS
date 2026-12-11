@@ -124,3 +124,22 @@
 ### Verified
 - `ng build` succeeds (existing CSS budget warnings only).
 - `ng test --watch=false` - 34 test files, 307 tests all passing.
+
+## 2026-12-11 - Shipping Methods Module
+
+### Implemented
+- Added a new mock-only Shipping Methods module under `frontend/cms/src/app/shipping/`.
+- `shipping-method.models.ts` - `ShippingMethod`, `ShippingMethodDraft`, and `ShippingMethodStatusFilter` types; methods use plain name/description/delivery-time strings and a numeric cost.
+- `shipping-methods.mock.ts` - eight seeded methods covering active/inactive states, free shipping, same-day, express, economy, international, weekend, and drone delivery.
+- `ShippingMethodsService` - signal-based in-memory CRUD (`getById`, `create`, `update`, `delete`, `setActive`, `nameExists`) plus computed active/inactive lists, matching the existing Brands/Discounts service pattern.
+- `ShippingMethodsListPage` - search across name, description, and delivery time; enabled/disabled filter; clear-filters; pagination; empty and no-result states; localized cost formatting; status toggle; shared `ConfirmDialog` delete flow; success notifications.
+- `ShippingMethodFormPage` - Reactive Forms create/edit page with required name and delivery time, optional description, non-negative cost, active toggle, trimmed values, duplicate-name validation, edit pre-population, and redirect for unknown IDs.
+- `shipping-methods.copy.ts` - English, Persian, German, and Arabic copy. Persian and Arabic render RTL; English and German render LTR.
+- Reused shared CMS classes and tokens (`cms-form-page`, `cms-page-heading`, `cms-form-section`, `cms-field`, `cms-toggle-row`, `cms-form-actions`, `cms-empty-state`, `cms-icon-action`, `cms-pagination-*`).
+- Routing: the existing Shipping > Shipping Methods menu entry now lazy-loads the list at `/shipping/methods`; `/shipping/methods/create` and `/shipping/methods/:id/edit` are guarded by `Shipping.Manage`. List access remains protected by the existing `Shipping.View` permission. Shipments and Order Tracking keep their existing generic fallback routes.
+- Actions are hidden with the existing `HasPermissionDirective` when the user lacks `Shipping.Manage`.
+- Tests: added service, list page, and form page specs covering CRUD, validation, search/filtering, pagination, status toggle, delete confirmation, permissions, and four-language direction; added app-level route tests for menu navigation, direct URL access, and unauthorized access.
+
+### Verified
+- `npx ng build` succeeds (existing unrelated CSS budget warnings only).
+- `npx ng test --watch=false` - 37 test files, 332 tests all passing.

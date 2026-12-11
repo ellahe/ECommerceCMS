@@ -37,6 +37,8 @@ const pageRoute = (item: AdminMenuItem): Route => ({
 		? { loadComponent: () => import('./inventory/stock-history-page').then(module => module.StockHistoryPage) }
 		: item.id === 'productReviews'
 		? { loadComponent: () => import('./product-reviews/product-review-list-page').then(module => module.ProductReviewListPage) }
+		: item.id === 'shippingMethods'
+		? { loadComponent: () => import('./shipping/shipping-methods-list-page').then(module => module.ShippingMethodsListPage) }
 		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : item.id === 'categories' ? CategoryListPage : item.id === 'brands' ? BrandListPage : item.id === 'attributes' ? AttributeListPage : item.id === 'variants' ? VariantListPage : AdminPage }),
 	...(item.requiredPermission ? { canActivate: [permissionGuard] } : {}),
 	...(item.path ? {} : { pathMatch: 'full' as const }),
@@ -74,6 +76,8 @@ export const routes: Routes = [
 	{ path: 'payments/transactions', loadComponent: () => import('./payments/payment-list-page').then(m => m.PaymentListPage), canActivate: [permissionGuard], data: { permission: 'Payments.View', paymentStatus: 'all' } },
 	{ path: 'payments/successful', loadComponent: () => import('./payments/payment-list-page').then(m => m.PaymentListPage), canActivate: [permissionGuard], data: { permission: 'Payments.View', paymentStatus: 'paid' } },
 	{ path: 'payments/failed', loadComponent: () => import('./payments/payment-list-page').then(m => m.PaymentListPage), canActivate: [permissionGuard], data: { permission: 'Payments.View', paymentStatus: 'failed' } },
+	{ path: 'shipping/methods/create', loadComponent: () => import('./shipping/shipping-method-form-page').then(m => m.ShippingMethodFormPage), canActivate: [permissionGuard], data: { permission: 'Shipping.Manage' } },
+	{ path: 'shipping/methods/:id/edit', loadComponent: () => import('./shipping/shipping-method-form-page').then(m => m.ShippingMethodFormPage), canActivate: [permissionGuard], data: { permission: 'Shipping.Manage' } },
 	{ path: 'products/categories/add', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Create' } },
 	{ path: 'products/categories/:id/edit', component: CategoryFormPage, canActivate: [permissionGuard], data: { permission: 'Categories.Edit' } },
 	{ path: 'products/brands/add', component: BrandFormPage, canActivate: [permissionGuard], data: { permission: 'Brands.Create' } },

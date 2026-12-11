@@ -186,3 +186,21 @@
 - [x] Vazirmatn font import added to `styles.css`
 - [x] `angular.json` `maximumError` budget bumped from 1MB to 1.2MB
 - [x] Verify: `npx tsc --noEmit` clean, `ng test --watch=false` (289 passed), `ng build` succeeds (1.05 MB)
+
+## Shipping Methods Module
+- [x] Add ShippingMethod, ShippingMethodDraft, ShippingMethodStatusFilter types to shipping/shipping-method.models.ts
+- [x] Add mock data: shipping/shipping-methods.mock.ts with eight methods covering active/inactive and free/paid delivery
+- [x] Add ShippingMethodsService with signal-based CRUD (getById, create, update, delete, setActive, nameExists) and active/inactive computed lists
+- [x] Add ShippingMethodsListPage (search across name/description/delivery time, enabled/disabled filter, clear filters, pagination, empty/no-result states)
+- [x] Add status toggle, shared ConfirmDialog delete flow, and success notifications
+- [x] Add ShippingMethodFormPage (Reactive Forms create/edit, required name and delivery time, optional description, non-negative cost, active toggle)
+- [x] Add duplicate-name validation (trimmed, case-insensitive) and edit pre-population with unknown-ID redirect
+- [x] Add localized copy keys (en/fa/de/ar) in shipping/shipping-methods.copy.ts; RTL for fa/ar, LTR for en/de
+- [x] Reuse shared CMS classes/tokens (cms-form-page, cms-page-heading, cms-form-section, cms-field, cms-toggle-row, cms-form-actions, cms-empty-state, cms-icon-action, cms-pagination-*)
+- [x] Lazy-load the existing Shipping > Shipping Methods menu route at /shipping/methods with Shipping.View
+- [x] Add /shipping/methods/create and /shipping/methods/:id/edit routes guarded by Shipping.Manage; hide actions without Shipping.Manage
+- [x] Leave Shipments and Order Tracking on their existing fallback routes (not implemented in this task)
+- [x] Add service, list page, and form page tests (CRUD, validation, search/filtering, pagination, status toggle, delete, permissions, en/fa/de/ar direction)
+- [x] Add app-level tests for menu navigation, direct URL access, and unauthorized access
+- [x] Verify: `ng test --watch=false` (37 files / 332 tests passed), `ng build` succeeds (existing CSS budget warnings only)
+- [ ] Connect shipping method CRUD to the future backend API

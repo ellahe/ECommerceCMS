@@ -1,0 +1,96 @@
+<main class="cms-form-page shipping-method-form-page" [attr.dir]="i18n.direction()" aria-labelledby="page-title">
+  <header class="cms-page-heading">
+    <div class="heading-copy">
+      <nav class="cms-breadcrumbs" [attr.aria-label]="text(isEditing ? 'breadcrumbsEditMethod' : 'breadcrumbsAddMethod')">
+        <a routerLink="/shipping/methods">{{ text('breadcrumbsShipping') }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ text(isEditing ? 'breadcrumbsEditMethod' : 'breadcrumbsAddMethod') }}</span>
+      </nav>
+      <h1 id="page-title">{{ text(isEditing ? 'editTitle' : 'createTitle') }}</h1>
+      <p>{{ text(isEditing ? 'editDescription' : 'createDescription') }}</p>
+    </div>
+  </header>
+
+  <form class="cms-form" [formGroup]="form" (ngSubmit)="saveMethod()" novalidate>
+    <section class="cms-form-section" aria-labelledby="details-heading">
+      <header class="cms-section-heading">
+        <span class="cms-section-icon"><svg lucideTruck [size]="18" aria-hidden="true"></svg></span>
+        <div>
+          <h2 id="details-heading">{{ text('method') }}</h2>
+          <p>{{ text('name') }}, {{ text('estimatedDeliveryTime') }}</p>
+        </div>
+      </header>
+
+      <div class="cms-fields-grid">
+        <div class="cms-field">
+          <label for="shipping-name">{{ text('name') }} <span class="cms-required-mark">*</span></label>
+          <input id="shipping-name" type="text" formControlName="name" [placeholder]="text('namePlaceholder')" autocomplete="off" />
+          @if (hasError('name', 'required')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+          @else if (hasError('name', 'minlength')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+          @else if (hasError('name', 'maxlength')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+          @else if (hasError('name', 'nameTaken')) { <small class="cms-field-error">{{ text('nameTaken') }}</small> }
+        </div>
+
+        <div class="cms-field">
+          <label for="shipping-delivery-time">{{ text('estimatedDeliveryTime') }} <span class="cms-required-mark">*</span></label>
+          <input id="shipping-delivery-time" type="text" formControlName="estimatedDeliveryTime" [placeholder]="text('estimatedDeliveryTimePlaceholder')" autocomplete="off" />
+          @if (hasError('estimatedDeliveryTime', 'required')) { <small class="cms-field-error">{{ text('estimatedDeliveryTimeRequired') }}</small> }
+          @else if (hasError('estimatedDeliveryTime', 'minlength')) { <small class="cms-field-error">{{ text('estimatedDeliveryTimeRequired') }}</small> }
+          @else if (hasError('estimatedDeliveryTime', 'maxlength')) { <small class="cms-field-error">{{ text('estimatedDeliveryTimeRequired') }}</small> }
+        </div>
+
+        <div class="cms-field full-width">
+          <label for="shipping-description">{{ text('description') }} <span class="cms-optional-mark">{{ text('optional') }}</span></label>
+          <textarea id="shipping-description" formControlName="description" rows="3" maxlength="500" [placeholder]="text('descriptionPlaceholder')"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="cms-form-section" aria-labelledby="pricing-heading">
+      <header class="cms-section-heading">
+        <span class="cms-section-icon"><svg lucideWallet [size]="18" aria-hidden="true"></svg></span>
+        <div>
+          <h2 id="pricing-heading">{{ text('cost') }}</h2>
+          <p>{{ text('currencyToman') }}</p>
+        </div>
+      </header>
+
+      <div class="cms-fields-grid">
+        <div class="cms-field">
+          <label for="shipping-cost">{{ text('cost') }} <span class="cms-required-mark">*</span></label>
+          <input id="shipping-cost" type="number" min="0" step="any" formControlName="cost" inputmode="decimal" dir="ltr" [placeholder]="text('costPlaceholder')" />
+          @if (hasError('cost', 'required')) { <small class="cms-field-error">{{ text('costRequired') }}</small> }
+          @else if (hasError('cost', 'min')) { <small class="cms-field-error">{{ text('costPositive') }}</small> }
+          @else { <small class="cms-formatted-price">{{ text('currencyToman') }}</small> }
+        </div>
+      </div>
+    </section>
+
+    <section class="cms-form-section" aria-labelledby="status-heading">
+      <header class="cms-section-heading">
+        <span class="cms-section-icon"><svg lucideSettings [size]="18" aria-hidden="true"></svg></span>
+        <div>
+          <h2 id="status-heading">{{ text('status') }}</h2>
+          <p>{{ text('statusDescription') }}</p>
+        </div>
+      </header>
+
+      <label class="cms-toggle-row">
+        <span class="cms-toggle-copy">
+          <strong>{{ text('isActive') }}</strong>
+          <small>{{ text('statusDescription') }}</small>
+        </span>
+        <input type="checkbox" formControlName="isActive" />
+        <span class="cms-toggle-control" aria-hidden="true"></span>
+      </label>
+    </section>
+
+    <footer class="cms-form-actions">
+      <a class="cms-cancel-button" routerLink="/shipping/methods">{{ text('cancel') }}</a>
+      <button class="cms-save-button" type="submit">
+        <svg lucideCheck [size]="16" aria-hidden="true"></svg>
+        {{ text(isEditing ? 'updateMethod' : 'saveMethod') }}
+      </button>
+    </footer>
+  </form>
+</main>

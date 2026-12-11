@@ -259,4 +259,53 @@ describe('App', () => {
     expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/products/reviews');
     expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
   });
+
+  it('should load Shipping Methods from the existing Shipping menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/methods');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Shipping Methods');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/shipping/methods');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the shipping method create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/shipping/methods/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Add shipping method');
+  });
+
+  it('should deny shipping method management without Shipping.Manage', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-006');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/methods/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct shipping method list navigation without Shipping.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/methods');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
 });

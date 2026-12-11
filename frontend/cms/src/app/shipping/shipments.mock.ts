@@ -56,7 +56,7 @@ export const MOCK_SHIPMENTS: Shipment[] = [
     orderNumber: 'ORD-10425',
     customerName: 'پرهام نادری',
     carrier: 'Post Iran',
-    trackingNumber: 'IRPOST-3409821',
+    trackingNumber: '',
     shippingMethodId: 'shipping-005',
     shippingMethodName: 'Economy Shipping',
     status: 'pending',

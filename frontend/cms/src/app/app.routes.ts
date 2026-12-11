@@ -41,6 +41,8 @@ const pageRoute = (item: AdminMenuItem): Route => ({
 		? { loadComponent: () => import('./shipping/shipping-methods-list-page').then(module => module.ShippingMethodsListPage) }
 		: item.id === 'shipments'
 		? { loadComponent: () => import('./shipping/shipments-list-page').then(module => module.ShipmentsListPage) }
+		: item.id === 'orderTracking'
+		? { loadComponent: () => import('./shipping/order-tracking-page').then(module => module.OrderTrackingPage) }
 		: { component: item.id === 'productList' ? ProductListPage : item.id === 'addProduct' ? AddProductPage : item.id === 'categories' ? CategoryListPage : item.id === 'brands' ? BrandListPage : item.id === 'attributes' ? AttributeListPage : item.id === 'variants' ? VariantListPage : AdminPage }),
 	...(item.requiredPermission ? { canActivate: [permissionGuard] } : {}),
 	...(item.path ? {} : { pathMatch: 'full' as const }),

@@ -220,4 +220,18 @@
 - [x] Add app-level tests for Shipments menu navigation, direct create URL, and unauthorized access
 - [x] Verify: `ng test --watch=false` (40 files / 365 tests passed), `ng build` succeeds (existing CSS budget warnings only)
 - [ ] Connect shipment CRUD to the future backend API
-- [ ] Implement Order Tracking in a separate task
+
+## Order Tracking Module
+- [x] Add TrackingEvent, TrackingEventStatus, and TrackingRecord types to shipping/order-tracking.models.ts
+- [x] Generate realistic mock tracking events for existing shipments from current shipment status, with chronological timestamps, locations, and full histories (pending through delivered or failed)
+- [x] Add OrderTrackingService computed from ShipmentsService so tracking stays in sync with the shipment store; includes getByShipmentId, distinct carriers, and tracking-number checks
+- [x] Add read-only OrderTrackingPage (search across shipment, order, customer, carrier, and tracking number; status and carrier filters; clear filters; pagination; empty/no-result states)
+- [x] Add tracking details dialog showing order, shipment, carrier, tracking number, current status, shipping method, dates, and a chronologically sorted status timeline
+- [x] Handle shipments with missing tracking numbers gracefully with a localized fallback instead of an empty control
+- [x] Keep the module read-only: no create, edit, delete, event mutation, or shipment status changes
+- [x] Add localized copy keys (en/fa/de/ar) in shipping/order-tracking.copy.ts; RTL for fa/ar, LTR for en/de
+- [x] Lazy-load the existing Shipping > Order Tracking menu route at /shipping/tracking with Shipping.View; preserve Shipping Methods and Shipments routes
+- [x] Add service and page tests (rendering, search, filtering, pagination, timeline ordering, missing tracking data, read-only guarantees, en/fa/de/ar direction)
+- [x] Add app-level tests for Order Tracking menu navigation and unauthorized access
+- [x] Verify: `ng test --watch=false` (42 files / 383 tests passed), `ng build` succeeds (existing CSS budget warnings only)
+- [ ] Connect tracking data to the future backend API

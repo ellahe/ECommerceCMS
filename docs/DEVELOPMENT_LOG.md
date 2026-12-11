@@ -163,3 +163,23 @@
 ### Verified
 - `npx ng build` succeeds (existing unrelated CSS budget warnings only).
 - `npx ng test --watch=false` - 40 test files, 365 tests all passing.
+
+## 2026-12-11 - Order Tracking Module
+
+### Implemented
+- Added a read-only, mock-only Order Tracking module under `frontend/cms/src/app/shipping/`.
+- `order-tracking.models.ts` - `TrackingEvent`, `TrackingEventStatus` (`pending`, `processing`, `shipped`, `inTransit`, `outForDelivery`, `delivered`, `failed`, `cancelled`), and `TrackingRecord` types.
+- `order-tracking.mock.ts` - derives realistic event histories from each shipment's current status: pending shipments show one event, delivered shipments show the full pending-to-delivered chain, failed shipments stop at failure, and cancelled shipments show pending then cancelled. Timestamps spread across each shipment's created/updated window and include event locations.
+- `OrderTrackingService` - computed from `ShipmentsService`, so tracking records stay in sync with the shipment store; exposes `records`, distinct sorted `carriers`, `getByShipmentId`, and `hasTrackingNumber`.
+- `OrderTrackingPage` - search across shipment number, order number, customer name, carrier, and tracking number; current-status and carrier filters; clear-filters; pagination; empty and no-result states; details dialog. The dialog shows order, shipment, carrier, tracking number, shipping method, shipment/estimated dates, current status, and a chronologically sorted status timeline.
+- Missing tracking numbers render a localized "No tracking number" / "Not available" fallback in both the list and details.
+- The module is strictly read-only: no create, edit, delete, event mutation, or shipment status changes. Shipment management remains in the Shipments module.
+- `order-tracking.copy.ts` - English, Persian, German, and Arabic copy. Persian and Arabic render RTL; English and German render LTR.
+- Reused shared CMS classes and tokens (`cms-form-page`, `cms-page-heading`, `cms-breadcrumbs`, `cms-empty-state`, `cms-icon-action`, `cms-details-*`, `cms-pagination-*`).
+- Routing: the existing Shipping > Order Tracking menu entry now lazy-loads the list at `/shipping/tracking`. Access is protected by the existing `Shipping.View` permission. Shipping Methods and Shipments routes are unchanged.
+- Seeded shipment `shipment-004` intentionally has a blank tracking number so the missing-tracking path is exercised by mock data and tests.
+- Tests: added service and page specs covering record generation, status-derived histories, chronological ordering, carrier listing, shipment-store reactivity, rendering, search, filtering, pagination, filter clearing, details timeline, missing tracking data, read-only guarantees, and four-language direction; added app-level route tests for menu navigation and unauthorized access.
+
+### Verified
+- `npx ng build` succeeds (existing unrelated CSS budget warnings only).
+- `npx ng test --watch=false` - 42 test files, 383 tests all passing.

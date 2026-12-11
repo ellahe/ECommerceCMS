@@ -157,7 +157,7 @@ describe('App', () => {
     fixture.detectChanges();
     expect(productsService.getById(productId)?.publicationStatus).toBe('draft');
 
-    compiled.querySelector<HTMLButtonElement>('.danger-action')?.click();
+    compiled.querySelector<HTMLButtonElement>('.cms-danger-action')?.click();
     fixture.detectChanges();
     compiled.querySelector<HTMLButtonElement>('app-confirm-dialog .confirm-button')?.click();
     fixture.detectChanges();
@@ -245,5 +245,18 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Stock overview');
     expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/inventory/stock');
     expect(compiled.querySelectorAll('.summary-card')).toHaveLength(4);
+  });
+
+  it('should load Product Reviews from the Products submenu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/products/reviews');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Product Reviews');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/products/reviews');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
   });
 });

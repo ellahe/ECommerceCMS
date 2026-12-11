@@ -8,14 +8,14 @@ This is the frontend admin CMS for an e-commerce platform. It is an Angular 21 s
 - **Source root:** `cms/src/app/`
 - **Test runner:** Vitest (`ng test`)
 - **Build:** `ng build`
-- **Languages:** en, fa (Persian, RTL), de
+- **Languages:** en, fa (Persian, RTL), de, ar (Arabic, RTL)
 - **Default language:** en
 
 ---
 
 ## 1. Sidebar Menus and Submenus
 
-Defined in `cms/src/app/navigation/admin-menu.config.ts`. The menu is built from `baseAdminMenu` sections and leaves, then enriched with `routePath` and `requiredPermission` via `addAccessPermission()`. Each item has localized labels (`en`/`fa`/`de`) and a Lucide icon.
+Defined in `cms/src/app/navigation/admin-menu.config.ts`. The menu is built from `baseAdminMenu` sections and leaves, then enriched with `routePath` and `requiredPermission` via `addAccessMetadata()`. Each item has localized labels (`en`/`fa`/`de`/`ar`) and a Lucide icon.
 
 | Section | Icon | Submenus (path) |
 |---------|------|-----------------|
@@ -53,6 +53,7 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/products/product-list` | `cms/src/app/products/product-list-page.ts` (`ProductListPage`) | Products.View | Complete |
 | `/products/add-product` | `cms/src/app/products/add-product-page.ts` (`AddProductPage`) | Products.Create | Complete |
 | `/products/:id/edit` | `cms/src/app/products/add-product-page.ts` (`AddProductPage`) | Products.Edit | Complete |
+| `/products/reviews` | `cms/src/app/product-reviews/product-review-list-page.ts` (`ProductReviewListPage`) | Products.View | Complete |
 | `/orders` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
 | `/orders/pending` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
 | `/orders/completed` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
@@ -67,7 +68,7 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 
 **Route resolution notes:**
 - Section items without their own page (e.g. Categories, Brands, Customer List, Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
-- `/inventory/stock`, `/inventory/stock-in`, `/inventory/stock-out` and `/inventory/stock-history` use lazy `loadComponent`; all other pages are eagerly imported.
+- `/inventory/stock`, `/inventory/stock-in`, `/inventory/stock-out`, `/inventory/stock-history` and `/products/reviews` use lazy `loadComponent`; all other pages are eagerly imported.
 - Wildcard `**` redirects to `/`.
 - Section index routes (e.g. `/products`) redirect to the first child.
 
@@ -81,6 +82,7 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 |---------|--------|-------|
 | Dashboard with metrics | Complete | `AdminPage` computes total orders, net sales, active products, customers from mock services |
 | Product list (search, filters, publish toggle, delete) | Complete | `ProductListPage` |
+| Product reviews (search, status/rating filters, details, approve/reject) | Complete | `ProductReviewListPage` + `ProductReviewsService` |
 | Add / Edit product (form, images, SKU validation) | Complete | `AddProductPage` |
 | Orders list (search, status/payment filters, pagination) | Complete | `OrdersListPage` |
 | Order form (create/edit, items, status) | Complete | `OrderFormPage` |
@@ -95,7 +97,7 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Stock history (unified transaction list, filters, search, pagination) | Complete | `StockHistoryPage` |
 | Stock adjustment | Not Implemented | Menu item + permission exist; no page |
 | Stock history | Not Implemented | Menu item + permission exist; no page |
-| Categories / Brands / Attributes / Product Reviews | Not Implemented | Menu items only; no pages |
+| Categories / Brands / Attributes | Not Implemented | Menu items only; no pages |
 | Customers sub-menus (beyond list) | Not Implemented | Menu items only |
 | Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 
@@ -108,6 +110,9 @@ Store overview. Displays four metric cards (total orders, net sales, active prod
 
 ### Product List (`cms/src/app/products/product-list-page.ts`)
 Catalog management. Searchable and filterable table (category, brand, publication status) with pagination. Supports toggling publication status and deleting products. Opens a product details dialog.
+
+### Product Reviews (`cms/src/app/product-reviews/product-review-list-page.ts`)
+Customer review moderation. Searchable and filterable table (moderation status, rating) with pagination. Columns show product (with review title), customer, rating, comment preview, submission date, and moderation status. Opens a review details dialog with the full comment. Approve/reject actions use the shared confirmation dialog and toast notifications; moderation is gated by `Products.Edit`. Reviews are stored in-memory in `ProductReviewsService` and reference existing product/customer mock IDs.
 
 ### Add / Edit Product (`cms/src/app/products/add-product-page.ts`)
 Product creation and editing form. Fields: name, SKU (with uniqueness validation), category, brand, type (physical/digital/service), descriptions, prices, inventory (quantity, minimum, warehouse, status), publication status, featured flag, main image + gallery. Image validation (type/size). Reuses `ProductsService`.
@@ -158,6 +163,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/pages/admin-page.ts` + `admin-page.html` | Dashboard shell + metric cards |
 | `cms/src/app/navigation/admin-sidebar.ts` + `admin-sidebar.html` | Navigation sidebar with permission filtering |
 | `cms/src/app/products/product-list-page.ts` + `product-list-page.html` | Product catalog |
+| `cms/src/app/product-reviews/product-review-list-page.ts` + `product-review-list-page.html` | Product review moderation list + details dialog |
 | `cms/src/app/products/add-product-page.ts` + `add-product-page.html` | Product create/edit form |
 | `cms/src/app/orders/orders-list-page.ts` + `orders-list-page.html` | Orders list |
 | `cms/src/app/orders/order-form-page.ts` + `order-form-page.html` | Order create/edit form |
@@ -175,8 +181,9 @@ Shown when the `permissionGuard` blocks navigation.
 ### Services
 | File | Responsibility |
 |------|----------------|
-| `cms/src/app/admin-language.service.ts` | Language (`en`/`fa`/`de`), direction (`ltr`/`rtl`), shell copy text |
+| `cms/src/app/admin-language.service.ts` | Language (`en`/`fa`/`de`/`ar`), direction (`ltr`/`rtl`), shell copy text |
 | `cms/src/app/products/products.service.ts` | Product CRUD + signal state (`MOCK_PRODUCTS`) |
+| `cms/src/app/product-reviews/product-reviews.service.ts` | Product review signal state + approve/reject/status updates (`MOCK_PRODUCT_REVIEWS`) |
 | `cms/src/app/orders/orders.service.ts` | Order CRUD + signal state (`MOCK_ORDERS`) |
 | `cms/src/app/access-control/services/users.service.ts` | User CRUD + computed users from records + roles |
 | `cms/src/app/access-control/services/roles.service.ts` | Role CRUD + signal state (`MOCK_ROLES`) |
@@ -189,6 +196,7 @@ Shown when the `permissionGuard` blocks navigation.
 | File | Contents |
 |------|----------|
 | `cms/src/app/products/product.models.ts` | `Product`, `ProductInventory`, `Category`, `Brand`, `Warehouse`, `ProductDraft`, `ProductType`, `StockStatus`, `PublicationStatus`, `CurrencyCode` |
+| `cms/src/app/product-reviews/product-review.models.ts` | `ProductReview`, `ProductReviewStatus`, `ProductReviewStatusFilter`, `ProductReviewRatingFilter` |
 | `cms/src/app/orders/order.models.ts` | `Order`, `OrderItem`, `OrderDraft`, `OrderStatus`, `PaymentStatus` |
 | `cms/src/app/access-control/models/access-control.models.ts` | `User`, `UserRecord`, `UserDraft`, `Role`, `Permission`, `RoleDraft`, `LocalizedText` |
 | `cms/src/app/inventory/inventory.models.ts` | `StockOverviewRow`, `StockOverviewStatus`, `StockInTransaction`, `StockOutTransaction`, `StockOutRecordInput`, `TransactionStatus`, `EditableTransactionStatus` |
@@ -198,6 +206,7 @@ Shown when the `permissionGuard` blocks navigation.
 | File | Contents |
 |------|----------|
 | `cms/src/app/products/product-mock-data.ts` | `MOCK_PRODUCTS` (8 products), `PRODUCT_CATEGORIES`, `PRODUCT_BRANDS`, `PRODUCT_WAREHOUSES`, `EXISTING_PRODUCT_SKUS` |
+| `cms/src/app/product-reviews/product-reviews.mock.ts` | `MOCK_PRODUCT_REVIEWS` (9 reviews referencing existing product/customer IDs) |
 | `cms/src/app/orders/order-mock-data.ts` | `MOCK_ORDERS` (8 orders, seeded from products) |
 | `cms/src/app/access-control/mock-data/users.mock.ts` | `MOCK_USER_RECORDS` (8 users) |
 | `cms/src/app/access-control/mock-data/roles.mock.ts` | `MOCK_ROLES` (8 roles with permissions) |
@@ -212,6 +221,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/orders/orders-page.copy.ts` | `OrdersCopyKey` |
 | `cms/src/app/products/product-list.copy.ts` | `ProductListCopyKey` |
 | `cms/src/app/products/product-page.copy.ts` | `ProductPageCopyKey` |
+| `cms/src/app/product-reviews/product-reviews.copy.ts` | `ProductReviewsCopyKey` (en/fa/de/ar) |
 | `cms/src/app/access-control/i18n/access-control.copy.ts` | `AccessCopyKey` + `localizedPermissionLabel()`, `localizedRoleName()`, `localizedRoleDescription()` |
 
 ### Tests
@@ -222,6 +232,8 @@ Shown when the `permissionGuard` blocks navigation.
 - `cms/src/app/inventory/stock-in.service.spec.ts` — service-level tests for all status transitions, stock calculations, double-approval prevention
 - `cms/src/app/inventory/stock-out.service.spec.ts` — service-level tests for all status transitions, stock calculations, double-approval prevention
 - `cms/src/app/inventory/stock-history-page.spec.ts` — transaction combining, Stock In/Out visibility, all-status visibility, edit and status-change reflection, product filtering, search, date range, sorting, pagination, status badges, filter clearing, summary counts
+- `cms/src/app/product-reviews/product-review-list-page.spec.ts` — rendering, search, status/rating filters, pagination, filter clearing, approve/reject confirmation, details dialog, permission gating, and en/fa/de/ar direction
+- `cms/src/app/product-reviews/product-reviews.service.spec.ts` — seeding, product/customer reference integrity, approve/reject/setStatus, unknown IDs
 
 ---
 
@@ -333,7 +345,7 @@ Derived state is computed reactively:
 - Wildcard redirect to `/`
 
 ### Templates
-Angular modern control flow (`@if`, `@for`, `@switch`) is used throughout. All pages bind `[attr.dir]="i18n.direction()"` for RTL. Number/date formatting uses `Intl.NumberFormat` / `Intl.DateTimeFormat` with locale maps (`en-US`, `fa-IR`, `de-DE`).
+Angular modern control flow (`@if`, `@for`, `@switch`) is used throughout. All pages bind `[attr.dir]="i18n.direction()"` for RTL. Number/date formatting uses `Intl.NumberFormat` / `Intl.DateTimeFormat` with locale maps (`en-US`, `fa-IR`, `de-DE`, `ar-SA`).
 
 ---
 
@@ -369,12 +381,12 @@ StockInService ───┘  (record() increases product.inventory.quantity)
 
 ---
 
-## 9. Localization (fa/en/de) and RTL
+## 9. Localization (en/fa/de/ar) and RTL
 
 ### Language service
 `cms/src/app/admin-language.service.ts`:
-- `language = signal<AdminLanguage>('en')` — `AdminLanguage = 'en' | 'fa' | 'de'`
-- `direction = computed(() => this.language() === 'fa' ? 'rtl' : 'ltr')`
+- `language = signal<AdminLanguage>('en')` — `AdminLanguage = 'en' | 'fa' | 'de' | 'ar'`
+- `direction = computed(() => this.language() === 'fa' || this.language() === 'ar' ? 'rtl' : 'ltr')`
 - `text(key)` returns the localized string for the current language
 - `setLanguage(event)` reads a `<select>` value and updates the signal
 
@@ -394,6 +406,7 @@ Copy files:
 - Inventory: `inventory/inventory-overview.copy.ts` (`InventoryCopyKey`)
 - Orders: `orders/orders-page.copy.ts` (`OrdersCopyKey`)
 - Products: `products/product-list.copy.ts`, `products/product-page.copy.ts`
+- Product reviews: `product-reviews/product-reviews.copy.ts`
 - Access control: `access-control/i18n/access-control.copy.ts` (`AccessCopyKey`)
 
 ### Inline localized data
@@ -404,9 +417,9 @@ Copy files:
 
 ### RTL
 - Every page template binds `[attr.dir]="i18n.direction()"`.
-- Persian (`fa`) switches the whole page to `dir="rtl"`; numeric inputs use `dir="ltr"`.
-- Number formatting: `en-US`, `fa-IR`, `de-DE` via `Intl.NumberFormat`.
-- Date formatting: `en-US`, `fa-IR`, `de-DE` via `Intl.DateTimeFormat`.
+- Persian (`fa`) and Arabic (`ar`) switch the whole page to `dir="rtl"`; English (`en`) and German (`de`) use `dir="ltr"`. Numeric inputs use `dir="ltr"`.
+- Number formatting: `en-US`, `fa-IR`, `de-DE`, `ar-SA` via `Intl.NumberFormat`.
+- Date formatting: `en-US`, `fa-IR`, `de-DE`, `ar-SA` via `Intl.DateTimeFormat`.
 - The admin sidebar computes `isRtl` from the language input.
 
 ### Access control permission labels

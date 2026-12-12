@@ -53,8 +53,46 @@ describe('BannersListPage', () => {
     expect(compiled.querySelector('.banner-cell strong')?.textContent).toContain('Summer Escape');
     expect(compiled.querySelector('.type-badge')?.textContent).toContain('Banner');
     expect(compiled.querySelector('.status-badge')?.textContent).toContain('Active');
-    expect(compiled.querySelector('.thumb')?.getAttribute('src')).toBe('https://images.example.com/banners/summer-hero.jpg');
+    const thumbnails = Array.from(compiled.querySelectorAll<HTMLImageElement>('.thumb'));
+    expect(thumbnails).toHaveLength(10);
+    expect(thumbnails[0].getAttribute('src')).toBe('https://placehold.co/1200x500/1f4e5f/ffffff/png?text=Summer+Escape');
+    expect(thumbnails.map(image => image.getAttribute('src'))).toContain('https://placehold.co/1200x500/4b6b8a/ffffff/png?text=Spring+Lookbook');
+    expect(thumbnails.every(image => image.getAttribute('src')?.startsWith('https://'))).toBe(true);
     expect(compiled.querySelector('.pagination-bar')?.textContent).toContain('of 13');
+  });
+
+  it('seeds banners and sliders with reachable image URLs instead of reserved placeholder hosts', async () => {
+    await createPage();
+    const banners = TestBed.inject(BannersService).banners();
+
+    expect(banners.some(banner => banner.type === 'banner')).toBe(true);
+    expect(banners.some(banner => banner.type === 'slider')).toBe(true);
+
+    for (const banner of banners) {
+      const desktopUrl = new URL(banner.imageUrl);
+      const mobileUrl = new URL(banner.mobileImageUrl);
+      expect(desktopUrl.protocol).toBe('https:');
+      expect(mobileUrl.protocol).toBe('https:');
+      expect(desktopUrl.hostname.endsWith('example.com')).toBe(false);
+      expect(mobileUrl.hostname.endsWith('example.com')).toBe(false);
+      expect(desktopUrl.href).not.toBe(mobileUrl.href);
+    }
+  });
+
+  it('replaces a failed thumbnail with the empty-image placeholder', async () => {
+    const fixture = await createPage();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const firstCell = compiled.querySelector<HTMLElement>('tbody tr .thumb-cell')!;
+    const thumbnail = firstCell.querySelector<HTMLImageElement>('.thumb');
+
+    expect(thumbnail).toBeTruthy();
+    expect(firstCell.querySelector('.thumb-empty')).toBeNull();
+
+    thumbnail!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(firstCell.querySelector('img.thumb')).toBeNull();
+    expect(firstCell.querySelector('.thumb-empty')).toBeTruthy();
   });
 
   it('searches by title and subtitle case-insensitively and resets to page 1', async () => {

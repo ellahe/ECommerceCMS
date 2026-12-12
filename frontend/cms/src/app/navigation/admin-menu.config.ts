@@ -103,10 +103,12 @@ const labels = {
   bannersSliders: { en: 'Banners & Sliders', fa: 'بنرها و اسلایدرها', de: 'Banner & Slider', ar: 'البنرات والشرائح' },
   websiteMenus: { en: 'Website Menus', fa: 'منوهای وب‌سایت', de: 'Website-Menüs', ar: 'قوائم الموقع' },
   reportsAnalytics: { en: 'Reports & Analytics', fa: 'گزارش‌ها و تحلیل‌ها', de: 'Berichte & Analysen', ar: 'التقارير والتحليلات' },
+  reportsOverview: { en: 'Reports Overview', fa: 'نمای کلی گزارش‌ها', de: 'Berichtsübersicht', ar: 'نظرة عامة على التقارير' },
   salesReports: { en: 'Sales Reports', fa: 'گزارش فروش', de: 'Verkaufsberichte', ar: 'تقارير المبيعات' },
   orderReports: { en: 'Order Reports', fa: 'گزارش سفارش‌ها', de: 'Bestellberichte', ar: 'تقارير الطلبات' },
   bestSellingProducts: { en: 'Best Selling Products', fa: 'پرفروش‌ترین محصولات', de: 'Bestseller', ar: 'أكثر المنتجات مبيعاً' },
   customerReports: { en: 'Customer Reports', fa: 'گزارش مشتریان', de: 'Kundenberichte', ar: 'تقارير العملاء' },
+  inventoryReports: { en: 'Inventory Reports', fa: 'گزارش موجودی', de: 'Bestandsberichte', ar: 'تقارير المخزون' },
   usersPermissions: { en: 'Users & Permissions', fa: 'کاربران و دسترسی‌ها', de: 'Benutzer & Berechtigungen', ar: 'المستخدمون والأذونات' },
   adminUsers: { en: 'Admin Users', fa: 'کاربران مدیر', de: 'Administratoren', ar: 'مسؤولو النظام' },
   roles: { en: 'Roles', fa: 'نقش‌ها', de: 'Rollen', ar: 'الأدوار' },
@@ -186,10 +188,12 @@ const baseAdminMenu: AdminMenuItem[] = [
     leaf('websiteMenus', 'menus', LucideMenu)
   ]),
   section('reportsAnalytics', 'reports', LucideChartNoAxesCombined, [
+    leaf('reportsOverview', 'overview', LucideChartNoAxesCombined),
     leaf('salesReports', 'sales', LucideTrendingUp),
     leaf('orderReports', 'orders', LucideClipboardList),
     leaf('bestSellingProducts', 'best-sellers', LucideAward),
-    leaf('customerReports', 'customers', LucideUsers)
+    leaf('customerReports', 'customers', LucideUsers),
+    leaf('inventoryReports', 'inventory', LucideBoxes)
   ]),
   section('usersPermissions', 'users', LucideShield, [
     leaf('adminUsers', 'admins', LucideUserRoundCog),
@@ -214,7 +218,7 @@ const requiredPermissionById: Record<string, string> = {
   transactions: 'Payments.View', successfulPayments: 'Payments.View', failedPayments: 'Payments.View',
   shippingMethods: 'Shipping.View', shipments: 'Shipping.View', orderTracking: 'Shipping.View',
   pages: 'Content.View', blogArticles: 'Content.View', bannersSliders: 'Content.View', websiteMenus: 'Content.View',
-  salesReports: 'Reports.View', orderReports: 'Reports.View', bestSellingProducts: 'Reports.View', customerReports: 'Reports.View',
+  reportsOverview: 'Reports.View', salesReports: 'Reports.View', orderReports: 'Reports.View', bestSellingProducts: 'Reports.View', customerReports: 'Reports.View', inventoryReports: 'Reports.View',
   adminUsers: 'Users.View', roles: 'Roles.View',
   generalSettings: 'Settings.View', currencySettings: 'Settings.View', seoSettings: 'Settings.View', smsEmailSettings: 'Settings.View', paymentGatewaySettings: 'Settings.View'
 };
@@ -235,7 +239,14 @@ const routePathById: Record<string, string> = {
   salesCampaigns: '/discounts/campaigns',
   transactions: '/payments/transactions',
   successfulPayments: '/payments/successful',
-  failedPayments: '/payments/failed'
+  failedPayments: '/payments/failed',
+  reportsAnalytics: '/reports',
+  reportsOverview: '/reports',
+  salesReports: '/reports/sales',
+  orderReports: '/reports/orders',
+  bestSellingProducts: '/reports/best-sellers',
+  customerReports: '/reports/customers',
+  inventoryReports: '/reports/inventory'
 };
 
 const addAccessMetadata = (item: AdminMenuItem): AdminMenuItem => ({

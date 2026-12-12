@@ -1,0 +1,56 @@
+.reports-page { width: min(100%, 1220px); margin: 0 auto; padding: 31px 0 42px; color: #23332a; }
+.page-heading { margin-bottom: 22px; }
+.breadcrumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; color: #8a968e; font-size: 10px; }
+.breadcrumbs a { color: #60766a; text-decoration: none; }
+.breadcrumbs a:hover { text-decoration: underline; }
+.page-heading h1 { margin: 0; color: #1d2b24; font-size: clamp(24px, 2.7vw, 31px); font-weight: 650; line-height: 1.4; }
+.page-heading p { margin: 5px 0 0; color: #7d8981; font-size: 11px; }
+
+.report-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 13px 14px; border: 1px solid #e1e8e2; border-radius: 6px; background: #fff; }
+.preset-group { display: flex; flex-wrap: wrap; gap: 4px; }
+.preset-button { min-height: 32px; padding: 0 11px; border: 1px solid #dfe6e0; border-radius: 4px; color: #5b6f62; background: #fff; font: inherit; font-size: 9px; cursor: pointer; }
+.preset-button:hover { border-color: #a9c3b0; color: #2f6342; }
+.preset-button.is-active { border-color: #1e5636; color: #fff; background: #1e5636; }
+.toolbar-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.filter-field { display: grid; gap: 4px; min-width: 150px; color: #76847b; font-size: 9px; }
+.filter-field select { min-height: 34px; padding: 0 9px; border: 1px solid #dfe6e0; border-radius: 4px; color: #34463a; background: #fff; font: inherit; font-size: 10px; }
+.range-caption { color: #8a968e; font-size: 9px; white-space: nowrap; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-card { min-width: 0; min-height: 112px; padding: 15px 17px 13px; border: 1px solid #e1e8e2; border-radius: 6px; background: #fff; box-shadow: 0 3px 12px rgb(22 46 33 / 3%); }
+.kpi-card span { display: block; color: #68766d; font-size: 10px; }
+.kpi-card strong { display: block; margin-top: 12px; color: #20372b; font-family: Arial, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.2; }
+.kpi-card small { display: block; margin-top: 5px; color: #9aa59e; font-size: 9px; }
+
+.report-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 14px; margin-bottom: 16px; }
+.report-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+.report-panel { min-width: 0; overflow: hidden; border: 1px solid #e1e8e2; border-radius: 6px; background: #fff; box-shadow: 0 2px 8px rgb(22 46 33 / 2%); }
+.report-panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 13px 15px; border-bottom: 1px solid #edf0ed; }
+.report-panel h2 { margin: 0; color: #2b3d31; font-size: 12px; font-weight: 650; }
+.report-panel header p { margin: 4px 0 0; color: #8a968e; font-size: 9px; }
+.panel-body { padding: 15px; }
+.panel-body.is-flush { padding: 0; }
+
+.table-scroll { width: 100%; overflow-x: auto; }
+table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: start; }
+th { height: 37px; padding: 0 12px; color: #7e8b82; background: #f8faf8; font-size: 9px; font-weight: 650; text-align: start; white-space: nowrap; }
+td { height: 45px; padding: 8px 12px; border-top: 1px solid #edf0ed; color: #4a5b50; font-size: 9px; white-space: nowrap; }
+tbody tr:hover { background: #fbfdfb; }
+.cell-strong { color: #33463a; font-size: 10px; font-weight: 600; }
+.cell-muted { color: #87938a; font-size: 9px; }
+.cell-number { font-weight: 600; text-align: end; }
+.table-empty { display: grid; place-items: center; min-height: 150px; padding: 20px; color: #8a968e; font-size: 10px; text-align: center; }
+
+@media (max-width: 1000px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .reports-page { padding-top: 23px; }
+  .report-toolbar { align-items: stretch; }
+  .toolbar-filters { width: 100%; }
+  .filter-field { flex: 1 1 100%; }
+  .kpi-card { min-height: 100px; padding: 13px; }
+  .kpi-card strong { font-size: 19px; }
+}

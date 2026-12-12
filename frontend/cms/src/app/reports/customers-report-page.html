@@ -1,0 +1,97 @@
+<main class="reports-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <nav class="breadcrumbs" [attr.aria-label]="text('customersTitle')"><a routerLink="/">{{ text('breadcrumbsHome') }}</a><span>/</span><a routerLink="/reports">{{ text('breadcrumbsReports') }}</a><span>/</span><span>{{ text('customersTitle') }}</span></nav>
+    <h1>{{ text('customersTitle') }}</h1>
+    <p>{{ text('customersSubtitle') }}</p>
+  </header>
+
+  <section class="report-toolbar">
+    <div class="preset-group" role="group" [attr.aria-label]="text('dateRange')">
+      @for (preset of presets; track preset.key) {
+        <button class="preset-button" type="button" [class.is-active]="filters.period() === preset.key" (click)="filters.setPeriod(preset.key)">{{ text(preset.label) }}</button>
+      }
+    </div>
+    <div class="toolbar-filters">
+      <label class="filter-field">
+        <span>{{ text('groupFilter') }}</span>
+        <select [value]="groupId()" (change)="updateGroup($event)">
+          <option value="all">{{ text('allGroups') }}</option>
+          @for (group of groups; track group.id) {
+            <option [value]="group.id">{{ group.localizedName[i18n.language()] }}</option>
+          }
+        </select>
+      </label>
+      <span class="range-caption">{{ rangeLabel() }}</span>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    @for (kpi of kpis(); track kpi.key) {
+      <article class="kpi-card"><span>{{ kpi.label }}</span><strong>{{ kpi.value }}</strong></article>
+    }
+  </section>
+
+  @if (rows().length) {
+    <section class="report-grid">
+      <article class="report-panel">
+        <header><div><h2>{{ text('customerGrowth') }}</h2><p>{{ rangeLabel() }}</p></div></header>
+        <div class="panel-body">
+          <app-report-trend-chart [points]="trendPoints()" [ariaLabel]="text('customerGrowth')" [formatValue]="numberFormatter" />
+        </div>
+      </article>
+      <article class="report-panel">
+        <header><div><h2>{{ text('topCustomers') }}</h2><p>{{ text('value') }}</p></div></header>
+        <div class="panel-body">
+          <app-report-bar-chart [rows]="barRows()" [ariaLabel]="text('topCustomers')" [formatValue]="moneyFormatter" />
+        </div>
+      </article>
+    </section>
+
+    <section class="report-grid">
+      <article class="report-panel">
+        <header><div><h2>{{ text('newVsReturning') }}</h2><p>{{ text('customerGrowth') }}</p></div></header>
+        <div class="panel-body is-flush table-scroll">
+          <table>
+            <thead><tr><th>{{ text('period') }}</th><th>{{ text('newLabel') }}</th><th>{{ text('returningLabel') }}</th></tr></thead>
+            <tbody>
+              @for (row of growthRows(); track row.key) {
+                <tr>
+                  <td class="cell-muted">{{ row.label }}</td>
+                  <td>{{ number(row.newCustomers) }}</td>
+                  <td>{{ number(row.returningCustomers) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <article class="report-panel">
+        <header><div><h2>{{ text('topCustomers') }}</h2><p>{{ text('ordersCount') }}</p></div></header>
+        <div class="panel-body is-flush table-scroll">
+          <table>
+            <thead><tr><th>{{ text('customer') }}</th><th>{{ text('ordersCount') }}</th><th>{{ text('value') }}</th><th>{{ text('firstOrder') }}</th><th>{{ text('customerType') }}</th></tr></thead>
+            <tbody>
+              @for (row of topCustomers(); track row.customerId) {
+                <tr>
+                  <td class="cell-strong">{{ row.name }}</td>
+                  <td>{{ number(row.orders) }}</td>
+                  <td class="cell-number">{{ money(row.value) }}</td>
+                  <td class="cell-muted">{{ date(row.firstOrderDate) }}</td>
+                  <td><span class="state-pill" [class.state-success]="row.isNew" [class.state-neutral]="!row.isNew">{{ typeLabel(row.isNew) }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  } @else {
+    <section class="report-panel">
+      <div class="state-panel">
+        <span class="state-icon" aria-hidden="true">∅</span>
+        <h2>{{ text('noDataTitle') }}</h2>
+        <p>{{ text('noDataDescription') }}</p>
+      </div>
+    </section>
+  }
+</main>

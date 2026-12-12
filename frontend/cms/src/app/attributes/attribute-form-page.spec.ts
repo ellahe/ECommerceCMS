@@ -82,9 +82,9 @@ describe('AttributeFormPage', () => {
 
     const attributesService = TestBed.inject(AttributesService);
     const created = attributesService.create({
-      name: { en: 'Original Attribute', fa: 'ویژگی اصلی', de: 'Originales Attribut' },
+      name: { en: 'Original Attribute', fa: 'ویژگی اصلی', de: 'Originales Attribut', ar: 'سمة أصلية' },
       type: 'select' as AttributeType,
-      values: [{ id: 'v1', value: { en: 'Red', fa: 'قرمز', de: 'Rot' } }],
+      values: [{ id: 'v1', value: { en: 'Red', fa: 'قرمز', de: 'Rot', ar: 'أحمر' } }],
       isActive: true
     });
 

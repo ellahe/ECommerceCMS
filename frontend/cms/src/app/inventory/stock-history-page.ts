@@ -126,7 +126,7 @@ export class StockHistoryPage {
 	}
 
 	protected formatDate(value: string): string {
-		const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
+		const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
 		return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 	}
 
@@ -138,7 +138,7 @@ export class StockHistoryPage {
 		if (value === null) {
 			return this.text('notTracked');
 		}
-		const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
+		const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
 		return new Intl.NumberFormat(locale).format(value);
 	}
 

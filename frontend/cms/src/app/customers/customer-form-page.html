@@ -1,0 +1,147 @@
+<main class="access-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
+    <div>
+      <nav class="breadcrumbs" aria-label="{{ text('customers') }}"><a routerLink="/customers/list">{{ text('customers') }}</a><span>/</span><span>{{ text(isEditing ? 'editCustomer' : 'createCustomer') }}</span></nav>
+      <h1>{{ text(isEditing ? 'editCustomerTitle' : 'createCustomerTitle') }}</h1>
+    </div>
+  </header>
+
+  <form class="user-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideUserRound [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('customerInformation') }}</h2><p>{{ text('fullName') }}, {{ text('email') }}, {{ text('phoneNumber') }}</p></div>
+      </header>
+
+      <div class="fields-grid">
+        <div class="field">
+          <label for="full-name">{{ text('fullName') }} <b>*</b></label>
+          <input id="full-name" type="text" formControlName="fullName" [placeholder]="text('fullNamePlaceholder')" autocomplete="name" />
+          @if (hasError('fullName', 'required')) { <small class="field-error">{{ text('fullNameRequired') }}</small> }
+          @else if (hasError('fullName', 'minlength')) { <small class="field-error">{{ text('fullNameMin') }}</small> }
+          @else if (hasError('fullName', 'maxlength')) { <small class="field-error">{{ text('fullNameMax') }}</small> }
+        </div>
+
+        <div class="field">
+          <label for="email">{{ text('email') }} <b>*</b></label>
+          <input id="email" type="email" formControlName="email" dir="ltr" [placeholder]="text('emailPlaceholder')" autocomplete="email" />
+          @if (hasError('email', 'required')) { <small class="field-error">{{ text('emailRequired') }}</small> }
+          @else if (hasError('email', 'email')) { <small class="field-error">{{ text('emailInvalid') }}</small> }
+          @else if (hasError('email', 'duplicate')) { <small class="field-error">{{ text('emailDuplicate') }}</small> }
+        </div>
+
+        <div class="field">
+          <label for="phone-number">{{ text('phoneNumber') }}</label>
+          <input id="phone-number" type="tel" formControlName="phoneNumber" dir="ltr" [placeholder]="text('phonePlaceholder')" autocomplete="tel" />
+        </div>
+
+        <div class="field">
+          <label for="customer-group">{{ text('customerGroup') }}</label>
+          <div class="select-wrap">
+            <select id="customer-group" formControlName="groupId">
+              <option value="">{{ text('selectGroup') }}</option>
+              @for (group of groups(); track group.id) {
+                <option [value]="group.id">{{ group.name }}</option>
+              }
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="customer-status">{{ text('accountStatus') }}</label>
+          <div class="select-wrap">
+            <select id="customer-status" formControlName="status">
+              <option [ngValue]="true">{{ text('active') }}</option>
+              <option [ngValue]="false">{{ text('inactive') }}</option>
+            </select>
+            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideMapPin [size]="18" aria-hidden="true"></svg></span>
+        <div><h2>{{ text('addresses') }}</h2><p>{{ text('customerListSubtitle') }}</p></div>
+      </header>
+
+      <div class="addresses-grid">
+        @for (addr of addresses.controls; track addr; let i = $index) {
+          <div class="address-card" [class.default-address]="isDefaultAddress(i)">
+            <div class="address-header">
+              <span class="address-type-badge">{{ addressTypeLabel(addr.get('addressType')?.value || 'home') }}</span>
+              <button class="icon-button default-toggle" type="button" [attr.aria-label]="isDefaultAddress(i) ? text('unsetDefault') : text('setDefaultAddress')" (click)="setDefaultAddress(i)" [attr.title]="isDefaultAddress(i) ? text('unsetDefault') : text('setDefaultAddress')">
+                <svg lucideMapPin [size]="14" aria-hidden="true"></svg>
+              </button>
+              <button class="icon-button remove-address" type="button" [attr.aria-label]="text('deleteAddress')" (click)="removeAddress(i)">
+                <svg lucideTrash2 [size]="14" aria-hidden="true"></svg>
+              </button>
+            </div>
+            <div class="address-fields">
+              <div class="field">
+                <label>{{ text('addressLabel') }} <b>*</b></label>
+                <input type="text" [formControl]="addressControl(i, 'label')" [placeholder]="text('addressLabelPlaceholder')" />
+                @if (addr.get('label')?.hasError('required') && (addr.get('label')?.touched || addr.get('label')?.dirty || submitted())) { <small class="field-error">{{ text('addressLabelRequired') }}</small> }
+                @else if (addr.get('label')?.hasError('minlength') && (addr.get('label')?.touched || addr.get('label')?.dirty || submitted())) { <small class="field-error">{{ text('addressLabelMin') }}</small> }
+                @else if (addr.get('label')?.hasError('maxlength') && (addr.get('label')?.touched || addr.get('label')?.dirty || submitted())) { <small class="field-error">{{ text('addressLabelMax') }}</small> }
+              </div>
+              <div class="field">
+                <label for="address-type-{{ i }}">{{ text('addressType') }} <b>*</b></label>
+                <div class="select-wrap">
+                  <select id="address-type-{{ i }}" [formControl]="addressControl(i, 'addressType')">
+                    <option value="home">{{ text('addressTypeHome') }}</option>
+                    <option value="work">{{ text('addressTypeWork') }}</option>
+                    <option value="other">{{ text('addressTypeOther') }}</option>
+                  </select>
+                  <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+                </div>
+                @if (addr.get('addressType')?.hasError('required') && (addr.get('addressType')?.touched || addr.get('addressType')?.dirty || submitted())) { <small class="field-error">{{ text('addressTypeRequired') }}</small> }
+              </div>
+              <div class="field full-width">
+                <label for="address-street-{{ i }}">{{ text('street') }} <b>*</b></label>
+                <input id="address-street-{{ i }}" type="text" [formControl]="addressControl(i, 'street')" [placeholder]="text('streetPlaceholder')" />
+                @if (addr.get('street')?.hasError('required') && (addr.get('street')?.touched || addr.get('street')?.dirty || submitted())) { <small class="field-error">{{ text('streetRequired') }}</small> }
+              </div>
+              <div class="fields-grid compact">
+                <div class="field">
+                  <label for="address-city-{{ i }}">{{ text('city') }} <b>*</b></label>
+                  <input id="address-city-{{ i }}" type="text" [formControl]="addressControl(i, 'city')" [placeholder]="text('cityPlaceholder')" />
+                  @if (addr.get('city')?.hasError('required') && (addr.get('city')?.touched || addr.get('city')?.dirty || submitted())) { <small class="field-error">{{ text('cityRequired') }}</small> }
+                </div>
+                <div class="field">
+                  <label for="address-postal-{{ i }}">{{ text('postalCode') }} <b>*</b></label>
+                  <input id="address-postal-{{ i }}" type="text" [formControl]="addressControl(i, 'postalCode')" [placeholder]="text('postalCodePlaceholder')" />
+                  @if (addr.get('postalCode')?.hasError('required') && (addr.get('postalCode')?.touched || addr.get('postalCode')?.dirty || submitted())) { <small class="field-error">{{ text('postalCodeRequired') }}</small> }
+                </div>
+                <div class="field">
+                  <label for="address-country-{{ i }}">{{ text('country') }} <b>*</b></label>
+                  <div class="select-wrap">
+                    <select id="address-country-{{ i }}" [formControl]="addressControl(i, 'country')">
+                      <option value="Iran">{{ text('country') }}</option>
+                    </select>
+                    <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+                  </div>
+                  @if (addr.get('country')?.hasError('required') && (addr.get('country')?.touched || addr.get('country')?.dirty || submitted())) { <small class="field-error">{{ text('countryRequired') }}</small> }
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+        @if (addresses.controls.length === 0) {
+          <div class="empty-addresses">{{ text('noAddresses') }}</div>
+        }
+        <button class="add-address-button" type="button" (click)="addAddress()">
+          <svg lucidePlus [size]="15" aria-hidden="true"></svg>
+          {{ text('addAddress') }}
+        </button>
+      </div>
+    </section>
+
+    <footer class="form-actions">
+      <a class="cancel-button" routerLink="/customers/list">{{ text('cancelAction') }}</a>
+      <button class="save-button" type="submit"><svg lucideCheck [size]="16" aria-hidden="true"></svg>{{ text('saveChanges') }}</button>
+    </footer>
+  </form>
+</main>

@@ -8,22 +8,22 @@ This is the frontend admin CMS for an e-commerce platform. It is an Angular 21 s
 - **Source root:** `cms/src/app/`
 - **Test runner:** Vitest (`ng test`)
 - **Build:** `ng build`
-- **Languages:** en, fa (Persian, RTL), de
+- **Languages:** en, fa (Persian, RTL), de, ar (Arabic, RTL)
 - **Default language:** en
 
 ---
 
 ## 1. Sidebar Menus and Submenus
 
-Defined in `cms/src/app/navigation/admin-menu.config.ts`. The menu is built from `baseAdminMenu` sections and leaves, then enriched with `routePath` and `requiredPermission` via `addAccessPermission()`. Each item has localized labels (`en`/`fa`/`de`) and a Lucide icon.
+Defined in `cms/src/app/navigation/admin-menu.config.ts`. The menu is built from `baseAdminMenu` sections and leaves, then enriched with `routePath` and `requiredPermission` via `addAccessPermission()`. Each item has localized labels (`en`/`fa`/`de`/`ar`) and a Lucide icon.
 
 | Section | Icon | Submenus (path) |
 |---------|------|-----------------|
 | Dashboard | LucideLayoutDashboard | (root, no children) |
-| Products | LucidePackage | Product List (`product-list`), Add Product (`add-product`), Categories (`categories`), Brands (`brands`), Attributes (`attributes`), Product Reviews (`reviews`) |
+| Products | LucidePackage | Product List (`product-list`), Add Product (`add-product`), Categories (`categories`), Brands (`brands`), Attributes (`attributes`), Variants (`variants`), Product Reviews (`reviews`) |
 | Orders | LucideClipboardList | All Orders (`all`), Pending Orders (`pending`), Completed Orders (`completed`), Cancelled Orders (`cancelled`), Returns & Refunds (`returns`) |
 | Inventory | LucideWarehouse | Product Stock (`stock`), Stock In (`stock-in`), Stock Out (`stock-out`), Stock History (`history`) |
-| Customers | LucideUsers | Customer List (`list`), Customer Groups (`groups`), Customer Addresses (`addresses`) |
+| Customers | LucideUsers | Customer List (`list`), Customer Groups (`groups`) |
 | Discounts & Campaigns | LucideBadgePercent | Coupons (`coupons`), Product Discounts (`products`), Sales Campaigns (`campaigns`) |
 | Payments | LucideCreditCard | Transactions (`transactions`), Successful Payments (`successful`), Failed Payments (`failed`) |
 | Shipping | LucideTruck | Shipping Methods (`methods`), Shipments (`shipments`), Order Tracking (`tracking`) |
@@ -61,6 +61,9 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/products/attributes` | `cms/src/app/attributes/attribute-list-page.ts` (`AttributeListPage`) | Attributes.View | Complete |
 | `/products/attributes/add` | `cms/src/app/attributes/attribute-form-page.ts` (`AttributeFormPage`) | Attributes.Create | Complete |
 | `/products/attributes/:id/edit` | `cms/src/app/attributes/attribute-form-page.ts` (`AttributeFormPage`) | Attributes.Edit | Complete |
+| `/products/variants` | `cms/src/app/variants/variant-list-page.ts` (`VariantListPage`) | Variants.View | Complete |
+| `/products/variants/add` | `cms/src/app/variants/variant-form-page.ts` (`VariantFormPage`) | Variants.Create | Complete |
+| `/products/variants/:id/edit` | `cms/src/app/variants/variant-form-page.ts` (`VariantFormPage`) | Variants.Edit | Complete |
 | `/products/:id/edit` | `cms/src/app/products/add-product-page.ts` (`AddProductPage`) | Products.Edit | Complete |
 | `/orders` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
 | `/orders/pending` | `cms/src/app/orders/orders-list-page.ts` (`OrdersListPage`) | Orders.View | Complete |
@@ -71,10 +74,24 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | `/orders/:id/edit` | `cms/src/app/orders/order-form-page.ts` (`OrderFormPage`) | Orders.Edit | Complete |
 | `/inventory/stock` | `cms/src/app/inventory/stock-overview-page.ts` (`StockOverviewPage`) | Inventory.View | Complete |
 | `/inventory/stock-in` | `cms/src/app/inventory/stock-in-page.ts` (`StockInPage`) | Inventory.View | Complete |
+| `/customers/list` | `cms/src/app/customers/customer-list-page.ts` (`CustomerListPage`) | Customers.View | Complete |
+| `/customers/create` | `cms/src/app/customers/customer-form-page.ts` (`CustomerFormPage`) | Customers.Create | Complete |
+| `/customers/:id/edit` | `cms/src/app/customers/customer-form-page.ts` (`CustomerFormPage`) | Customers.Edit | Complete |
+| `/customers/groups` | `cms/src/app/customers/customer-groups-page.ts` (`CustomerGroupsPage`) | Customers.View | Complete |
+| `/discounts` | `cms/src/app/discounts/discount-list-page.ts` (`DiscountListPage`) | Discounts.View | Complete |
+| `/discounts/create` | `cms/src/app/discounts/discount-form-page.ts` (`DiscountFormPage`) | Discounts.Create | Complete |
+| `/discounts/:id/edit` | `cms/src/app/discounts/discount-form-page.ts` (`DiscountFormPage`) | Discounts.Edit | Complete |
+| `/discounts/products` | `cms/src/app/discounts/discount-list-page.ts` (`DiscountListPage`) | Discounts.View | Complete |
+| `/discounts/campaigns` | `cms/src/app/campaigns/campaign-list-page.ts` (`CampaignListPage`) | Campaigns.View | Complete |
+| `/discounts/campaigns/create` | `cms/src/app/campaigns/campaign-form-page.ts` (`CampaignFormPage`) | Campaigns.Create | Complete |
+| `/discounts/campaigns/:id/edit` | `cms/src/app/campaigns/campaign-form-page.ts` (`CampaignFormPage`) | Campaigns.Edit | Complete |
+| `/payments/transactions` | `cms/src/app/payments/payment-list-page.ts` (`PaymentListPage`) | Payments.View | Complete |
+| `/payments/successful` | `cms/src/app/payments/payment-list-page.ts` (`PaymentListPage`) | Payments.View | Complete |
+| `/payments/failed` | `cms/src/app/payments/payment-list-page.ts` (`PaymentListPage`) | Payments.View | Complete |
 
 **Route resolution notes:**
-- Section items without their own page (e.g. Customer List, Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
-- `/inventory/stock` and `/inventory/stock-in` use lazy `loadComponent`; all other pages are eagerly imported.
+- Section items without their own page (e.g. Settings) fall through to `AdminPage` as a generic shell — they are menu placeholders, not implemented pages.
+- `/inventory/stock` and `/inventory/stock-in` use lazy `loadComponent`; all customer routes and all ADMIN_MENU page routes use lazy `loadComponent`; remaining pages are eagerly imported.
 - Wildcard `**` redirects to `/`.
 - Section index routes (e.g. `/products`) redirect to the first child.
 
@@ -106,9 +123,22 @@ Defined in `cms/src/app/app.routes.ts` and `cms/src/app/app.config.ts` (bootstra
 | Brands form | Complete | `BrandFormPage` at `/products/brands/add` and `/products/brands/:id/edit` |
 | Attributes list | Complete | `AttributeListPage` at `/products/attributes` |
 | Attributes form | Complete | `AttributeFormPage` at `/products/attributes/add` and `/products/attributes/:id/edit` |
+| Variants list | Complete | `VariantListPage` at `/products/variants` |
+| Variants form | Complete | `VariantFormPage` at `/products/variants/add` and `/products/variants/:id/edit` |
+| Customers list | Complete | `CustomerListPage` at `/customers/list` |
+| Customers form | Complete | `CustomerFormPage` at `/customers/create` and `/customers/:id/edit` |
+| Customer groups | Complete | `CustomerGroupsPage` at `/customers/groups` |
+| Customer addresses | Complete | Managed inline in `CustomerFormPage` at `/customers/create` and `/customers/:id/edit`; separate addresses page removed |
+| Discounts list (Coupons, scope=order) | Complete | `DiscountListPage` at `/discounts` |
+| Discounts list (Product Discounts, scope=products|categories) | Complete | `DiscountListPage` at `/discounts/products` |
+| Discounts form | Complete | `DiscountFormPage` at `/discounts/create` and `/discounts/:id/edit` |
+| Campaigns list | Complete | `CampaignListPage` at `/discounts/campaigns` |
+| Campaigns form | Complete | `CampaignFormPage` at `/discounts/campaigns/create` and `/discounts/campaigns/:id/edit` |
+| Payments - Transactions list | Complete | `PaymentListPage` at `/payments/transactions` |
+| Payments - Successful Payments list | Complete | `PaymentListPage` at `/payments/successful` |
+| Payments - Failed Payments list | Complete | `PaymentListPage` at `/payments/failed` |
 | Product Reviews | Not Implemented | Menu item only; no page |
-| Customers sub-menus (beyond list) | Not Implemented | Menu items only |
-| Discounts, Payments, Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
+| Shipping, Content, Reports, Settings | Not Implemented | Menu items only; no pages |
 
 ---
 
@@ -124,10 +154,10 @@ Catalog management. Searchable and filterable table (category, brand, publicatio
 Product creation and editing form. Fields: name, SKU (with uniqueness validation), category, brand, type (physical/digital/service), descriptions, prices, inventory (quantity, minimum, warehouse, status), publication status, featured flag, main image + gallery. Image validation (type/size). Reuses `ProductsService`.
 
 ### Orders List (`cms/src/app/orders/orders-list-page.ts`)
-Order management. Searchable and filterable table (status, payment status) with pagination. Supports updating order status and deleting orders. Opens an order details dialog showing items, subtotal, shipping, total, and shipping address.
+Order management. Searchable and filterable table (status, payment status) with pagination. Each row shows order number, customer name, customer phone number, date, items, total, payment status, and order status. Supports updating order status and deleting orders. Opens an order details dialog showing items, subtotal, shipping, total, and shipping address. Orders are linked to customers via `customerId`.
 
 ### Order Form (`cms/src/app/orders/order-form-page.ts`)
-Order creation and editing. Reactive form with customer details, order items (product + quantity, dynamic line items), totals (subtotal + shipping), currency, status, payment status, and notes. Navigates back to orders list on save.
+Order creation and editing. Reactive form with a required customer selector linking to an existing customer via `customerId`. Selecting a customer auto-fills `customerName`, `email`, and `phoneNumber` (editable as order-time snapshots). Includes order items (product + quantity, dynamic line items), totals (subtotal + shipping), currency, status, payment status, and notes. Navigates back to orders list on save. Does not create or edit customer records.
 
 ### Users List (`cms/src/app/access-control/users/pages/users-list-page.ts`)
 User account management. Searchable and filterable table (role, active/inactive) with pagination. Supports activating/deactivating and deleting users. Opens a user details dialog.
@@ -146,6 +176,14 @@ Inventory monitoring. Four summary cards (total products, total stock, low-stock
 
 ### Stock In (`cms/src/app/inventory/stock-in-page.ts`)
 Receive new stock. Form: product selection (only inventory-tracked products), quantity (required, min 1), unit cost (optional), reference number (optional), notes (optional). On submit, records a transaction and increases the product's inventory quantity via `StockInService` → `ProductsService`. Shows a transaction history table.
+
+### Payments (`cms/src/app/payments/payment-list-page.ts`)
+Payment transaction management. Three filtered views reuse a single `PaymentListPage` component:
+- `/payments/transactions` — all transactions
+- `/payments/successful` — paid transactions only
+- `/payments/failed` — failed transactions only
+
+Each view supports search, status/method/gateway filters, pagination, and a transaction details dialog showing order, customer, gateway response, and failure reason where applicable.
 
 ### Access Denied (`cms/src/app/access-control/shared/pages/access-denied-page.ts`)
 Shown when the `permissionGuard` blocks navigation.
@@ -168,21 +206,90 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/brands/brand-form-page.ts` + `brand-form-page.html` | Brand create/edit form |
 | `cms/src/app/attributes/attribute-list-page.ts` + `attribute-list-page.html` | Attribute list with search, type/values/product count columns, view details dialog |
 | `cms/src/app/attributes/attribute-form-page.ts` + `attribute-form-page.html` | Attribute create/edit form |
+| `cms/src/app/variants/variant-list-page.ts` + `variant-list-page.html` | Variant list with search, SKU/product/attributes/price/stock/status columns, view details dialog |
+| `cms/src/app/variants/variant-form-page.ts` + `variant-form-page.html` | Variant create/edit form |
 | `cms/src/app/orders/orders-list-page.ts` + `orders-list-page.html` | Orders list |
 | `cms/src/app/orders/order-form-page.ts` + `order-form-page.html` | Order create/edit form |
 | `cms/src/app/access-control/users/pages/users-list-page.ts` + `users-list-page.html` | Users list |
 | `cms/src/app/access-control/roles/pages/roles-list-page.ts` + `roles-list-page.html` | Roles list |
 | `cms/src/app/inventory/stock-overview-page.ts` + `stock-overview-page.html` | Stock overview |
 | `cms/src/app/inventory/stock-in-page.ts` + `stock-in-page.html` | Stock in form + transactions |
+| `cms/src/app/payments/payment-list-page.ts` + `payment-list-page.html` | Payment transactions list (all/successful/failed) with details dialog |
 | `cms/src/app/access-control/shared/components/toast-host.ts` | Toast notification host |
 
+#### CMS List Page Design System (global via `src/styles.css`)
+Shared patterns extracted from list pages to reduce per-component CSS bundle size:
+
+| Class | Purpose |
+|-------|---------|
+| `cms-empty-state` + `cms-empty-icon` | Empty state container and icon |
+| `cms-details-backdrop` + `cms-details-dialog` | Details dialog overlay and panel |
+| `cms-icon-action` + `cms-danger-action` | Icon button and danger variant hover |
+| `cms-pagination-bar` + `cms-pagination-controls` | Pagination bar and controls |
+
+These are used by product-list-page, users-list-page, and other list pages. Component CSS files only contain page-specific overrides.
+
 ### Styles (co-located CSS per page)
-- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `attribute-list-page.css`, `attribute-form-page.css`, `admin-sidebar.css`, `toast-host.css`
+- `admin-page.css`, `stock-overview-page.css`, `stock-in-page.css`, `order-form-page.css`, `product-list-page.css`, `add-product-page.css`, `category-list-page.css`, `category-form-page.css`, `brand-list-page.css`, `brand-form-page.css`, `attribute-list-page.css`, `attribute-form-page.css`, `variant-list-page.css`, `variant-form-page.css`, `discount-list-page.css`, `campaign-list-page.css`, `payment-list-page.css`, `admin-sidebar.css`, `toast-host.css`
+
+#### CSS Bundle Budgets (`angular.json`)
+- **Initial bundle:** 500 kB warning / 1 MB error — production build must stay under 1 MB
+- **Per-component style:** 4 kB warning / 8 kB error — each component CSS file must stay under 4 kB
+- Shared styles live in `src/styles.css` and are not subject to the per-component budget
+
+#### CMS Form Design System (global via `src/styles.css`)
+
+- **Colors:** `--cms-text` (#23332a), `--cms-text-muted` (#7d8981), `--cms-text-control` (#26382c), `--cms-text-heading` (#1d2b24), `--cms-primary` (#1e5636), `--cms-border` (#dfe6e0), `--cms-error-text` (#bb4f43), `--cms-success-text` (#28603b)
+- **Typography:** `clamp(24px, 2.7vw, 31px)` h1, 11px labels, 9px errors, 10px buttons
+- **Sizing:** 39px control height, 37px button height, 4px/6px border radius, 64px actions height
+
+**Reusable classes:**
+| Class | Purpose |
+|-------|---------|
+| `cms-form-page` | Page shell (max-width, centered, padding) |
+| `cms-page-heading` | Page title + description row |
+| `cms-form-layout` | Two-column grid (main + side column) |
+| `cms-form-section` | Card section with border/shadow |
+| `cms-section-heading` | Section title with icon |
+| `cms-fields-grid` | 2-column field grid (1 column on mobile) |
+| `cms-field` | Individual field (label + control) |
+| `cms-field.full-width` | Full-width field |
+| `cms-field-error` | Error message text |
+| `cms-form-actions` | Sticky save/cancel footer |
+| `cms-save-button` / `cms-cancel-button` / `cms-draft-button` | Action buttons |
+| `cms-select-wrap` | Select with chevron icon |
+| `cms-input-with-unit` | Input with unit suffix (price fields) |
+| `cms-toggle-row` | Checkbox styled as toggle switch |
+| `cms-success-notice` | Success alert banner |
+| `cms-breadcrumbs` | Breadcrumb navigation |
+| `cms-multi-select-*` | Multi-select checkbox rows |
+| `cms-attribute-field` | Full-width attribute field |
+
+**Responsive:** 2-column grid → 1 column at 820px; mobile padding/heading adjustments at 560px. RTL support via `[attr.dir]` on page templates.
+
+Test-queried class names (`.global-actions`, `.field-error`, `.success-notice`) are preserved alongside shared classes to avoid breaking existing test selectors.
+
+### Sidebar Layout (`admin-sidebar` + `app.css`)
+The sidebar uses a CSS Grid two-column layout in `app.css`:
+- `.admin-layout` — `display: grid` with `grid-template-columns: var(--rail-width) minmax(0, 1fr)` and `min-height: 100dvh`. Expands naturally when page content exceeds viewport height.
+- `.content-area` — `min-height: 100dvh`, fills the second grid column. Grows with router outlet content.
+- `.sidebar` — `height: 100%` (set in `admin-sidebar.css`), fills the grid row. Extends to the full content height so the background covers the entire page while scrolling.
+- Short pages: `min-height: 100dvh` on both `.admin-layout` and `.content-area` ensures the layout is at least viewport height.
+- Collapsed sidebar: `--rail-width` changes from `278px` to `78px` via `.sidebar-is-collapsed` class; height behavior unchanged.
+- Mobile (`max-width: 820px`): `.admin-layout` switches to `display: block`; sidebar becomes a fixed-position drawer overlay with `height: 100dvh`. Unaffected by the base `height: 100%` change.
+- RTL/LTR: handled via `[attr.dir]` on `.admin-layout` and `.sidebar`; no layout changes needed.
+- No nested scrollbars: sidebar uses `overflow: visible` with internal `menu-list` using `overflow-y: auto`.
+
+**Files:**
+- `cms/src/app/app.css` — `.admin-layout`, `.content-area`, `.topbar` grid layout
+- `cms/src/app/navigation/admin-sidebar.css` — `.sidebar`, `:host`, collapsed/mobile/RTV overrides
+- `cms/src/app/navigation/admin-sidebar.html` — sidebar markup (header, workspace switcher, menu list, footer)
+- `cms/src/app/navigation/admin-sidebar.ts` — sidebar component logic (collapse toggle, mobile open, section expansion)
 
 ### Services
 | File | Responsibility |
 |------|----------------|
-| `cms/src/app/admin-language.service.ts` | Language (`en`/`fa`/`de`), direction (`ltr`/`rtl`), shell copy text |
+| `cms/src/app/admin-language.service.ts` | Language (`en`/`fa`/`de`/`ar`), direction (`ltr`/`rtl`), shell copy text |
 | `cms/src/app/products/products.service.ts` | Product CRUD + signal state (`MOCK_PRODUCTS`) |
 | `cms/src/app/orders/orders.service.ts` | Order CRUD + signal state (`MOCK_ORDERS`) |
 | `cms/src/app/access-control/services/users.service.ts` | User CRUD + computed users from records + roles |
@@ -193,6 +300,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/attributes/attributes.service.ts` | Attribute CRUD + signal state seeded from `PRODUCT_ATTRIBUTES`, with value management and deletion protection when products reference the attribute |
 | `cms/src/app/access-control/services/notification.service.ts` | Toast notifications (success/error/info) |
 | `cms/src/app/access-control/services/permission.service.ts` | Permission checks from mock user's roles |
+| `cms/src/app/payments/payments.service.ts` | Payment transaction CRUD + signal state (`MOCK_TRANSACTIONS`), computed successful/failed/pending views |
 
 ### Models
 | File | Contents |
@@ -201,6 +309,7 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/orders/order.models.ts` | `Order`, `OrderItem`, `OrderDraft`, `OrderStatus`, `PaymentStatus` |
 | `cms/src/app/access-control/models/access-control.models.ts` | `User`, `UserRecord`, `UserDraft`, `Role`, `Permission`, `RoleDraft`, `LocalizedText` |
 | `cms/src/app/inventory/inventory.models.ts` | `StockOverviewRow`, `StockOverviewStatus`, `StockInTransaction` |
+| `cms/src/app/payments/payment.models.ts` | `Payment`, `PaymentDraft`, `PaymentStatus`, `PaymentMethod`, `PaymentGateway` |
 | `cms/src/app/navigation/admin-menu.config.ts` | `AdminLanguage`, `LocalizedLabel`, `AdminMenuItem`, `ADMIN_MENU` |
 
 ### Mock Data
@@ -212,16 +321,18 @@ Shown when the `permissionGuard` blocks navigation.
 | `cms/src/app/access-control/mock-data/roles.mock.ts` | `MOCK_ROLES` (8 roles with permissions) |
 | `cms/src/app/access-control/mock-data/permissions.mock.ts` | `MOCK_PERMISSIONS` (module.action IDs) |
 | `cms/src/app/access-control/mock-data/session.mock.ts` | `MOCK_AUTHENTICATED_USER_ID = 'user-001'` |
+| `cms/src/app/payments/payment-mock-data.ts` | `MOCK_TRANSACTIONS` (10 transactions across paid/pending/failed/refunded, multiple gateways/methods/currencies) |
 
 ### Copy / Localization
 | File | Key Type |
 |------|----------|
-| `cms/src/app/admin-language.service.ts` | `ShellCopyKey` (shell UI) |
+| `cms/src/app/admin-language.service.ts` | `ShellCopyKey` (shell UI; includes `ar:` block + `arabicOption`) |
 | `cms/src/app/inventory/inventory-overview.copy.ts` | `InventoryCopyKey` |
 | `cms/src/app/orders/orders-page.copy.ts` | `OrdersCopyKey` |
 | `cms/src/app/products/product-list.copy.ts` | `ProductListCopyKey` |
 | `cms/src/app/products/product-page.copy.ts` | `ProductPageCopyKey` |
 | `cms/src/app/access-control/i18n/access-control.copy.ts` | `AccessCopyKey` + `localizedPermissionLabel()`, `localizedRoleName()`, `localizedRoleDescription()` |
+| `cms/src/app/payments/payments.copy.ts` | `PaymentsCopyKey` |
 
 ### Tests
 - `cms/src/app/app.spec.ts` — shell navigation, language switching, product catalog, users/roles routing, orders, stock overview route
@@ -238,6 +349,8 @@ Shown when the `permissionGuard` blocks navigation.
 - `cms/src/app/attributes/attributes.service.spec.ts` — CRUD lifecycle, duplicate name detection, deletion protection, active/inactive filtering, status toggle, signal reactivity, value add/update/delete, duplicate value detection
 - `cms/src/app/attributes/attribute-list-page.spec.ts` — attribute rows from service, localized name display, type/values/product count, status pills, search filtering across en/fa/de, reactive updates, single source of truth, View Details dialog
 - `cms/src/app/attributes/attribute-form-page.spec.ts` — invalid required fields in create mode, duplicate name rejection, new attribute creation + success notification, form pre-population in edit mode, add/delete attribute values
+- `cms/src/app/discounts/discounts.service.spec.ts` — CRUD lifecycle, duplicate code detection, signal reactivity
+- `cms/src/app/campaigns/campaigns.service.spec.ts` — CRUD lifecycle, signal reactivity
 
 ---
 
@@ -355,8 +468,8 @@ StockInService ───┘  (record() increases product.inventory.quantity)
 
 ### Language service
 `cms/src/app/admin-language.service.ts`:
-- `language = signal<AdminLanguage>('en')` — `AdminLanguage = 'en' | 'fa' | 'de'`
-- `direction = computed(() => this.language() === 'fa' ? 'rtl' : 'ltr')`
+- `language = signal<AdminLanguage>('en')` — `AdminLanguage = 'en' | 'fa' | 'de' | 'ar'`
+- `direction = computed(() => this.language() === 'fa' || this.language() === 'ar' ? 'rtl' : 'ltr')`
 - `text(key)` returns the localized string for the current language
 - `setLanguage(event)` reads a `<select>` value and updates the signal
 
@@ -367,12 +480,13 @@ const english = { ... } satisfies Record<string, string>;
 export type XxxCopyKey = keyof typeof english;
 const persian: Record<XxxCopyKey, string> = { ... };
 const german: Record<XxxCopyKey, string> = { ... };
-export const XXX_COPY: Record<AdminLanguage, Record<XxxCopyKey, string>> = { en: english, fa: persian, de: german };
+const arabic: Record<XxxCopyKey, string> = { ... };
+export const XXX_COPY: Record<AdminLanguage, Record<XxxCopyKey, string>> = { en: english, fa: persian, de: german, ar: arabic };
 export function xxxText(language, key) { return XXX_COPY[language][key]; }
 ```
 
 Copy files:
-- Shell UI: `admin-language.service.ts` (`ShellCopyKey`)
+- Shell UI: `admin-language.service.ts` (`ShellCopyKey`) — includes `ar:` block + `arabicOption` ShellCopyKey
 - Inventory: `inventory/inventory-overview.copy.ts` (`InventoryCopyKey`)
 - Orders: `orders/orders-page.copy.ts` (`OrdersCopyKey`)
 - Products: `products/product-list.copy.ts`, `products/product-page.copy.ts`
@@ -380,6 +494,9 @@ Copy files:
 - Brands: `brands/brands.copy.ts` (`BrandsCopyKey`)
 - Attributes: `attributes/attributes.copy.ts` (`AttributesCopyKey`)
 - Access control: `access-control/i18n/access-control.copy.ts` (`AccessCopyKey`)
+- Discounts: `discounts/discounts.copy.ts` (`DiscountsCopyKey`)
+- Campaigns: `campaigns/campaigns.copy.ts` (`CampaignsCopyKey`)
+- Payments: `payments/payments.copy.ts` (`PaymentsCopyKey`)
 
 ### Inline localized data
 `product-mock-data.ts` localizes category/brand/warehouse names inline:
@@ -389,13 +506,13 @@ Copy files:
 
 ### RTL
 - Every page template binds `[attr.dir]="i18n.direction()"`.
-- Persian (`fa`) switches the whole page to `dir="rtl"`; numeric inputs use `dir="ltr"`.
-- Number formatting: `en-US`, `fa-IR`, `de-DE` via `Intl.NumberFormat`.
-- Date formatting: `en-US`, `fa-IR`, `de-DE` via `Intl.DateTimeFormat`.
+- Persian (`fa`) and Arabic (`ar`) switch the whole page to `dir="rtl"`; numeric inputs use `dir="ltr"`.
+- Number formatting: `en-US`, `fa-IR`, `de-DE`, `ar-SA` via `Intl.NumberFormat`.
+- Date formatting: `en-US`, `fa-IR`, `de-DE`, `ar-SA` via `Intl.DateTimeFormat`.
 - The admin sidebar computes `isRtl` from the language input.
 
 ### Access control permission labels
-`access-control.copy.ts` provides `localizedPermissionLabel()` and `localizedRoleName()`/`localizedRoleDescription()` for displaying permissions and roles in the user's language, with German using `Module: Action` order and others using `Action Module`.
+`access-control.copy.ts` provides `localizedPermissionLabel()` and `localizedRoleName()`/`localizedRoleDescription()` for displaying permissions and roles in the user's language, with German using `Module: Action` order and others (including Arabic) using `Action Module`.
 
 ---
 

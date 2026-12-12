@@ -1,7 +1,7 @@
-<main class="brand-page" [attr.dir]="i18n.direction()" aria-labelledby="page-title">
-  <header class="page-heading">
+<main class="cms-form-page" [attr.dir]="i18n.direction()" aria-labelledby="page-title">
+  <header class="cms-page-heading">
     <div class="heading-copy">
-      <nav class="breadcrumbs" [attr.aria-label]="text(isEditing ? 'breadcrumbsEditBrand' : 'breadcrumbsAddBrand')">
+      <nav class="cms-breadcrumbs" [attr.aria-label]="text(isEditing ? 'breadcrumbsEditBrand' : 'breadcrumbsAddBrand')">
         <a routerLink="/products/product-list">{{ text('breadcrumbsProducts') }}</a>
         <span aria-hidden="true">/</span>
         <a routerLink="/products/brands">{{ text('breadcrumbsBrands') }}</a>
@@ -14,119 +14,121 @@
   </header>
 
   @if (successMessageKey()) {
-    <div class="success-notice" role="status">
+    <div class="cms-success-notice" role="status">
       <svg lucideCheck [size]="17" aria-hidden="true"></svg>
       <span>{{ successMessage() }}</span>
     </div>
   }
 
-  <form class="brand-form" [formGroup]="form" (ngSubmit)="saveBrand()" novalidate>
-    <div class="form-layout">
-      <div class="form-main-column">
-        <section class="form-section" aria-labelledby="basic-heading">
-          <header class="section-heading">
-            <span class="section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
+  <form class="cms-form" [formGroup]="form" (ngSubmit)="saveBrand()" novalidate>
+    <div class="cms-form-layout">
+      <div class="cms-form-main-column">
+        <section class="cms-form-section" aria-labelledby="basic-heading">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
             <div>
               <h2 id="basic-heading">{{ text('name') }}</h2>
               <p>{{ text(isEditing ? 'updateBrand' : 'createBrand') }}</p>
             </div>
           </header>
 
-          <div class="fields-grid">
-            <div class="field">
-              <label for="brand-name-en">{{ text('nameEn') }} <span class="required-mark">*</span></label>
+          <div class="cms-fields-grid">
+            <div class="cms-field">
+              <label for="brand-name-en">{{ text('nameEn') }} <span class="cms-required-mark">*</span></label>
               <input id="brand-name-en" type="text" formControlName="nameEn" [placeholder]="text('nameRequired')" autocomplete="off" />
-              @if (hasError('nameEn', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
-              @else if (hasError('nameEn', 'minlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
-              @else if (hasError('nameEn', 'maxlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
-              @else if (hasError('nameEn', 'nameTaken')) { <small class="field-error">{{ text('nameTaken') }}</small> }
+              @if (hasError('nameEn', 'required')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameEn', 'minlength')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameEn', 'maxlength')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameEn', 'nameTaken')) { <small class="cms-field-error">{{ text('nameTaken') }}</small> }
             </div>
 
-            <div class="field">
-              <label for="brand-name-fa">{{ text('nameFa') }} <span class="required-mark">*</span></label>
+            <div class="cms-field">
+              <label for="brand-name-fa">{{ text('nameFa') }} <span class="cms-required-mark">*</span></label>
               <input id="brand-name-fa" type="text" formControlName="nameFa" [placeholder]="text('nameRequired')" autocomplete="off" />
-              @if (hasError('nameFa', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
-              @else if (hasError('nameFa', 'minlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
-              @else if (hasError('nameFa', 'maxlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @if (hasError('nameFa', 'required')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameFa', 'minlength')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameFa', 'maxlength')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
             </div>
 
-            <div class="field">
-              <label for="brand-name-de">{{ text('nameDe') }} <span class="required-mark">*</span></label>
+            <div class="cms-field">
+              <label for="brand-name-de">{{ text('nameDe') }} <span class="cms-required-mark">*</span></label>
               <input id="brand-name-de" type="text" formControlName="nameDe" [placeholder]="text('nameRequired')" autocomplete="off" />
-              @if (hasError('nameDe', 'required')) { <small class="field-error">{{ text('nameRequired') }}</small> }
-              @else if (hasError('nameDe', 'minlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
-              @else if (hasError('nameDe', 'maxlength')) { <small class="field-error">{{ text('nameRequired') }}</small> }
+              @if (hasError('nameDe', 'required')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameDe', 'minlength')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
+              @else if (hasError('nameDe', 'maxlength')) { <small class="cms-field-error">{{ text('nameRequired') }}</small> }
             </div>
           </div>
         </section>
 
-        <section class="form-section" aria-labelledby="description-heading">
-          <header class="section-heading">
-            <span class="section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
+        <section class="cms-form-section" aria-labelledby="description-heading">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
             <div>
               <h2 id="description-heading">{{ text('description') }}</h2>
               <p>{{ text('optional') }}</p>
             </div>
           </header>
 
-          <div class="fields-grid">
-            <div class="field">
+          <div class="cms-fields-grid">
+            <div class="cms-field">
               <label for="brand-description-en">{{ text('descriptionEn') }}</label>
               <textarea id="brand-description-en" formControlName="descriptionEn" rows="2" maxlength="500" [placeholder]="text('description')"></textarea>
             </div>
 
-            <div class="field">
+            <div class="cms-field">
               <label for="brand-description-fa">{{ text('descriptionFa') }}</label>
               <textarea id="brand-description-fa" formControlName="descriptionFa" rows="2" maxlength="500" [placeholder]="text('description')"></textarea>
             </div>
 
-            <div class="field">
+            <div class="cms-field">
               <label for="brand-description-de">{{ text('descriptionDe') }}</label>
               <textarea id="brand-description-de" formControlName="descriptionDe" rows="2" maxlength="500" [placeholder]="text('description')"></textarea>
             </div>
           </div>
         </section>
 
-        <section class="form-section" aria-labelledby="logo-heading">
-          <header class="section-heading">
-            <span class="section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
+        <section class="cms-form-section" aria-labelledby="logo-heading">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
             <div>
               <h2 id="logo-heading">{{ text('logoUrl') }}</h2>
               <p>{{ text('optional') }}</p>
             </div>
           </header>
 
-          <div class="fields-grid">
-            <div class="field field-wide">
+          <div class="cms-fields-grid">
+            <div class="cms-field full-width">
               <label for="brand-logo-url">{{ text('logoUrl') }}</label>
               <input id="brand-logo-url" type="url" formControlName="logoUrl" [placeholder]="text('logoUrlPlaceholder')" autocomplete="off" />
             </div>
           </div>
         </section>
 
-        <section class="form-section" aria-labelledby="status-heading">
-          <header class="section-heading">
-            <span class="section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
+        <section class="cms-form-section" aria-labelledby="status-heading">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucideChevronDown [size]="18" aria-hidden="true"></svg></span>
             <div>
               <h2 id="status-heading">{{ text('status') }}</h2>
               <p>{{ text(isEditing ? 'updateBrand' : 'createBrand') }}</p>
             </div>
           </header>
 
-          <div class="field">
-            <label for="brand-is-active">{{ text('status') }}</label>
-            <select id="brand-is-active" formControlName="isActive">
-              <option value="true">{{ text('active') }}</option>
-              <option value="false">{{ text('inactive') }}</option>
-            </select>
+          <div class="cms-fields-grid">
+            <div class="cms-field">
+              <label for="brand-is-active">{{ text('status') }}</label>
+              <select id="brand-is-active" formControlName="isActive">
+                <option value="true">{{ text('active') }}</option>
+                <option value="false">{{ text('inactive') }}</option>
+              </select>
+            </div>
           </div>
         </section>
       </div>
     </div>
 
-    <footer class="form-actions">
-      <a class="cancel-button" routerLink="/products/brands">{{ text('cancel') }}</a>
-      <button class="save-button" type="submit" [disabled]="form.invalid">
+    <footer class="cms-form-actions">
+      <a class="cms-cancel-button" routerLink="/products/brands">{{ text('cancel') }}</a>
+      <button class="cms-save-button" type="submit" [disabled]="form.invalid">
         <svg lucideCheck [size]="16" aria-hidden="true"></svg>
         {{ text(isEditing ? 'updateBrand' : 'saveBrand') }}
       </button>

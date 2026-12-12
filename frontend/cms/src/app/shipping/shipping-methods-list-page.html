@@ -1,0 +1,115 @@
+<main class="shipping-methods-page cms-form-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading cms-page-heading">
+    <div class="heading-copy">
+      <nav class="breadcrumbs cms-breadcrumbs" [attr.aria-label]="text('title')">
+        <a routerLink="/">{{ text('breadcrumbsHome') }}</a><span aria-hidden="true">/</span><span>{{ text('title') }}</span>
+      </nav>
+      <h1>{{ text('title') }}</h1>
+      <p>{{ text('subtitle') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/shipping/methods/create" *appHasPermission="'Shipping.Manage'">
+      <svg lucidePlus [size]="17" aria-hidden="true"></svg>{{ text('addMethod') }}
+    </a>
+  </header>
+
+  <section class="catalog-panel" [attr.aria-label]="text('title')">
+    <div class="filter-bar">
+      <label class="search-field">
+        <span class="visually-hidden">{{ text('searchLabel') }}</span>
+        <svg lucideSearch [size]="17" aria-hidden="true"></svg>
+        <input type="search" [value]="searchTerm()" [placeholder]="text('searchPlaceholder')" (input)="updateSearch($event)" />
+      </label>
+      <label class="filter-field">
+        <span>{{ text('statusFilter') }}</span>
+        <select [value]="statusFilter()" (change)="updateStatusFilter($event)">
+          <option value="all">{{ text('allStatuses') }}</option>
+          <option value="active">{{ text('isActive') }}</option>
+          <option value="inactive">{{ text('isInactive') }}</option>
+        </select>
+      </label>
+      @if (hasActiveFilters()) {
+        <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+      }
+    </div>
+
+    @if (visibleMethods().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('method') }}</th>
+              <th>{{ text('cost') }}</th>
+              <th>{{ text('deliveryTime') }}</th>
+              <th>{{ text('status') }}</th>
+              <th><span class="visually-hidden">{{ text('actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (method of visibleMethods(); track method.id) {
+              <tr>
+                <td>
+                  <div class="method-cell">
+                    <strong>{{ method.name }}</strong>
+                    @if (method.description) { <span class="method-description">{{ method.description }}</span> }
+                  </div>
+                </td>
+                <td class="cost-cell">{{ formatCost(method.cost) }}</td>
+                <td class="delivery-cell">{{ method.estimatedDeliveryTime }}</td>
+                <td>
+                  <span class="status-badge" [class.status-active]="method.isActive" [class.status-inactive]="!method.isActive">
+                    {{ method.isActive ? text('isActive') : text('isInactive') }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-action cms-icon-action toggle-action" type="button" *appHasPermission="'Shipping.Manage'" [attr.aria-label]="method.isActive ? text('deactivate') : text('activate')" [title]="method.isActive ? text('deactivate') : text('activate')" (click)="toggleStatus(method)">
+                      <svg lucidePower [size]="15" aria-hidden="true"></svg>
+                    </button>
+                    <a class="icon-action cms-icon-action edit-action" [routerLink]="['/shipping/methods', method.id, 'edit']" *appHasPermission="'Shipping.Manage'" [attr.aria-label]="text('edit')" [title]="text('edit')">
+                      <svg lucidePencil [size]="15" aria-hidden="true"></svg>
+                    </a>
+                    <button class="icon-action cms-icon-action danger-action cms-danger-action delete-action" type="button" *appHasPermission="'Shipping.Manage'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="confirmDeleteMethod(method)">
+                      <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state cms-empty-state">
+        <span class="empty-icon cms-empty-icon"><svg lucideTruck [size]="23" aria-hidden="true"></svg></span>
+        <h2>{{ methods().length ? text('emptyTitle') : text('noMethods') }}</h2>
+        @if (methods().length) {
+          <p>{{ text('emptyDescription') }}</p>
+          <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+        } @else {
+          <a class="primary-action" routerLink="/shipping/methods/create" *appHasPermission="'Shipping.Manage'">
+            <svg lucidePlus [size]="16" aria-hidden="true"></svg>{{ text('addMethod') }}
+          </a>
+        }
+      </div>
+    }
+
+    <footer class="pagination-bar cms-pagination-bar">
+      <span>{{ text('showing') }} {{ firstVisible() }}–{{ lastVisible() }} {{ text('of') }} {{ filteredMethods().length }}</span>
+      <div class="pagination-controls cms-pagination-controls">
+        <button type="button" [disabled]="page() <= 1" [attr.aria-label]="text('previous')" (click)="goToPage(page() - 1)">‹</button>
+        <span>{{ text('pageCount') }} {{ page() }} / {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() >= totalPages()" [attr.aria-label]="text('next')" (click)="goToPage(page() + 1)">›</button>
+      </div>
+    </footer>
+  </section>
+
+  <app-confirm-dialog
+    [open]="pendingDelete() !== null"
+    [title]="text('confirmDeleteTitle')"
+    [message]="text('confirmDeleteMessage')"
+    [cancelLabel]="text('cancel')"
+    [confirmLabel]="text('confirmDelete')"
+    (dismiss)="pendingDelete.set(null)"
+    (confirm)="deleteMethod()"
+  />
+</main>

@@ -157,7 +157,7 @@ describe('App', () => {
     fixture.detectChanges();
     expect(productsService.getById(productId)?.publicationStatus).toBe('draft');
 
-    compiled.querySelector<HTMLButtonElement>('.danger-action')?.click();
+    compiled.querySelector<HTMLButtonElement>('.cms-danger-action')?.click();
     fixture.detectChanges();
     compiled.querySelector<HTMLButtonElement>('app-confirm-dialog .confirm-button')?.click();
     fixture.detectChanges();
@@ -204,11 +204,11 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelectorAll('app-permission-module-card').length).toBe(16);
+    expect(compiled.querySelectorAll('app-permission-module-card').length).toBe(18);
     expect(compiled.querySelector('.selected-counter strong')?.textContent).toBe('0');
     compiled.querySelector<HTMLButtonElement>('.global-actions button:first-child')?.click();
     fixture.detectChanges();
-    expect(compiled.querySelector('.selected-counter strong')?.textContent).toBe('58');
+    expect(compiled.querySelector('.selected-counter strong')?.textContent).toBe('66');
 
     compiled.querySelector<HTMLButtonElement>('.global-actions button:last-child')?.click();
     fixture.detectChanges();
@@ -245,5 +245,377 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Stock overview');
     expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/inventory/stock');
     expect(compiled.querySelectorAll('.summary-card')).toHaveLength(4);
+  });
+
+  it('should load Product Reviews from the Products submenu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/products/reviews');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Product Reviews');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/products/reviews');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should load Shipping Methods from the existing Shipping menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/methods');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Shipping Methods');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/shipping/methods');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the shipping method create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/shipping/methods/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Add shipping method');
+  });
+
+  it('should deny shipping method management without Shipping.Manage', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-006');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/methods/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct shipping method list navigation without Shipping.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/methods');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should load Shipments from the existing Shipping menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/shipments');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Shipments');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/shipping/shipments');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the shipment create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/shipping/shipments/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create shipment');
+  });
+
+  it('should deny shipment management without Shipping.Manage', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-006');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/shipments/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct shipment list navigation without Shipping.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/shipments');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should load Order Tracking from the existing Shipping menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/tracking');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Order Tracking');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/shipping/tracking');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should deny direct order tracking navigation without Shipping.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/shipping/tracking');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should load Pages from the existing Content Management menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/pages');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Pages');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/content/pages');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the page create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/content/pages/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create page');
+  });
+
+  it('should deny page creation without Content.Create', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-002');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/pages/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct pages navigation without Content.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/pages');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should load Blog & Articles from the existing Content Management menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/blog');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Blog & Articles');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/content/blog');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the article create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/content/blog/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create article');
+  });
+
+  it('should deny article creation without Content.Create', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-002');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/blog/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct blog navigation without Content.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/blog');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should load Banners & Sliders from the existing Content Management menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/banners');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Banners & Sliders');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/content/banners');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the banner create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/content/banners/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create banner or slider');
+  });
+
+  it('should deny banner creation without Content.Create', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-002');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/banners/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct banners navigation without Content.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/banners');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should load Website Menus from the existing Content Management menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/menus');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Website Menus');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/content/menus');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the menu create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/content/menus/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create menu');
+  });
+
+  it('should deny menu creation without Content.Create', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-002');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/menus/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct menus navigation without Content.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/menus');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should lazy-load the reports overview and every report page', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/reports');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Reports & Analytics');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/reports');
+
+    for (const [url, heading] of [
+      ['/reports/sales', 'Sales overview'],
+      ['/reports/orders', 'Order report'],
+      ['/reports/best-sellers', 'Product report'],
+      ['/reports/customers', 'Customer report'],
+      ['/reports/inventory', 'Inventory report']
+    ]) {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(compiled.querySelector('h1')?.textContent).toContain(heading);
+    }
+  });
+
+  it('should deny reports navigation without Reports.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/reports/sales');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+    expect(compiled.querySelector('a[href="/reports"]')).toBeNull();
   });
 });

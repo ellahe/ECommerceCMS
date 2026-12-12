@@ -60,7 +60,7 @@
             @for (order of visibleOrders(); track order.id) {
               <tr>
                 <td><button class="order-number" type="button" (click)="selectedOrder.set(order)">#{{ order.orderNumber }}</button></td>
-                <td><div class="customer-cell"><strong>{{ order.customerName }}</strong><small dir="ltr">{{ order.email }}</small></div></td>
+                <td><div class="customer-cell"><strong>{{ order.customerName }}</strong><small dir="ltr">{{ order.email }}</small><small dir="ltr">{{ order.phoneNumber }}</small></div></td>
                 <td class="date-cell">{{ formatDate(order.createdAt) }}</td>
                 <td><span class="item-count"><svg lucidePackage [size]="14" aria-hidden="true"></svg>{{ itemCount(order) }}</span></td>
                 <td class="total-cell">{{ formatMoney(order.total, order.currency) }}</td>

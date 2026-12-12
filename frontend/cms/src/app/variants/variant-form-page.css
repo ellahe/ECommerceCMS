@@ -1,0 +1,19 @@
+.variant-page {
+  /* Inherits from .cms-form-page via shared system; kept for template class compatibility */
+}
+
+.variant-form {
+  margin: 0;
+}
+
+/* Form layout overrides — variant uses single-column layout only */
+.cms-form-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Variant-specific: isActive toggle uses compact toggle styling */
+.cms-toggle-row {
+  min-height: auto;
+  border-top: none;
+  padding: 0;
+}

@@ -1,25 +1,25 @@
-<main class="stock-out-page" [attr.dir]="i18n.direction()">
-  <header class="page-heading">
+<main class="stock-out-page cms-form-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading cms-page-heading">
     <div>
-      <nav class="breadcrumbs" [attr.aria-label]="text('stockOutTitle')"><a routerLink="/inventory/stock">{{ text('inventory') }}</a><span>/</span><span>{{ text('stockOutTitle') }}</span></nav>
+      <nav class="breadcrumbs cms-breadcrumbs" [attr.aria-label]="text('stockOutTitle')"><a routerLink="/inventory/stock">{{ text('inventory') }}</a><span>/</span><span>{{ text('stockOutTitle') }}</span></nav>
       <h1>{{ text('stockOutTitle') }}</h1>
       <p class="page-subtitle">{{ text('stockOutSubtitle') }}</p>
     </div>
   </header>
 
   <form class="stock-out-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <section class="form-section">
-      <header class="section-heading">
-        <span class="section-icon"><svg lucidePackageMinus [size]="18" aria-hidden="true"></svg></span>
+    <section class="form-section cms-form-section">
+      <header class="section-heading cms-section-heading">
+        <span class="section-icon cms-section-icon"><svg lucidePackageMinus [size]="18" aria-hidden="true"></svg></span>
         <div>
           <h2>{{ isEditing() ? text('editTransaction') : text('stockOutTitle') }}</h2>
           <p>{{ text('product') }}, {{ text('quantity') }}</p>
         </div>
       </header>
-      <div class="fields-grid">
-        <div class="field">
+      <div class="fields-grid cms-fields-grid">
+        <div class="field cms-field">
           <label for="stock-out-product">{{ text('selectProduct') }} <b>*</b></label>
-          <div class="select-wrap">
+          <div class="select-wrap cms-select-wrap">
             <select id="stock-out-product" formControlName="productId" [disabled]="isEditing()">
               <option value="">{{ text('selectProduct') }}</option>
               @for (product of trackableProducts(); track product.id) {
@@ -30,31 +30,31 @@
           </div>
           @if (hasError('productId', 'required')) { <small class="field-error">{{ text('productRequired') }}</small> }
         </div>
-        <div class="field">
+        <div class="field cms-field">
           <label for="stock-out-quantity">{{ text('quantity') }} <b>*</b></label>
           <input id="stock-out-quantity" type="number" min="1" step="1" formControlName="quantity" inputmode="numeric" dir="ltr" />
           @if (hasError('quantity', 'required')) { <small class="field-error">{{ text('quantityRequired') }}</small> }
           @else if (hasError('quantity', 'min')) { <small class="field-error">{{ text('quantityMin') }}</small> }
           @else if (hasError('quantity', 'max')) { <small class="field-error">{{ text('quantityMax') }}</small> }
         </div>
-        <div class="field">
+        <div class="field cms-field">
           <label for="stock-out-reference">{{ text('referenceNumber') }}</label>
           <input id="stock-out-reference" type="text" formControlName="reference" [placeholder]="text('referencePlaceholder')" />
         </div>
-        <div class="field notes-field">
+        <div class="field cms-field notes-field">
           <label for="stock-out-notes">{{ text('notes') }}</label>
           <textarea id="stock-out-notes" formControlName="notes" rows="3" [placeholder]="text('notesPlaceholder')"></textarea>
         </div>
       </div>
     </section>
 
-    <footer class="form-actions">
+    <footer class="form-actions cms-form-actions">
       @if (isEditing()) {
-        <button class="cancel-button" type="button" (click)="cancelEdit()"><svg lucideX [size]="16" aria-hidden="true"></svg>{{ text('actionCancel') }}</button>
-        <button class="save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('actionUpdate') }}</button>
+        <button class="cancel-button cms-cancel-button" type="button" (click)="cancelEdit()"><svg lucideX [size]="16" aria-hidden="true"></svg>{{ text('actionCancel') }}</button>
+        <button class="save-button cms-save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('actionUpdate') }}</button>
       } @else {
-        <a class="cancel-button" routerLink="/inventory/stock">{{ text('cancel') }}</a>
-        <button class="save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('recordStockOut') }}</button>
+        <a class="cancel-button cms-cancel-button" routerLink="/inventory/stock">{{ text('cancel') }}</a>
+        <button class="save-button cms-save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('recordStockOut') }}</button>
       }
     </footer>
   </form>

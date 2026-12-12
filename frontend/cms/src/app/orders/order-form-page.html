@@ -1,153 +1,168 @@
-<main class="order-form-page" [attr.dir]="i18n.direction()">
-  <header class="page-heading">
+<main class="cms-form-page order-form-page" [attr.dir]="i18n.direction()">
+  <header class="cms-page-heading">
     <div>
-      <nav class="breadcrumbs" [attr.aria-label]="text('title')"><a routerLink="/orders">{{ text('title') }}</a><span>/</span><span>{{ text(isEditing ? 'editTitle' : 'createTitle') }}</span></nav>
+      <nav class="cms-breadcrumbs" [attr.aria-label]="text('title')"><a routerLink="/orders">{{ text('title') }}</a><span>/</span><span>{{ text(isEditing ? 'editTitle' : 'createTitle') }}</span></nav>
       <h1>{{ text(isEditing ? 'editTitle' : 'createTitle') }}</h1>
       @if (isEditing) { <p class="order-number">#{{ orderId }}</p> }
     </div>
   </header>
 
-  <form class="order-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <div class="order-form-main">
-      <section class="form-section">
-        <header class="section-heading">
-          <span class="section-icon"><svg lucideShoppingBag [size]="18" aria-hidden="true"></svg></span>
-          <div><h2>{{ text('customerDetails') }}</h2><p>{{ text('customer') }}, {{ text('email') }}, {{ text('phone') }}</p></div>
-        </header>
-        <div class="fields-grid">
-          <div class="field">
-            <label for="customer-name">{{ text('customerName') }} <b>*</b></label>
-            <input id="customer-name" type="text" formControlName="customerName" [placeholder]="text('customerNamePlaceholder')" autocomplete="name" />
-            @if (hasError('customerName', 'required')) { <small class="field-error">{{ text('customerNameRequired') }}</small> }
-            @else if (hasError('customerName', 'minlength')) { <small class="field-error">{{ text('customerNameRequired') }}</small> }
-          </div>
-          <div class="field">
-            <label for="customer-email">{{ text('email') }} <b>*</b></label>
-            <input id="customer-email" type="email" formControlName="email" dir="ltr" [placeholder]="text('emailPlaceholder')" autocomplete="email" />
-            @if (hasError('email', 'required')) { <small class="field-error">{{ text('emailRequired') }}</small> }
-            @else if (hasError('email', 'email')) { <small class="field-error">{{ text('emailInvalid') }}</small> }
-          </div>
-          <div class="field">
-            <label for="customer-phone">{{ text('phone') }}</label>
-            <input id="customer-phone" type="tel" formControlName="phoneNumber" dir="ltr" [placeholder]="text('phonePlaceholder')" autocomplete="tel" />
-          </div>
-          <div class="field">
-            <label for="shipping-address">{{ text('shippingAddress') }}</label>
-            <input id="shipping-address" type="text" formControlName="shippingAddress" [placeholder]="text('shippingAddressPlaceholder')" autocomplete="street-address" />
-          </div>
-        </div>
-      </section>
-
-      <section class="form-section items-section">
-        <header class="section-heading">
-          <span class="section-icon"><svg lucidePackage [size]="18" aria-hidden="true"></svg></span>
-          <div><h2>{{ text('orderItems') }}</h2><p>{{ text('items') }}: {{ form.controls.items.length }}</p></div>
-          <button class="small-action" type="button" (click)="addItem()"><svg lucidePlus [size]="15" aria-hidden="true"></svg>{{ text('addItem') }}</button>
-        </header>
-
-        <div class="line-items" formArrayName="items">
-          @for (item of form.controls.items.controls; track item; let index = $index) {
-            <div class="line-item" [formGroupName]="index">
-              <div class="field product-field">
-                <label [for]="'product-' + index">{{ text('selectProduct') }}</label>
-                <div class="select-wrap">
-                  <select [id]="'product-' + index" formControlName="productId">
-                    <option value="">{{ text('selectProduct') }}</option>
-                    @for (product of products(); track product.id) {
-                      <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
-                    }
-                  </select>
-                  <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
-                </div>
-                @if (hasItemError(item, 'productId', 'required')) { <small class="field-error">{{ text('productRequired') }}</small> }
+  <form class="cms-form order-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="cms-form-layout">
+      <div class="cms-form-main-column">
+        <section class="cms-form-section">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucideShoppingBag [size]="18" aria-hidden="true"></svg></span>
+            <div><h2>{{ text('customerDetails') }}</h2><p>{{ text('customer') }}, {{ text('email') }}, {{ text('phone') }}</p></div>
+          </header>
+          <div class="cms-fields-grid">
+            <div class="cms-field">
+              <label for="customer-select">{{ text('selectCustomer') }} <b>*</b></label>
+              <div class="cms-select-wrap">
+                <select id="customer-select" formControlName="customerId">
+                  <option value="">{{ text('selectCustomerPlaceholder') }}</option>
+                  @for (customer of customers(); track customer.id) {
+                    <option [value]="customer.id">{{ customer.fullName }} · {{ customer.phoneNumber }}</option>
+                  }
+                </select>
+                <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
               </div>
-              <div class="field quantity-field">
-                <label [for]="'quantity-' + index">{{ text('quantity') }}</label>
-                <input [id]="'quantity-' + index" type="number" min="1" step="1" formControlName="quantity" inputmode="numeric" />
-                @if (hasItemError(item, 'quantity', 'min')) { <small class="field-error">{{ text('quantityMin') }}</small> }
-              </div>
-              <div class="line-total">
-                <small>{{ text('total') }}</small>
-                <strong>{{ formatMoney(itemLineTotal(item)) }}</strong>
-              </div>
-              <button class="remove-line" type="button" [disabled]="form.controls.items.length <= 1" [attr.aria-label]="text('removeItem')" [title]="text('removeItem')" (click)="removeItem(index)"><svg lucideMinus [size]="16" aria-hidden="true"></svg></button>
+              @if (hasCustomerError('required')) { <small class="cms-field-error">{{ text('customerRequired') }}</small> }
             </div>
-          }
-        </div>
-      </section>
-
-      <section class="form-section">
-        <header class="section-heading">
-          <span class="section-icon"><svg lucideCreditCard [size]="18" aria-hidden="true"></svg></span>
-          <div><h2>{{ text('total') }}</h2><p>{{ text('subtotal') }} + {{ text('shippingCost') }}</p></div>
-        </header>
-        <div class="fields-grid totals-grid">
-          <div class="field">
-            <label for="shipping-cost">{{ text('shippingCost') }}</label>
-            <input id="shipping-cost" type="number" min="0" step="any" formControlName="shippingCost" inputmode="decimal" [placeholder]="text('shippingCostPlaceholder')" />
-            @if (hasError('shippingCost', 'min')) { <small class="field-error">{{ text('shippingCostMin') }}</small> }
+            <div class="cms-field">
+              <label for="customer-name">{{ text('customerName') }} <b>*</b></label>
+              <input id="customer-name" type="text" formControlName="customerName" [placeholder]="text('customerNamePlaceholder')" autocomplete="name" />
+              @if (hasError('customerName', 'required')) { <small class="cms-field-error">{{ text('customerNameRequired') }}</small> }
+              @else if (hasError('customerName', 'minlength')) { <small class="cms-field-error">{{ text('customerNameRequired') }}</small> }
+            </div>
+            <div class="cms-field">
+              <label for="customer-email">{{ text('email') }} <b>*</b></label>
+              <input id="customer-email" type="email" formControlName="email" dir="ltr" [placeholder]="text('emailPlaceholder')" autocomplete="email" />
+              @if (hasError('email', 'required')) { <small class="cms-field-error">{{ text('emailRequired') }}</small> }
+              @else if (hasError('email', 'email')) { <small class="cms-field-error">{{ text('emailInvalid') }}</small> }
+            </div>
+            <div class="cms-field">
+              <label for="customer-phone">{{ text('phone') }}</label>
+              <input id="customer-phone" type="tel" formControlName="phoneNumber" dir="ltr" [placeholder]="text('phonePlaceholder')" autocomplete="tel" />
+            </div>
+            <div class="cms-field">
+              <label for="shipping-address">{{ text('shippingAddress') }}</label>
+              <input id="shipping-address" type="text" formControlName="shippingAddress" [placeholder]="text('shippingAddressPlaceholder')" autocomplete="street-address" />
+            </div>
           </div>
-          <div class="field">
-            <label for="order-currency">{{ text('selectCurrency') }}</label>
-            <div class="select-wrap">
-              <select id="order-currency" formControlName="currency">
-                <option value="IRR">{{ text('selectCurrency') }}</option>
-                <option value="USD">{{ i18n.language() === 'fa' ? 'دلار آمریکا' : i18n.language() === 'de' ? 'US-Dollar' : 'US dollar' }}</option>
-                <option value="EUR">{{ i18n.language() === 'fa' ? 'یورو' : 'Euro' }}</option>
+        </section>
+
+        <section class="cms-form-section items-section">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucidePackage [size]="18" aria-hidden="true"></svg></span>
+            <div><h2>{{ text('orderItems') }}</h2><p>{{ text('items') }}: {{ form.controls.items.length }}</p></div>
+            <button class="small-action" type="button" (click)="addItem()"><svg lucidePlus [size]="15" aria-hidden="true"></svg>{{ text('addItem') }}</button>
+          </header>
+
+          <div class="line-items" formArrayName="items">
+            @for (item of form.controls.items.controls; track item; let index = $index) {
+              <div class="line-item" [formGroupName]="index">
+                <div class="cms-field product-field">
+                  <label [for]="'product-' + index">{{ text('selectProduct') }}</label>
+                  <div class="cms-select-wrap">
+                    <select [id]="'product-' + index" formControlName="productId">
+                      <option value="">{{ text('selectProduct') }}</option>
+                      @for (product of products(); track product.id) {
+                        <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
+                      }
+                    </select>
+                    <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+                  </div>
+                  @if (hasItemError(item, 'productId', 'required')) { <small class="cms-field-error">{{ text('productRequired') }}</small> }
+                </div>
+                <div class="cms-field quantity-field">
+                  <label [for]="'quantity-' + index">{{ text('quantity') }}</label>
+                  <input [id]="'quantity-' + index" type="number" min="1" step="1" formControlName="quantity" inputmode="numeric" />
+                  @if (hasItemError(item, 'quantity', 'min')) { <small class="cms-field-error">{{ text('quantityMin') }}</small> }
+                </div>
+                <div class="line-total">
+                  <small>{{ text('total') }}</small>
+                  <strong>{{ formatMoney(itemLineTotal(item)) }}</strong>
+                </div>
+                <button class="remove-line" type="button" [disabled]="form.controls.items.length <= 1" [attr.aria-label]="text('removeItem')" [title]="text('removeItem')" (click)="removeItem(index)"><svg lucideMinus [size]="16" aria-hidden="true"></svg></button>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="cms-form-section">
+          <header class="cms-section-heading">
+            <span class="cms-section-icon"><svg lucideCreditCard [size]="18" aria-hidden="true"></svg></span>
+            <div><h2>{{ text('total') }}</h2><p>{{ text('subtotal') }} + {{ text('shippingCost') }}</p></div>
+          </header>
+          <div class="cms-fields-grid totals-grid">
+            <div class="cms-field">
+              <label for="shipping-cost">{{ text('shippingCost') }}</label>
+              <input id="shipping-cost" type="number" min="0" step="any" formControlName="shippingCost" inputmode="decimal" [placeholder]="text('shippingCostPlaceholder')" />
+              @if (hasError('shippingCost', 'min')) { <small class="cms-field-error">{{ text('shippingCostMin') }}</small> }
+            </div>
+            <div class="cms-field">
+              <label for="order-currency">{{ text('selectCurrency') }}</label>
+              <div class="cms-select-wrap">
+                <select id="order-currency" formControlName="currency">
+                  <option value="IRR">{{ text('selectCurrency') }}</option>
+                  <option value="USD">{{ text('currencyUsd') }}</option>
+                  <option value="EUR">{{ text('currencyEur') }}</option>
+                </select>
+                <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+              </div>
+            </div>
+            <div class="cms-field full-width totals-summary">
+              <div><span>{{ text('subtotal') }}</span><strong>{{ formatMoney(subtotal()) }}</strong></div>
+              <div><span>{{ text('shippingCost') }}</span><strong>{{ formatMoney(form.controls.shippingCost.value) }}</strong></div>
+              <div class="grand-total"><span>{{ text('total') }}</span><strong>{{ formatMoney(total()) }}</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cms-form-section">
+          <div class="cms-field full-width">
+            <label for="order-note">{{ text('note') }}</label>
+            <textarea id="order-note" formControlName="note" rows="3" [placeholder]="text('notePlaceholder')"></textarea>
+          </div>
+        </section>
+      </div>
+
+      <aside class="cms-form-side-column order-form-side">
+        <section class="cms-form-section status-section">
+          <header class="cms-section-heading"><div><h2>{{ text('orderStatus') }}</h2></div></header>
+          <div class="cms-field">
+            <label for="order-status">{{ text('orderStatus') }}</label>
+            <div class="cms-select-wrap">
+              <select id="order-status" formControlName="status">
+                <option value="pending">{{ text('pending') }}</option>
+                <option value="processing">{{ text('processing') }}</option>
+                <option value="completed">{{ text('completed') }}</option>
+                <option value="cancelled">{{ text('cancelled') }}</option>
+                <option value="refunded">{{ text('refunded') }}</option>
               </select>
               <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
             </div>
           </div>
-          <div class="totals-summary">
-            <div><span>{{ text('subtotal') }}</span><strong>{{ formatMoney(subtotal()) }}</strong></div>
-            <div><span>{{ text('shippingCost') }}</span><strong>{{ formatMoney(form.controls.shippingCost.value) }}</strong></div>
-            <div class="grand-total"><span>{{ text('total') }}</span><strong>{{ formatMoney(total()) }}</strong></div>
+          <div class="cms-field">
+            <label for="payment-status">{{ text('paymentStatus') }}</label>
+            <div class="cms-select-wrap">
+              <select id="payment-status" formControlName="paymentStatus">
+                <option value="pending">{{ text('pending') }}</option>
+                <option value="paid">{{ text('paid') }}</option>
+                <option value="failed">{{ text('failed') }}</option>
+                <option value="refunded">{{ text('refunded') }}</option>
+              </select>
+              <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section class="form-section">
-        <div class="field">
-          <label for="order-note">{{ text('note') }}</label>
-          <textarea id="order-note" formControlName="note" rows="3" [placeholder]="text('notePlaceholder')"></textarea>
-        </div>
-      </section>
+        </section>
+      </aside>
     </div>
 
-    <aside class="order-form-side">
-      <section class="form-section status-section">
-        <header class="section-heading"><div><h2>{{ text('orderStatus') }}</h2></div></header>
-        <div class="field">
-          <label for="order-status">{{ text('orderStatus') }}</label>
-          <div class="select-wrap">
-            <select id="order-status" formControlName="status">
-              <option value="pending">{{ text('pending') }}</option>
-              <option value="processing">{{ text('processing') }}</option>
-              <option value="completed">{{ text('completed') }}</option>
-              <option value="cancelled">{{ text('cancelled') }}</option>
-              <option value="refunded">{{ text('refunded') }}</option>
-            </select>
-            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
-          </div>
-        </div>
-        <div class="field">
-          <label for="payment-status">{{ text('paymentStatus') }}</label>
-          <div class="select-wrap">
-            <select id="payment-status" formControlName="paymentStatus">
-              <option value="pending">{{ text('pending') }}</option>
-              <option value="paid">{{ text('paid') }}</option>
-              <option value="failed">{{ text('failed') }}</option>
-              <option value="refunded">{{ text('refunded') }}</option>
-            </select>
-            <svg lucideChevronDown [size]="15" aria-hidden="true"></svg>
-          </div>
-        </div>
-      </section>
-    </aside>
-
-    <footer class="form-actions">
-      <a class="cancel-button" routerLink="/orders">{{ text('cancelAction') }}</a>
-      <button class="save-button" type="submit"><svg lucideCheck [size]="16" aria-hidden="true"></svg>{{ text('saveOrder') }}</button>
+    <footer class="cms-form-actions">
+      <a class="cms-cancel-button" routerLink="/orders">{{ text('cancelAction') }}</a>
+      <button class="cms-save-button" type="submit"><svg lucideCheck [size]="16" aria-hidden="true"></svg>{{ text('saveOrder') }}</button>
     </footer>
   </form>
 </main>

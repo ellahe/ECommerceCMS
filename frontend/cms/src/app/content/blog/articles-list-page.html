@@ -1,0 +1,179 @@
+<main class="articles-page cms-form-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading cms-page-heading">
+    <div class="heading-copy">
+      <nav class="breadcrumbs cms-breadcrumbs" [attr.aria-label]="text('title')">
+        <a routerLink="/">{{ text('breadcrumbsHome') }}</a><span aria-hidden="true">/</span><span>{{ text('title') }}</span>
+      </nav>
+      <h1>{{ text('title') }}</h1>
+      <p>{{ text('subtitle') }}</p>
+    </div>
+    <a class="primary-action" routerLink="/content/blog/create" *appHasPermission="'Content.Create'">
+      <svg lucidePlus [size]="17" aria-hidden="true"></svg>{{ text('addArticle') }}
+    </a>
+  </header>
+
+  <section class="articles-panel" [attr.aria-label]="text('title')">
+    <div class="filter-bar">
+      <label class="search-field">
+        <span class="visually-hidden">{{ text('searchLabel') }}</span>
+        <svg lucideSearch [size]="17" aria-hidden="true"></svg>
+        <input type="search" [value]="searchTerm()" [placeholder]="text('searchPlaceholder')" (input)="updateSearch($event)" />
+      </label>
+      <label class="filter-field">
+        <span>{{ text('statusFilter') }}</span>
+        <select class="status-select" [value]="statusFilter()" (change)="updateStatusFilter($event)">
+          <option value="all">{{ text('allStatuses') }}</option>
+          <option value="draft">{{ text('draft') }}</option>
+          <option value="published">{{ text('published') }}</option>
+          <option value="archived">{{ text('archived') }}</option>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>{{ text('categoryFilter') }}</span>
+        <select class="category-select" [value]="categoryFilter()" (change)="updateCategoryFilter($event)">
+          <option value="all">{{ text('allCategories') }}</option>
+          @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+        </select>
+      </label>
+      @if (hasActiveFilters()) {
+        <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+      }
+    </div>
+
+    @if (visibleArticles().length) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text('articleTitle') }}</th>
+              <th>{{ text('category') }}</th>
+              <th>{{ text('author') }}</th>
+              <th>{{ text('status') }}</th>
+              <th>{{ text('updatedAt') }}</th>
+              <th><span class="visually-hidden">{{ text('actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (article of visibleArticles(); track article.id) {
+              <tr>
+                <td>
+                  <div class="article-cell">
+                    <button class="article-title" type="button" (click)="selectedArticle.set(article)">{{ article.title }}</button>
+                    @if (article.excerpt) { <span class="article-excerpt">{{ article.excerpt }}</span> }
+                  </div>
+                </td>
+                <td class="category-cell">{{ article.category }}</td>
+                <td class="author-cell">{{ article.author }}</td>
+                <td>
+                  <span class="status-badge" [class]="'status-badge status-' + article.status">{{ text(article.status) }}</span>
+                </td>
+                <td class="date-cell">{{ formatDate(article.updatedAt) }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-action cms-icon-action view-action" type="button" [attr.aria-label]="text('view')" [title]="text('view')" (click)="selectedArticle.set(article)">
+                      <svg lucideEye [size]="15" aria-hidden="true"></svg>
+                    </button>
+                    <button class="icon-action cms-icon-action publish-action" type="button" *appHasPermission="'Content.Publish'" [attr.aria-label]="article.status === 'published' ? text('unpublish') : text('publish')" [title]="article.status === 'published' ? text('unpublish') : text('publish')" (click)="toggleStatus(article)">
+                      <svg lucidePower [size]="15" aria-hidden="true"></svg>
+                    </button>
+                    <a class="icon-action cms-icon-action edit-action" [routerLink]="['/content/blog', article.id, 'edit']" *appHasPermission="'Content.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')">
+                      <svg lucidePencil [size]="15" aria-hidden="true"></svg>
+                    </a>
+                    <button class="icon-action cms-icon-action danger-action cms-danger-action delete-action" type="button" *appHasPermission="'Content.Delete'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="confirmDeleteArticle(article)">
+                      <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state cms-empty-state">
+        <span class="empty-icon cms-empty-icon"><svg lucideNewspaper [size]="23" aria-hidden="true"></svg></span>
+        <h2>{{ articles().length ? text('emptyTitle') : text('noArticles') }}</h2>
+        @if (articles().length) {
+          <p>{{ text('emptyDescription') }}</p>
+          <button class="clear-filters" type="button" (click)="clearFilters()">{{ text('clearFilters') }}</button>
+        } @else {
+          <a class="primary-action" routerLink="/content/blog/create" *appHasPermission="'Content.Create'">
+            <svg lucidePlus [size]="16" aria-hidden="true"></svg>{{ text('addArticle') }}
+          </a>
+        }
+      </div>
+    }
+
+    <footer class="pagination-bar cms-pagination-bar">
+      <span>{{ text('showing') }} {{ firstVisible() }}–{{ lastVisible() }} {{ text('of') }} {{ filteredArticles().length }}</span>
+      <div class="pagination-controls cms-pagination-controls">
+        <button type="button" [disabled]="page() <= 1" [attr.aria-label]="text('previous')" (click)="goToPage(page() - 1)">‹</button>
+        <span>{{ text('pageCount') }} {{ page() }} / {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() >= totalPages()" [attr.aria-label]="text('next')" (click)="goToPage(page() + 1)">›</button>
+      </div>
+    </footer>
+  </section>
+
+  @if (selectedArticle(); as article) {
+    <div class="cms-details-backdrop" (click)="selectedArticle.set(null)">
+      <section class="cms-details-dialog article-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('detailsTitle')" [attr.dir]="i18n.direction()" (click)="$event.stopPropagation()">
+        <header>
+          <div>
+            <h2>{{ article.title }}</h2>
+            <p>{{ article.category }} · {{ article.author }}</p>
+          </div>
+          <button class="cms-icon-action" type="button" [attr.aria-label]="text('close')" [title]="text('close')" (click)="selectedArticle.set(null)">×</button>
+        </header>
+
+        <div class="article-status-row">
+          <span [class]="'status-badge status-' + article.status">{{ text(article.status) }}</span>
+          <span class="article-slug" dir="ltr">/{{ article.slug }}</span>
+        </div>
+
+        @if (article.featuredImageUrl) {
+          <img class="article-image" [src]="article.featuredImageUrl" [alt]="article.title" />
+        } @else {
+          <p class="article-muted">{{ text('noImage') }}</p>
+        }
+
+        <dl>
+          <div><dt>{{ text('excerpt') }}</dt><dd>{{ article.excerpt || text('optional') }}</dd></div>
+          <div><dt>{{ text('category') }}</dt><dd>{{ article.category }}</dd></div>
+          <div><dt>{{ text('author') }}</dt><dd>{{ article.author }}</dd></div>
+          <div>
+            <dt>{{ text('tags') }}</dt>
+            <dd>
+              @if (article.tags.length) {
+                <span class="tag-list">@for (tag of article.tags; track tag) { <span class="tag">{{ tag }}</span> }</span>
+              } @else {
+                {{ text('noTags') }}
+              }
+            </dd>
+          </div>
+          <div><dt>{{ text('created') }}</dt><dd>{{ formatDate(article.createdAt) }}</dd></div>
+          <div><dt>{{ text('updated') }}</dt><dd>{{ formatDate(article.updatedAt) }}</dd></div>
+          @if (article.publishedAt) {
+            <div><dt>{{ text('publishedAt') }}</dt><dd>{{ formatDate(article.publishedAt) }}</dd></div>
+          }
+          <div><dt>{{ text('seoTitle') }}</dt><dd>{{ article.seoTitle || text('optional') }}</dd></div>
+          <div><dt>{{ text('seoDescription') }}</dt><dd>{{ article.seoDescription || text('optional') }}</dd></div>
+        </dl>
+
+        <section class="article-content">
+          <h3>{{ text('content') }}</h3>
+          <p>{{ article.content }}</p>
+        </section>
+      </section>
+    </div>
+  }
+
+  <app-confirm-dialog
+    [open]="pendingDelete() !== null"
+    [title]="text('confirmDeleteTitle')"
+    [message]="text('confirmDeleteMessage')"
+    [cancelLabel]="text('cancel')"
+    [confirmLabel]="text('confirmDelete')"
+    (dismiss)="pendingDelete.set(null)"
+    (confirm)="deleteArticle()"
+  />
+</main>

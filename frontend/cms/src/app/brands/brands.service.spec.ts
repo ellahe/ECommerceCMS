@@ -3,8 +3,8 @@ import type { BrandDraft } from '../products/product.models';
 import { BrandsService } from './brands.service';
 
 const createDraft = (overrides: Partial<BrandDraft> = {}): BrandDraft => ({
-  name: { en: 'Test Brand', fa: 'برند تست', de: 'Testmarke' },
-  description: { en: 'A test brand', fa: 'یک برند تست', de: 'Eine Testmarke' },
+  name: { en: 'Test Brand', fa: 'برند تست', de: 'Testmarke', ar: 'علامة تجارية تجريبية' },
+  description: { en: 'A test brand', fa: 'یک برند تست', de: 'Eine Testmarke', ar: 'علامة تجارية تجريبية' },
   logoUrl: '',
   isActive: true,
   ...overrides
@@ -23,7 +23,7 @@ describe('BrandsService', () => {
     expect(brands.getById(created.id)?.name.en).toBe('Test Brand');
     expect(created.isActive).toBe(true);
 
-    brands.update(created.id, createDraft({ name: { en: 'Test Brand Updated', fa: 'برند تست به‌روزرسانی', de: 'Testmarke Aktualisiert' } }));
+    brands.update(created.id, createDraft({ name: { en: 'Test Brand Updated', fa: 'برند تست به‌روزرسانی', de: 'Testmarke Aktualisiert', ar: 'علامة تجارية تجريبية محدثة' } }));
     expect(brands.getById(created.id)?.name.en).toBe('Test Brand Updated');
     expect(brands.getById(created.id)?.name.fa).toBe('برند تست به‌روزرسانی');
     expect(brands.getById(created.id)?.name.de).toBe('Testmarke Aktualisiert');
@@ -49,7 +49,7 @@ describe('BrandsService', () => {
   });
 
   it('deletes a brand not referenced by any product', () => {
-    const created = brands.create(createDraft({ name: { en: 'Unused Brand', fa: 'برند استفاده نشده', de: 'Unbenutzte Marke' }, isActive: true }));
+    const created = brands.create(createDraft({ name: { en: 'Unused Brand', fa: 'برند استفاده نشده', de: 'Unbenutzte Marke', ar: 'علامة تجارية غير مستخدمة' }, isActive: true }));
     expect(brands.delete(created.id)).toBe(true);
     expect(brands.getById(created.id)).toBeUndefined();
   });

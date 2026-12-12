@@ -223,3 +223,24 @@
 ### Verified
 - `npx ng build` succeeds (existing unrelated CSS budget warnings only).
 - `npx ng test --watch=false` - 48 test files, 441 tests all passing.
+
+## 2026-12-11 - Banners & Sliders Module
+
+### Implemented
+- Added a mock-only Banners & Sliders module under `frontend/cms/src/app/content/banners/`.
+- `banner.models.ts` - `Banner`, `BannerDraft`, `BannerType` (`banner`, `slider`), `BannerStatus` (`active`, `inactive`), and filter types. Entries carry title, subtitle, type, desktop/mobile image URLs, target link, CTA text, display order, status, optional start/end dates, and created/updated timestamps.
+- `banners.mock.ts` - thirteen seeded entries (seven banners, six sliders) with mixed active/inactive statuses, realistic destinations, display orders, and schedules; enough rows to span two pages at the default page size of 10.
+- `BannersService` - signal-based in-memory CRUD (`getById`, `create`, `update`, `delete`), `nextDisplayOrder`, and `setStatus`. Create/update trim text fields and set timestamps; updates preserve `createdAt`.
+- `BannersListPage` - case-insensitive search by title and subtitle, All/Banner/Slider type filter, All/Active/Inactive status filter, combined filtering, clear-filters, pagination (10 per page), and empty/no-result states. Results are ordered by display order then title.
+- List rows show a preview thumbnail, title/subtitle, type and status badges, display order, schedule (or "Always"), last-updated date, and permission-gated activate/deactivate, edit, and delete actions with the shared `ConfirmDialog`.
+- Pagination resets to page 1 on search/type/status changes, clamps to the last valid page when filtering or deletion reduces results, and respects previous/next boundaries.
+- `BannerFormPage` - Reactive Forms create/edit with title, subtitle, type, desktop/mobile image URLs, target link, CTA text, display order, status, and optional start/end dates; trimmed values, edit pre-population, desktop and mobile previews, and unknown-ID redirect. New entries default to the next display order. Users without `Content.Publish` get a disabled status control and save entries as inactive.
+- Validation covers required title/image/display order, http(s) image URLs, internal-or-http(s) target links, start/end date ordering, and field length limits.
+- `banners.copy.ts` - English, Persian, German, and Arabic copy. Persian and Arabic render RTL; English and German render LTR.
+- Reused shared CMS classes and tokens (`cms-form-page`, `cms-page-heading`, `cms-breadcrumbs`, `cms-form-section`, `cms-field`, `cms-form-actions`, `cms-success-notice`, `cms-empty-state`, `cms-icon-action`, `cms-danger-action`, `cms-pagination-*`).
+- Routing: the existing Content Management > Banners & Sliders menu entry now lazy-loads the list at `/content/banners` with `Content.View`; `/content/banners/create` uses `Content.Create` and `/content/banners/:id/edit` uses `Content.Edit`. Activate/deactivate uses the existing `Content.Publish` permission and delete uses `Content.Delete` via `HasPermissionDirective`. No permission IDs were added and Pages/Blog routes are unchanged. Website Menus keeps its existing fallback route.
+- Tests: added service, list page, and form page specs covering seeding, display order, CRUD, activation, image/target/date validation, previews, combined filtering, pagination boundaries, page reset after filtering, deletion of the last item on the current page, permission-gated actions, and four-language direction; added app-level tests for menu navigation, direct create URL, and unauthorized access.
+
+### Verified
+- `npx ng build` succeeds (existing unrelated CSS budget warnings only).
+- `npx ng test --watch=false` - 51 test files, 469 tests all passing.

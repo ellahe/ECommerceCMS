@@ -271,4 +271,23 @@
 - [x] Add app-level tests for Blog & Articles menu navigation, direct create URL, and unauthorized access
 - [x] Verify: `ng test --watch=false` (48 files / 441 tests passed), `ng build` succeeds (existing CSS budget warnings only)
 - [ ] Connect article CRUD to the future backend API
-- [ ] Implement Banners & Sliders and Website Menus in separate tasks
+- [ ] Implement Website Menus in a separate task
+
+## Banners & Sliders Module
+- [x] Add Banner, BannerDraft, BannerType, BannerStatus, and filter types to content/banners/banner.models.ts
+- [x] Add 13 mock entries (7 banners, 6 sliders) with mixed active/inactive statuses, desktop/mobile images, destinations, CTA text, display order, and optional schedules
+- [x] Add BannersService with signal-based in-memory CRUD (getById, create, update, delete), next display order, and activate/deactivate
+- [x] Add BannersListPage (case-insensitive search by title and subtitle, type and status filters, combined filtering, clear filters, pagination at 10 per page, sorted by display order, empty/no-result states)
+- [x] Show preview thumbnails, type and status badges, display order, schedule, and last-updated date in the list
+- [x] Add activate/deactivate action and shared ConfirmDialog delete flow with success notifications
+- [x] Add BannerFormPage (Reactive Forms create/edit; title, subtitle, type, desktop/mobile image URLs, target link, CTA text, display order, status, start/end dates)
+- [x] Add desktop and mobile image previews in the form
+- [x] Validate required title/image/order, http(s) image URLs, internal-or-http(s) target links, date range order, and field length limits
+- [x] Add localized copy keys (en/fa/de/ar) in content/banners/banners.copy.ts; RTL for fa/ar, LTR for en/de
+- [x] Lazy-load the existing Content Management > Banners & Sliders menu route at /content/banners with Content.View
+- [x] Add /content/banners/create (Content.Create) and /content/banners/:id/edit (Content.Edit) routes; gate activate/deactivate with Content.Publish and delete with Content.Delete
+- [x] Reset pagination on search/type/status changes and clamp to the last valid page when filtering or deletion reduces results
+- [x] Add service, list page, and form page tests (rendering, search, combined filters, pagination boundaries, page reset, deletion of the last item, CRUD, activation, validation, permissions, en/fa/de/ar direction)
+- [x] Add app-level tests for Banners & Sliders menu navigation, direct create URL, and unauthorized access
+- [x] Verify: `ng test --watch=false` (51 files / 469 tests passed), `ng build` succeeds (existing CSS budget warnings only)
+- [ ] Connect banner and slider CRUD to the future backend API

@@ -101,14 +101,12 @@ export class BrandFormPage {
       name: {
         en: values.nameEn.trim(),
         fa: values.nameFa.trim(),
-        de: values.nameDe.trim(),
-        ar: values.nameEn.trim()
+        de: values.nameDe.trim()
       },
       description: {
         en: values.descriptionEn.trim(),
         fa: values.descriptionFa.trim(),
-        de: values.descriptionDe.trim(),
-        ar: values.descriptionEn.trim()
+        de: values.descriptionDe.trim()
       },
       logoUrl: values.logoUrl.trim() || undefined,
       isActive: values.isActive

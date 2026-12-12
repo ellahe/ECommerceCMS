@@ -48,7 +48,7 @@ export class AdminPage {
   protected readonly iconInputs = { size: 18 };
 
   protected formatNumber(value: number): string {
-    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
+    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
     return new Intl.NumberFormat(locale).format(value);
   }
 }

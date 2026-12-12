@@ -73,22 +73,3 @@ export interface Product {
 
 export type ProductDraft = Omit<Product, 'id'>;
 export type CategoryDraft = Omit<Category, 'id'>;
-
-export interface VariantAttributeValue {
-  attributeId: string;
-  value: string | string[];
-}
-
-export interface Variant {
-  id: string;
-  productId: string;
-  sku: string;
-  attributes: Record<string, string | string[]>;
-  regularPrice: number;
-  salePrice: number | null;
-  purchasePrice: number | null;
-  inventory: ProductInventory | null;
-  isActive: boolean;
-}
-
-export type VariantDraft = Omit<Variant, 'id'>;

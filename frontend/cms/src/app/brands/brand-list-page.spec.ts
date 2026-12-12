@@ -122,7 +122,7 @@ describe('BrandListPage', () => {
     const initialCount = brandsService.brands().length;
     expect(page.brands()).toHaveLength(initialCount);
 
-    const draft: BrandDraft = { name: { en: 'React Brand', fa: 'برند ری‌اکت', de: 'React-Marke', ar: 'علامة React التجارية' }, isActive: true };
+    const draft: BrandDraft = { name: { en: 'React Brand', fa: 'برند ری‌اکت', de: 'React-Marke' }, isActive: true };
     const created = brandsService.create(draft);
     fixture.detectChanges();
 
@@ -132,7 +132,7 @@ describe('BrandListPage', () => {
     const nameTexts = Array.from(compiled.querySelectorAll('td strong')).map(el => el.textContent?.trim());
     expect(nameTexts).toContain('React Brand');
 
-    brandsService.update(created.id, { name: { en: 'Updated React Brand', fa: 'برند بروزرسانی', de: 'Aktualisiert', ar: 'علامة React التجارية المحدثة' }, isActive: true });
+    brandsService.update(created.id, { name: { en: 'Updated React Brand', fa: 'برند بروزرسانی', de: 'Aktualisiert' }, isActive: true });
     fixture.detectChanges();
 
     expect(page.brands().find(c => c.id === created.id)?.name['en']).toBe('Updated React Brand');

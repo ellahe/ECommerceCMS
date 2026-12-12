@@ -109,14 +109,14 @@ describe('AddProductPage', () => {
     const initialCount = categoriesService.categories().length;
     expect(page.categories()).toHaveLength(initialCount);
 
-    const draft: CategoryDraft = { name: { en: 'Test Category', fa: 'دسته‌بندی تست', de: 'Testkategorie', ar: 'تصنيف تجريبي' } };
+    const draft: CategoryDraft = { name: { en: 'Test Category', fa: 'دسته‌بندی تست', de: 'Testkategorie' } };
     const created = categoriesService.create(draft);
     fixture.detectChanges();
 
     expect(page.categories()).toHaveLength(initialCount + 1);
     expect(page.categories().find(c => c.id === created.id)?.name['en']).toBe('Test Category');
 
-    categoriesService.update(created.id, { name: { en: 'Updated Category', fa: 'دسته‌بندی به‌روزرسانی', de: 'Aktualisiert', ar: 'تصنيف محدث' } });
+    categoriesService.update(created.id, { name: { en: 'Updated Category', fa: 'دسته‌بندی به‌روزرسانی', de: 'Aktualisiert' } });
     fixture.detectChanges();
 
     expect(page.categories().find(c => c.id === created.id)?.name['en']).toBe('Updated Category');

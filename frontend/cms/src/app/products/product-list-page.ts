@@ -112,7 +112,7 @@ export class ProductListPage {
     if (amount === null) {
       return this.text('notApplicable');
     }
-    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
+    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
     const currencyKey: Record<CurrencyCode, ProductPageCopyKey> = { IRR: 'currencyToman', USD: 'currencyUsd', EUR: 'currencyEur' };
     return `${new Intl.NumberFormat(locale).format(amount)} ${PRODUCT_PAGE_COPY[this.i18n.language()][currencyKey[currency]]}`;
   }

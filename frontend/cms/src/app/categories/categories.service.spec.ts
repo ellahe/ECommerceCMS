@@ -3,7 +3,7 @@ import type { CategoryDraft } from '../products/product.models';
 import { CategoriesService } from './categories.service';
 
 const createDraft = (overrides: Partial<CategoryDraft> = {}): CategoryDraft => ({
-  name: { en: 'Electronics Accessories', fa: 'لوازم جانبی الکترونیک', de: 'Elektronik-Zubehör', ar: 'ملحقات الإلكترونيات' },
+  name: { en: 'Electronics Accessories', fa: 'لوازم جانبی الکترونیک', de: 'Elektronik-Zubehör' },
   ...overrides
 });
 
@@ -19,7 +19,7 @@ describe('CategoriesService', () => {
     const created = categories.create(createDraft());
     expect(categories.getById(created.id)?.name.en).toBe('Electronics Accessories');
 
-    categories.update(created.id, createDraft({ name: { en: 'Electronics Accessories Updated', fa: 'لوازم جانبی ویرایش‌شده', de: 'Aktualisiert', ar: 'ملحقات الإلكترونيات المحدثة' } }));
+    categories.update(created.id, createDraft({ name: { en: 'Electronics Accessories Updated', fa: 'لوازم جانبی ویرایش‌شده', de: 'Aktualisiert' } }));
     expect(categories.getById(created.id)?.name.en).toBe('Electronics Accessories Updated');
     expect(categories.getById(created.id)?.name.fa).toBe('لوازم جانبی ویرایش‌شده');
 
@@ -44,7 +44,7 @@ describe('CategoriesService', () => {
   });
 
   it('deletes a category not referenced by any product', () => {
-    const created = categories.create(createDraft({ name: { en: 'Unused Category', fa: 'دسته‌بندی استفاده نشده', de: 'Unbenutzte Kategorie', ar: 'تصنيف غير مستخدم' } }));
+    const created = categories.create(createDraft({ name: { en: 'Unused Category', fa: 'دسته‌بندی استفاده نشده', de: 'Unbenutzte Kategorie' } }));
     expect(categories.delete(created.id)).toBe(true);
     expect(categories.getById(created.id)).toBeUndefined();
   });

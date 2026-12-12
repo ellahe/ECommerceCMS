@@ -42,7 +42,7 @@ export class AdminSidebar {
     ),
     { initialValue: this.router.url }
   );
-  protected readonly isRtl = computed(() => this.language() === 'fa' || this.language() === 'ar');
+  protected readonly isRtl = computed(() => this.language() === 'fa');
   protected readonly matchOptions = { paths: 'exact' as const, queryParams: 'ignored' as const, matrixParams: 'ignored' as const, fragment: 'ignored' as const };
 
   protected itemPath(item: AdminMenuItem): string {

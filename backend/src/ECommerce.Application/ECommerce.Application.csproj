@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ECommerce.Domain\ECommerce.Domain.csproj" />
-    <PackageReference Include="Microsoft.AspNetCore.Authorization" Version="11.0.0" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -280,3 +280,36 @@
 ### Verified
 - `npx ng test --watch=false` - 55 test files, 511 tests all passing.
 - `npx ng build` succeeds (existing unrelated bundle/CSS budget warnings only; no Banners warning).
+
+## 2026-12-12 - Reports & Analytics Module
+
+### Implemented
+- Added a frontend-only Reports & Analytics module under `frontend/cms/src/app/reports/`.
+- `report.models.ts` - report period, granularity, inventory status, date range, order/line, bucket aggregate, sales summary, status breakdown, product performance, customer summary/performance/growth, filter, and inventory row types. Only existing `OrderStatus` values are reused.
+- `report-dates.ts` - 7/30/90-day and year-to-date presets, inclusive day counting, date math, and automatic day/week/month bucket building for short, medium, and long ranges.
+- `reports.mock.ts` - deterministic seeded 365-day order dataset built from existing mock customers and products with weighted customer/product/status selection and staggered customer acquisition dates, so new/returning and low-performer reports have realistic data.
+- `ReportsService` - range, category, status, customer-group, and warehouse filtering plus sales summary/series/status breakdown, product performance, customer summary/growth/performance, and inventory units/value/low-stock/out-of-stock/warehouse aggregations.
+- Report pages:
+  - Overview with 30-day revenue, orders, units sold, and low-stock KPIs plus links to all five reports.
+  - Sales overview with revenue/orders/average KPIs, revenue trend, and revenue-by-period table.
+  - Orders report with order trend, status distribution chart, and status count/value/share table.
+  - Product report with units/revenue KPIs, best-seller chart and table, and low performers.
+  - Customer report with unique/new/returning KPIs, customer growth trend, new-vs-returning table, and top customers by value.
+  - Inventory report with units/value/low-stock/out-of-stock KPIs, stock-by-status and stock-by-warehouse charts, stock level table, and low-stock table.
+- Added `ReportTrendChart` and `ReportBarChart` as small standalone presentational components using inline SVG/CSS; no charting dependency was added.
+- All KPIs, charts, and tables are signal-driven and recompute when the date preset or dimension filter changes. Date presets are 7 days, 30 days, 90 days, and this year; filters are category, order status, customer group, and warehouse where relevant.
+- Added `reports.copy.ts` with English, Persian, German, and Arabic copy. Persian and Arabic render RTL and English/German LTR through the existing admin language service.
+- Reused shared report styles split across `report-shared.css` and `report-widgets.css` for layout, KPI cards, filters, panels, tables, badges, empty/no-data states, and overview links.
+- Routing: `/reports`, `/reports/sales`, `/reports/orders`, `/reports/best-sellers`, `/reports/customers`, and `/reports/inventory` are lazy-loaded with the existing `Reports.View` permission. The existing Reports & Analytics menu now has overview, sales, orders, best sellers, customers, and inventory leaves with explicit route paths.
+- No permission IDs, dependencies, backend calls, or unrelated module changes were added. No CSV export was added because the project has no existing export utility.
+
+### Tests
+- Added date utility tests for presets, inclusive day counting, and day/week/month buckets.
+- Added service tests for sales summary/series, category revenue, status reconciliation, product performance, customer new/returning/growth/group filtering, inventory value/status/warehouse filtering, inclusive date boundaries, and empty ranges.
+- Added page tests verifying overview links and that period/category/status/group/warehouse filters change KPIs, charts, and tables.
+- Added chart component tests for bar scaling, trend rendering, and empty states.
+- Added app-level tests for navigating every report route, active menu state, and denying reports navigation without `Reports.View`.
+
+### Verified
+- `npx ng test --watch=false` - 59 test files, 543 tests all passing.
+- `npx ng build` succeeds (existing bundle/CSS budget warnings only; no Reports stylesheet warning).

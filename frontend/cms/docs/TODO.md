@@ -314,3 +314,22 @@
 - [x] Verify: `ng test --watch=false` (55 files / 509 tests passed), `ng build` succeeds (existing CSS budget warnings only)
 - [ ] Connect menu CRUD to the future backend API
 
+## Reports & Analytics Module
+- [x] Add report types, date-range presets, bucket aggregation, and deterministic mock order data to `src/app/reports/`
+- [x] Add `ReportsService` aggregations for sales summary/series/status, product performance, customer summary/growth/performance, and inventory value/low stock/warehouse split
+- [x] Add filters: date presets (7/30/90 days, this year), product category, order status, customer group, and warehouse
+- [x] Add Reports overview page with 30-day KPIs and links to all five reports
+- [x] Add Sales report (revenue, orders, average order value, revenue trend, revenue by period)
+- [x] Add Orders report (orders over time, status distribution, count/value summaries)
+- [x] Add Product report (best sellers, units/revenue, low performers)
+- [x] Add Customer report (new vs returning, growth over time, top customers by value)
+- [x] Add Inventory report (stock distribution by status/warehouse, low stock, inventory value)
+- [x] Add lightweight inline SVG/CSS trend and bar charts plus KPI cards, tables, and empty/no-data states using shared report styles
+- [x] Reuse `Reports.View` only; no new permission IDs or dependencies
+- [x] Add localized copy keys (en/fa/de/ar) in `reports/reports.copy.ts`; RTL for fa/ar, LTR for en/de
+- [x] Lazy-load `/reports`, `/reports/sales`, `/reports/orders`, `/reports/best-sellers`, `/reports/customers`, and `/reports/inventory` with `Reports.View`
+- [x] Extend the existing Reports & Analytics menu with overview and inventory leaves and map all report routes
+- [x] Add date utility, service aggregation, chart component, report page, and app-level routing/permission tests, including filter-driven updates
+- [x] Verify: `ng test --watch=false` (59 files / 543 tests passed), `ng build` succeeds (existing bundle/CSS budget warnings only)
+- [ ] Connect report aggregation to the future backend API if server-side reporting is added
+

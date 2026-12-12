@@ -579,4 +579,43 @@ describe('App', () => {
     expect(router.url).toBe('/access-denied');
     expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
   });
+
+  it('should lazy-load the reports overview and every report page', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/reports');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Reports & Analytics');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/reports');
+
+    for (const [url, heading] of [
+      ['/reports/sales', 'Sales overview'],
+      ['/reports/orders', 'Order report'],
+      ['/reports/best-sellers', 'Product report'],
+      ['/reports/customers', 'Customer report'],
+      ['/reports/inventory', 'Inventory report']
+    ]) {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(compiled.querySelector('h1')?.textContent).toContain(heading);
+    }
+  });
+
+  it('should deny reports navigation without Reports.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/reports/sales');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+    expect(compiled.querySelector('a[href="/reports"]')).toBeNull();
+  });
 });

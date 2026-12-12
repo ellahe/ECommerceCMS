@@ -530,4 +530,53 @@ describe('App', () => {
     expect(router.url).toBe('/access-denied');
     expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
   });
+
+  it('should load Website Menus from the existing Content Management menu route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/menus');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Website Menus');
+    expect(compiled.querySelector('.submenu-link.active')?.getAttribute('href')).toBe('/content/menus');
+    expect(compiled.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+  });
+
+  it('should open the menu create form from a direct URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/content/menus/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Create menu');
+  });
+
+  it('should deny menu creation without Content.Create', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-002');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/menus/create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
+
+  it('should deny direct menus navigation without Content.View', async () => {
+    TestBed.inject(PermissionService).setMockUser('user-005');
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/content/menus');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(router.url).toBe('/access-denied');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Access denied');
+  });
 });

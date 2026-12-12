@@ -1,4 +1,4 @@
-﻿
+
 ## 2026-11-02 - Frontend Architecture Investigation
 
 ### Investigated
@@ -244,3 +244,39 @@
 ### Verified
 - `npx ng build` succeeds (existing unrelated CSS budget warnings only).
 - `npx ng test --watch=false` - 51 test files, 469 tests all passing.
+
+## 2026-12-12 - Website Menus Module
+
+### Implemented
+- Added a mock-only Website Menus module under `frontend/cms/src/app/content/menus/`.
+- `menu.models.ts` - `Menu`, `MenuItem`, `MenuDraft`, `MenuLocation` (`header`, `footer`, `mobile`, `sidebar`), `MenuStatus` (`active`, `inactive`), `MenuStatusFilter`, and `MENU_MAX_DEPTH = 3`. Items carry label, URL, internal/external link type, parent ID, display order, status, and open-in-new-tab.
+- `menus.mock.ts` - twelve seeded menus across all four locations with nested item trees, unique names, realistic storefront links, and a mix of active and inactive statuses; enough rows to span two pages at the default page size of 10.
+- `MenusService` - signal-based in-memory CRUD (`getById`, `create`, `update`, `delete`, `setStatus`) with trimmed text, cloned item arrays, preserved `createdAt` on update, and case-insensitive duplicate-name checks.
+- `menu-item.utils.ts` - tree building and flattening with depth, missing-parent fallback, depth/descendant checks, cycle-safe parent validation, next sibling order, sibling move helpers, and item validation for required label/URL, internal (`/...`) and http(s) external URLs, duplicates under the same parent, nesting depth, and non-negative order.
+- `MenusListPage` - case-insensitive search by name and description, All/Active/Inactive status filter, combined filtering, clear-filters, pagination (10 per page), and empty/no-result states. Results are sorted by name.
+- List rows show name/description, location, item count, status, last-updated date, and permission-gated structure, activate/deactivate, edit, and delete actions with the shared `ConfirmDialog`.
+- Structure dialog flattens the nested tree with indentation and shows link type, new-tab, and inactive-item badges.
+- `MenuFormPage` - Reactive Forms create/edit with menu name, location, description, status, and a local item editor. Items can be added as top-level or child entries, edited, removed with their descendants, and reordered within their siblings.
+- Item editor covers label, internal/external link type, URL, parent, display order, status, and open-in-new-tab. Parent choices exclude the edited item and its descendants, and the form enforces a three-level nesting limit.
+- Menu details and item state are saved together through `MenusService`; values are trimmed, duplicate menu names are rejected, unknown IDs redirect to the list, and a live indented structure preview is always visible.
+- Users without `Content.Publish` cannot change menu/item status and save new menus or items as inactive.
+- `menus.copy.ts` - English, Persian, German, and Arabic copy. Persian and Arabic render RTL; English and German render LTR.
+- Reused shared CMS classes and tokens (`cms-form-page`, `cms-page-heading`, `cms-breadcrumbs`, `cms-form-section`, `cms-field`, `cms-form-actions`, `cms-success-notice`, `cms-empty-state`, `cms-details-*`, `cms-icon-action`, `cms-danger-action`, `cms-pagination-*`).
+- Routing: the existing Content Management > Website Menus menu entry now lazy-loads the list at `/content/menus` with `Content.View`; `/content/menus/create` uses `Content.Create` and `/content/menus/:id/edit` uses `Content.Edit`. Activate/deactivate uses the existing `Content.Publish` permission and delete uses `Content.Delete` via `HasPermissionDirective`. No permission IDs were added and Pages/Blog/Banners routes are unchanged.
+- Tests: added service, menu-item utility, list page, and form page specs covering seeding, duplicate-name protection, CRUD, tree/depth/descendant logic, sibling reordering, nested add/edit/remove, URL and duplicate validation, pagination boundaries, page reset after filtering, deletion of the last item on the current page, permission-gated actions, and four-language direction; added app-level tests for menu navigation, direct create URL, and unauthorized access.
+
+### Verified
+- `npx ng build` succeeds (existing unrelated CSS budget warnings only).
+- `npx ng test --watch=false` - 55 test files, 509 tests all passing.
+
+## 2026-12-12 - Banners & Sliders Thumbnail Fix
+
+### Fixed
+- Root cause: `banners.mock.ts` pointed every `imageUrl` and `mobileImageUrl` at `images.example.com`, a reserved host that does not resolve, so list thumbnails always failed to load.
+- Replaced all seeded banner and slider images with reachable `placehold.co` placeholder URLs, keeping distinct desktop (1200x500) and mobile (800x900) variants per item.
+- `BannersListPage` now resolves thumbnails through `thumbnailUrl()` and swaps a failed image for the existing empty-image placeholder via an `(error)` handler, so broken or missing URLs no longer render a broken-image icon.
+- Tests: updated thumbnail expectations to the seeded URLs and added coverage for reachable non-reserved hosts and the failed-thumbnail fallback.
+
+### Verified
+- `npx ng test --watch=false` - 55 test files, 511 tests all passing.
+- `npx ng build` succeeds (existing unrelated bundle/CSS budget warnings only; no Banners warning).

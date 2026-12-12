@@ -28,6 +28,7 @@ export class BannersListPage {
   protected readonly page = signal(1);
   protected readonly pageSize = 10;
   protected readonly pendingDelete = signal<Banner | null>(null);
+  protected readonly failedThumbnails = signal<ReadonlySet<string>>(new Set());
 
   protected readonly filteredBanners = computed(() => {
     const search = this.searchTerm().trim().toLocaleLowerCase();
@@ -56,6 +57,14 @@ export class BannersListPage {
   protected readonly hasActiveFilters = computed(() =>
     this.searchTerm() !== '' || this.typeFilter() !== 'all' || this.statusFilter() !== 'all'
   );
+
+  protected thumbnailUrl(banner: Banner): string | null {
+    return banner.imageUrl && !this.failedThumbnails().has(banner.id) ? banner.imageUrl : null;
+  }
+
+  protected handleThumbnailError(banner: Banner): void {
+    this.failedThumbnails.update(ids => new Set(ids).add(banner.id));
+  }
 
   constructor() {
     effect(() => {

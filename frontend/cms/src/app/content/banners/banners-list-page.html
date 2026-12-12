@@ -59,8 +59,8 @@
             @for (banner of visibleBanners(); track banner.id) {
               <tr>
                 <td class="thumb-cell">
-                  @if (banner.imageUrl) {
-                    <img class="thumb" [src]="banner.imageUrl" [alt]="banner.title" loading="lazy" />
+                  @if (thumbnailUrl(banner); as thumbnailSrc) {
+                    <img class="thumb" [src]="thumbnailSrc" [alt]="banner.title" loading="lazy" (error)="handleThumbnailError(banner)" />
                   } @else {
                     <span class="thumb thumb-empty"><svg lucideImages [size]="16" aria-hidden="true"></svg></span>
                   }

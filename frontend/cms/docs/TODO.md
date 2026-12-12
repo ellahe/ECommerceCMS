@@ -291,3 +291,26 @@
 - [x] Add app-level tests for Banners & Sliders menu navigation, direct create URL, and unauthorized access
 - [x] Verify: `ng test --watch=false` (51 files / 469 tests passed), `ng build` succeeds (existing CSS budget warnings only)
 - [ ] Connect banner and slider CRUD to the future backend API
+
+## Website Menus Module
+- [x] Add Menu, MenuItem, MenuDraft, MenuLocation, MenuStatus, and filter types to content/menus/menu.models.ts
+- [x] Add 12 mock menus across header, footer, mobile, and sidebar locations with nested items and mixed active/inactive statuses
+- [x] Add MenusService with signal-based in-memory CRUD (getById, create, update, delete, setStatus), trimmed values, cloned item arrays, and case-insensitive duplicate-name protection
+- [x] Add MenusListPage (case-insensitive search by name/description, All/Active/Inactive status filter, combined filtering, clear filters, pagination at 10 per page, empty/no-result states)
+- [x] Add menu structure dialog with a flattened, indented item preview and type/new-tab/status badges
+- [x] Add activate/deactivate action and shared ConfirmDialog delete flow with success notifications
+- [x] Add MenuFormPage (Reactive Forms create/edit; name, location, description, status, and nested menu items)
+- [x] Add item editor with label, internal/external link type, URL, parent, display order, status, and open-in-new-tab; add, edit, remove, and reorder sibling items
+- [x] Enforce a three-level nesting limit and prevent self/descendant/missing parents
+- [x] Validate required item fields, internal (/...) and http(s) external URLs, duplicate labels/links under the same parent, and non-negative display order
+- [x] Add duplicate menu-name validation that excludes the menu being edited
+- [x] Add a live structure preview in the form and keep new menus/items inactive for users without Content.Publish
+- [x] Add localized copy keys (en/fa/de/ar) in content/menus/menus.copy.ts; RTL for fa/ar, LTR for en/de
+- [x] Lazy-load the existing Content Management > Website Menus menu route at /content/menus with Content.View
+- [x] Add /content/menus/create (Content.Create) and /content/menus/:id/edit (Content.Edit) routes; gate activation with Content.Publish and delete with Content.Delete
+- [x] Add menu item utility tests for tree building, depth/descendant checks, parent validation, sibling ordering, and item validation
+- [x] Add service, list page, and form page tests (CRUD, search/filtering, pagination boundaries, nested item operations, validation, permissions, en/fa/de/ar direction)
+- [x] Add app-level tests for Website Menus menu navigation, direct create URL, and unauthorized access
+- [x] Verify: `ng test --watch=false` (55 files / 509 tests passed), `ng build` succeeds (existing CSS budget warnings only)
+- [ ] Connect menu CRUD to the future backend API
+

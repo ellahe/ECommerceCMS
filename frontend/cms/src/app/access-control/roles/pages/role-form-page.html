@@ -1,47 +1,47 @@
-<main class="cms-form-page access-page" [attr.dir]="i18n.direction()">
-  <header class="cms-page-heading">
+<main class="access-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
     <div>
-      <nav class="cms-breadcrumbs" [attr.aria-label]="text('roles')"><a routerLink="/roles">{{ text('roles') }}</a><span>/</span><span>{{ text(isEditing ? 'editRole' : 'createRole') }}</span></nav>
+      <nav class="breadcrumbs" [attr.aria-label]="text('roles')"><a routerLink="/roles">{{ text('roles') }}</a><span>/</span><span>{{ text(isEditing ? 'editRole' : 'createRole') }}</span></nav>
       <h1>{{ text(isEditing ? 'editRole' : 'createRole') }}</h1>
     </div>
     <span class="selected-counter"><svg lucideSlidersHorizontal [size]="15" aria-hidden="true"></svg>{{ text('selectedPermissions') }}: <strong>{{ selectedPermissionCount() }}</strong></span>
   </header>
 
-  <form class="cms-form role-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <section class="cms-form-section role-details-section">
-      <header class="cms-section-heading">
-        <span class="cms-section-icon"><svg lucideShield [size]="18" aria-hidden="true"></svg></span>
+  <form class="role-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="form-section role-details-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideShield [size]="18" aria-hidden="true"></svg></span>
         <div><h2>{{ text('roleName') }}</h2><p>{{ text('description') }}</p></div>
       </header>
-      <div class="cms-fields-grid">
-        <div class="cms-field">
+      <div class="fields-grid">
+        <div class="field">
           <label for="role-name">{{ text('roleName') }} <b>*</b></label>
           <input id="role-name" type="text" formControlName="name" [placeholder]="text('roleNamePlaceholder')" />
-          @if (hasError('name', 'required')) { <small class="cms-field-error">{{ text('roleNameRequired') }}</small> }
-          @else if (hasError('name', 'minlength')) { <small class="cms-field-error">{{ text('roleNameMin') }}</small> }
-          @else if (hasError('name', 'maxlength')) { <small class="cms-field-error">{{ text('roleNameMax') }}</small> }
+          @if (hasError('name', 'required')) { <small class="field-error">{{ text('roleNameRequired') }}</small> }
+          @else if (hasError('name', 'minlength')) { <small class="field-error">{{ text('roleNameMin') }}</small> }
+          @else if (hasError('name', 'maxlength')) { <small class="field-error">{{ text('roleNameMax') }}</small> }
         </div>
-        <div class="cms-field">
+        <div class="field">
           <label for="role-description">{{ text('description') }}</label>
           <textarea id="role-description" formControlName="description" rows="2" maxlength="300" [placeholder]="text('descriptionPlaceholder')"></textarea>
-          @if (hasError('description', 'maxlength')) { <small class="cms-field-error">{{ text('roleDescriptionMax') }}</small> }
+          @if (hasError('description', 'maxlength')) { <small class="field-error">{{ text('roleDescriptionMax') }}</small> }
         </div>
       </div>
     </section>
 
     <section class="permission-section">
-      <header class="cms-permission-heading">
-        <div class="cms-section-heading">
-          <span class="cms-section-icon"><svg lucideSlidersHorizontal [size]="18" aria-hidden="true"></svg></span>
+      <header class="permission-heading">
+        <div class="section-heading">
+          <span class="section-icon"><svg lucideSlidersHorizontal [size]="18" aria-hidden="true"></svg></span>
           <div><h2>{{ text('permissionGroups') }}</h2><p>{{ text('selectedPermissions') }}: {{ selectedPermissionCount() }}</p></div>
         </div>
-        <div class="cms-global-actions global-actions">
+        <div class="global-actions">
           <button type="button" (click)="selectAll()">{{ text('selectAll') }}</button>
           <button type="button" (click)="deselectAll()">{{ text('deselectAll') }}</button>
         </div>
       </header>
 
-      <div class="cms-permission-grid">
+      <div class="permission-grid">
         @for (module of permissionModules(); track module.name) {
           <app-permission-module-card
             [language]="i18n.language()"
@@ -53,12 +53,12 @@
           />
         }
       </div>
-      @if (hasError('permissionIds', 'required')) { <small class="cms-field-error permission-error">{{ text('rolePermissionRequired') }}</small> }
+      @if (hasError('permissionIds', 'required')) { <small class="field-error permission-error">{{ text('rolePermissionRequired') }}</small> }
     </section>
 
-    <footer class="cms-form-actions">
-      <a class="cms-cancel-button" routerLink="/roles">{{ text('cancelAction') }}</a>
-      <button class="cms-save-button" type="submit"><svg lucideCheck [size]="16" aria-hidden="true"></svg>{{ text('saveChanges') }}</button>
+    <footer class="form-actions">
+      <a class="cancel-button" routerLink="/roles">{{ text('cancelAction') }}</a>
+      <button class="save-button" type="submit"><svg lucideCheck [size]="16" aria-hidden="true"></svg>{{ text('saveChanges') }}</button>
     </footer>
   </form>
 </main>

@@ -1,25 +1,25 @@
-<main class="cms-form-page stock-in-page" [attr.dir]="i18n.direction()">
-  <header class="cms-page-heading">
+<main class="stock-in-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
     <div>
-      <nav class="cms-breadcrumbs" [attr.aria-label]="text('stockInTitle')"><a routerLink="/inventory/stock">{{ text('inventory') }}</a><span>/</span><span>{{ text('stockInTitle') }}</span></nav>
+      <nav class="breadcrumbs" [attr.aria-label]="text('stockInTitle')"><a routerLink="/inventory/stock">{{ text('inventory') }}</a><span>/</span><span>{{ text('stockInTitle') }}</span></nav>
       <h1>{{ text('stockInTitle') }}</h1>
       <p class="page-subtitle">{{ text('stockInSubtitle') }}</p>
     </div>
   </header>
 
-  <form class="cms-form stock-in-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <section class="cms-form-section">
-      <header class="cms-section-heading">
-        <span class="cms-section-icon"><svg lucidePackagePlus [size]="18" aria-hidden="true"></svg></span>
+  <form class="stock-in-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucidePackagePlus [size]="18" aria-hidden="true"></svg></span>
         <div>
           <h2>{{ isEditing() ? text('editTransaction') : text('stockInTitle') }}</h2>
           <p>{{ text('product') }}, {{ text('quantity') }}</p>
         </div>
       </header>
-      <div class="cms-fields-grid">
-        <div class="cms-field">
+      <div class="fields-grid">
+        <div class="field">
           <label for="stock-in-product">{{ text('selectProduct') }} <b>*</b></label>
-          <div class="cms-select-wrap">
+          <div class="select-wrap">
             <select id="stock-in-product" formControlName="productId" [disabled]="isEditing()">
               <option value="">{{ text('selectProduct') }}</option>
               @for (product of trackableProducts(); track product.id) {
@@ -28,45 +28,45 @@
             </select>
             <svg lucideArrowDownToLine [size]="15" aria-hidden="true"></svg>
           </div>
-          @if (hasError('productId', 'required')) { <small class="field-error cms-field-error">{{ text('productRequired') }}</small> }
+          @if (hasError('productId', 'required')) { <small class="field-error">{{ text('productRequired') }}</small> }
         </div>
-        <div class="cms-field">
+        <div class="field">
           <label for="stock-in-quantity">{{ text('quantity') }} <b>*</b></label>
           <input id="stock-in-quantity" type="number" min="1" step="1" formControlName="quantity" inputmode="numeric" dir="ltr" />
-          @if (hasError('quantity', 'required')) { <small class="field-error cms-field-error">{{ text('quantityRequired') }}</small> }
-          @else if (hasError('quantity', 'min')) { <small class="field-error cms-field-error">{{ text('quantityMin') }}</small> }
+          @if (hasError('quantity', 'required')) { <small class="field-error">{{ text('quantityRequired') }}</small> }
+          @else if (hasError('quantity', 'min')) { <small class="field-error">{{ text('quantityMin') }}</small> }
         </div>
-        <div class="cms-field">
+        <div class="field">
           <label for="stock-in-unit-cost">{{ text('unitCost') }}</label>
           <input id="stock-in-unit-cost" type="number" min="0" step="any" formControlName="unitCost" inputmode="decimal" dir="ltr" [placeholder]="text('unitCostPlaceholder')" />
-          @if (hasError('unitCost', 'min')) { <small class="field-error cms-field-error">{{ text('stockInError') }}</small> }
+          @if (hasError('unitCost', 'min')) { <small class="field-error">{{ text('stockInError') }}</small> }
         </div>
-        <div class="cms-field">
+        <div class="field">
           <label for="stock-in-reference">{{ text('referenceNumber') }}</label>
           <input id="stock-in-reference" type="text" formControlName="reference" [placeholder]="text('referencePlaceholder')" />
         </div>
-        <div class="cms-field notes-field full-width">
+        <div class="field notes-field">
           <label for="stock-in-notes">{{ text('notes') }}</label>
           <textarea id="stock-in-notes" formControlName="notes" rows="3" [placeholder]="text('notesPlaceholder')"></textarea>
         </div>
       </div>
     </section>
 
-    <footer class="cms-form-actions">
+    <footer class="form-actions">
       @if (isEditing()) {
-        <button class="cms-cancel-button" type="button" (click)="cancelEdit()"><svg lucideX [size]="16" aria-hidden="true"></svg>{{ text('actionCancel') }}</button>
-        <button class="cms-save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('actionUpdate') }}</button>
+        <button class="cancel-button" type="button" (click)="cancelEdit()"><svg lucideX [size]="16" aria-hidden="true"></svg>{{ text('actionCancel') }}</button>
+        <button class="save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('actionUpdate') }}</button>
       } @else {
-        <a class="cms-cancel-button" routerLink="/inventory/stock">{{ text('cancel') }}</a>
-        <button class="cms-save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('recordStockIn') }}</button>
+        <a class="cancel-button" routerLink="/inventory/stock">{{ text('cancel') }}</a>
+        <button class="save-button" type="submit"><svg lucideSave [size]="16" aria-hidden="true"></svg>{{ text('recordStockIn') }}</button>
       }
     </footer>
   </form>
 
   @if (transactions().length) {
     <section class="transactions-section">
-      <header class="cms-section-heading">
-        <span class="cms-section-icon"><svg lucideClock [size]="18" aria-hidden="true"></svg></span>
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideClock [size]="18" aria-hidden="true"></svg></span>
         <div><h2>{{ text('transactions') }}</h2><p>{{ text('transactionProduct') }} · {{ text('transactionQuantity') }}</p></div>
       </header>
 

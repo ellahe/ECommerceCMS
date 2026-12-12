@@ -80,8 +80,8 @@ describe('BrandFormPage', () => {
 
     const brandsService = TestBed.inject(BrandsService);
     const created = brandsService.create({
-      name: { en: 'Original Brand', fa: 'برند اصلی', de: 'Originale Marke', ar: 'العلامة التجارية الأصلية' },
-      description: { en: 'Original description', fa: 'توضیحات اصلی', de: 'Originale Beschreibung', ar: 'الوصف الأصلي' },
+      name: { en: 'Original Brand', fa: 'برند اصلی', de: 'Originale Marke' },
+      description: { en: 'Original description', fa: 'توضیحات اصلی', de: 'Originale Beschreibung' },
       logoUrl: 'https://example.com/logo.png',
       isActive: true
     });

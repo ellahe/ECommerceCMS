@@ -95,7 +95,7 @@ describe('CategoryListPage', () => {
     const initialCount = categoriesService.categories().length;
     expect(page.categories()).toHaveLength(initialCount);
 
-    const draft: CategoryDraft = { name: { en: 'React Category', fa: 'دسته‌بندی ری‌اکت', de: 'React-Kategorie', ar: 'تصنيف React' } };
+    const draft: CategoryDraft = { name: { en: 'React Category', fa: 'دسته‌بندی ری‌اکت', de: 'React-Kategorie' } };
     const created = categoriesService.create(draft);
     fixture.detectChanges();
 
@@ -105,7 +105,7 @@ describe('CategoryListPage', () => {
     const optionTexts = Array.from(compiled.querySelectorAll('td strong')).map(el => el.textContent?.trim());
     expect(optionTexts).toContain('React Category');
 
-    categoriesService.update(created.id, { name: { en: 'Updated React Category', fa: 'دسته‌بندی بروزرسانی', de: 'Aktualisiert', ar: 'تصنيف React المحدث' } });
+    categoriesService.update(created.id, { name: { en: 'Updated React Category', fa: 'دسته‌بندی بروزرسانی', de: 'Aktualisiert' } });
     fixture.detectChanges();
 
     expect(page.categories().find(c => c.id === created.id)?.name['en']).toBe('Updated React Category');

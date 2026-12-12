@@ -64,7 +64,7 @@ describe('ProductListPage', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
     const created = categoriesService.create({
-      name: { en: 'React Category', fa: 'دسته‌بندی ری‌اکت', de: 'React-Kategorie', ar: 'تصنيف React' }
+      name: { en: 'React Category', fa: 'دسته‌بندی ری‌اکت', de: 'React-Kategorie' }
     });
     fixture.detectChanges();
 
@@ -78,7 +78,7 @@ describe('ProductListPage', () => {
     expect(optionTexts).toContain('React Category');
 
     categoriesService.update(created.id, {
-      name: { en: 'Updated React Category', fa: 'دسته‌بندی ری‌اکت بروزرسانی', de: 'Aktualisiert', ar: 'تصنيف React المحدث' }
+      name: { en: 'Updated React Category', fa: 'دسته‌بندی ری‌اکت بروزرسانی', de: 'Aktualisiert' }
     });
     fixture.detectChanges();
 

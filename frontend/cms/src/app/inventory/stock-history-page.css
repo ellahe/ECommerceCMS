@@ -1,3 +1,47 @@
+.stock-history-page {
+  width: min(100%, 1220px);
+  margin: 0 auto;
+  padding: 31px 0 42px;
+  color: #23332a;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.stock-history-page *,
+.stock-history-page *::before,
+.stock-history-page *::after {
+  box-sizing: border-box;
+}
+
+.page-heading {
+  margin-bottom: 22px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: #1d2b24;
+  font-size: clamp(24px, 2.7vw, 31px);
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.page-subtitle {
+  margin: 5px 0 0;
+  color: #7d8981;
+  font-size: 11px;
+}
+
+/* Filters */
+
+.filters-section {
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid #e1e8e2;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(22 46 33 / 2%);
+}
+
 .filter-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -35,9 +79,17 @@
   box-shadow: 0 0 0 3px rgb(92 145 106 / 12%);
 }
 
-.date-field { grid-column: span 1; }
-.search-field { grid-column: span 2; }
-.filter-field.actions { grid-column: span 1; }
+.date-field {
+  grid-column: span 1;
+}
+
+.search-field {
+  grid-column: span 2;
+}
+
+.filter-field.actions {
+  grid-column: span 1;
+}
 
 .filter-field.actions button {
   min-height: 38px;
@@ -56,29 +108,50 @@
   color: #3e7654;
 }
 
+/* Tablet */
+
 @media (max-width: 900px) {
+  .stock-history-page {
+    padding-inline: 14px;
+  }
+
   .filter-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .search-field { grid-column: span 2; }
-  .date-field { grid-column: span 1; }
+
+  .search-field {
+    grid-column: span 2;
+  }
+
+  .date-field {
+    grid-column: span 1;
+  }
 }
 
+/* Mobile */
+
 @media (max-width: 520px) {
+  .stock-history-page {
+    padding: 23px 12px 32px;
+  }
+
   .filter-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
+
   .filter-field,
   .date-field,
   .search-field,
   .filter-field.actions {
     grid-column: span 1;
   }
+
   .filter-field.actions button {
     width: 100%;
   }
 }
+/* History Summary Cards */
 
 .summary-cards {
   display: grid;
@@ -116,19 +189,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Responsive */
+
 @media (max-width: 620px) {
   .summary-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+
   .summary-card {
     min-height: 82px;
     padding: 11px;
   }
+
   .summary-value {
     font-size: 18px;
   }
 }
+/* Stock History Table */
 
 .transactions-section {
   width: 100%;
@@ -177,8 +255,13 @@
   vertical-align: middle;
 }
 
-.transactions-section tbody tr:last-child td { border-bottom: none; }
-.transactions-section tbody tr:hover { background: #fbfdfb; }
+.transactions-section tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.transactions-section tbody tr:hover {
+  background: #fbfdfb;
+}
 
 .transactions-section .id-cell,
 .transactions-section .sku-cell,
@@ -195,6 +278,8 @@
   color: #3b5142;
 }
 
+/* Transaction badges */
+
 .type-badge,
 .status-badge {
   display: inline-flex;
@@ -208,13 +293,37 @@
   white-space: nowrap;
 }
 
-.type-badge.stock-in { color: #34724b; background: #edf6ef; }
-.type-badge.stock-out { color: #a0463e; background: #fbefed; }
-.status-badge.approved { color: #34724b; background: #edf6ef; }
-.status-badge.pending { color: #927143; background: #faf3e8; }
-.status-badge.rejected { color: #a0463e; background: #fbefed; }
-.status-badge.draft { color: #738178; background: #f1f4f1; }
+.type-badge.stock-in {
+  color: #34724b;
+  background: #edf6ef;
+}
 
+.type-badge.stock-out {
+  color: #a0463e;
+  background: #fbefed;
+}
+
+.status-badge.approved {
+  color: #34724b;
+  background: #edf6ef;
+}
+
+.status-badge.pending {
+  color: #927143;
+  background: #faf3e8;
+}
+
+.status-badge.rejected {
+  color: #a0463e;
+  background: #fbefed;
+}
+
+.status-badge.draft {
+  color: #738178;
+  background: #f1f4f1;
+}
+
+/* Approved row */
 .transactions-section tr.approved-row {
   background: #fcfefc;
 }

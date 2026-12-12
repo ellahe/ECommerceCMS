@@ -3,7 +3,6 @@ import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, t
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideCheck, LucideChevronDown, LucidePlus, LucideTrash2, LucidePencil } from '@lucide/angular';
 import { AdminLanguageService } from '../admin-language.service';
-import type { AdminLanguage } from '../navigation/admin-menu.config';
 import { ATTRIBUTES_COPY, type AttributesCopyKey } from './attributes.copy';
 import { AttributesService } from './attributes.service';
 import { NotificationService } from '../access-control/services/notification.service';
@@ -87,7 +86,7 @@ export class AttributeFormPage {
   }
 
   protected addValue(): void {
-    const newValue: AttributeValue = { id: crypto.randomUUID(), value: { en: '', fa: '', de: '', ar: '' } };
+    const newValue: AttributeValue = { id: crypto.randomUUID(), value: { en: '', fa: '', de: '' } };
     this.values.update(current => [...current, newValue]);
   }
 
@@ -106,7 +105,7 @@ export class AttributeFormPage {
     }
   }
 
-  protected updateValueLanguage(valueId: string, lang: AdminLanguage, textValue: string): void {
+  protected updateValueLanguage(valueId: string, lang: 'en' | 'fa' | 'de', textValue: string): void {
     this.values.update(current => current.map(v => v.id === valueId ? { ...v, value: { ...v.value, [lang]: textValue } } : v));
   }
 
@@ -130,8 +129,7 @@ export class AttributeFormPage {
       name: {
         en: values.nameEn.trim(),
         fa: values.nameFa.trim(),
-        de: values.nameDe.trim(),
-        ar: values.nameEn.trim()
+        de: values.nameDe.trim()
       },
       type: values.type,
       values: this.values().map(v => ({
@@ -139,8 +137,7 @@ export class AttributeFormPage {
         value: {
           en: v.value.en.trim(),
           fa: v.value.fa.trim(),
-          de: v.value.de.trim(),
-          ar: v.value.ar.trim()
+          de: v.value.de.trim()
         }
       })),
       isActive: true

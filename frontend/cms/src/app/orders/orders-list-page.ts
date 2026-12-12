@@ -58,12 +58,12 @@ export class OrdersListPage {
   }
 
   protected formatDate(value: string): string {
-    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
+    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
     return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(value));
   }
 
   protected formatMoney(value: number, currency: Order['currency']): string {
-    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE', ar: 'ar-SA' }[this.i18n.language()];
+    const locale = { en: 'en-US', fa: 'fa-IR', de: 'de-DE' }[this.i18n.language()];
     const currencyName: Record<CurrencyCode, OrdersCopyKey> = { IRR: 'selectCurrency', USD: 'selectCurrency', EUR: 'selectCurrency' };
     return `${new Intl.NumberFormat(locale).format(value)} ${this.text(currencyName[currency])}`;
   }

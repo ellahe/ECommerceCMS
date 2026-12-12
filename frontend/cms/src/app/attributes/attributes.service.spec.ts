@@ -3,7 +3,7 @@ import type { Attribute, AttributeDraft, AttributeType } from '../products/produ
 import { AttributesService } from './attributes.service';
 
 const createDraft = (overrides: Partial<AttributeDraft> = {}): AttributeDraft => ({
-  name: { en: 'Color', fa: 'رنگ', de: 'Farbe', ar: 'لون' },
+  name: { en: 'Color', fa: 'رنگ', de: 'Farbe' },
   type: 'select' as AttributeType,
   values: [],
   isActive: true,
@@ -23,7 +23,7 @@ describe('AttributesService', () => {
     expect(attributes.getById(created.id)?.name.en).toBe('Color');
     expect(created.isActive).toBe(true);
 
-    attributes.update(created.id, createDraft({ name: { en: 'Color Updated', fa: 'رنگ به‌روزرسانی', de: 'Farbe Aktualisiert', ar: 'لون محدث' } }));
+    attributes.update(created.id, createDraft({ name: { en: 'Color Updated', fa: 'رنگ به‌روزرسانی', de: 'Farbe Aktualisiert' } }));
     expect(attributes.getById(created.id)?.name.en).toBe('Color Updated');
     expect(attributes.getById(created.id)?.name.fa).toBe('رنگ به‌روزرسانی');
     expect(attributes.getById(created.id)?.name.de).toBe('Farbe Aktualisiert');
@@ -49,7 +49,7 @@ describe('AttributesService', () => {
   });
 
   it('deletes an attribute not referenced by any product', () => {
-    const created = attributes.create(createDraft({ name: { en: 'Unused Attribute', fa: 'ویژگی استفاده نشده', de: 'Nicht verwendetes Attribut', ar: 'سمة غير مستخدمة' }, type: 'text' }));
+    const created = attributes.create(createDraft({ name: { en: 'Unused Attribute', fa: 'ویژگی استفاده نشده', de: 'Nicht verwendetes Attribut' }, type: 'text' }));
     expect(attributes.delete(created.id)).toBe(true);
     expect(attributes.getById(created.id)).toBeUndefined();
   });
@@ -97,11 +97,11 @@ describe('AttributesService', () => {
     const created = attributes.create(createDraft({ type: 'select' as AttributeType }));
     const attributeId = created.id;
 
-    const added = attributes.addValue(attributeId, { en: 'Red', fa: 'قرمز', de: 'Rot', ar: 'أحمر' });
+    const added = attributes.addValue(attributeId, { en: 'Red', fa: 'قرمز', de: 'Rot' });
     expect(added).toBeDefined();
     expect(attributes.getById(attributeId)?.values).toHaveLength(1);
 
-    const updated = attributes.updateValue(attributeId, added!.id, { en: 'Blue', fa: 'آبی', de: 'Blau', ar: 'أزرق' });
+    const updated = attributes.updateValue(attributeId, added!.id, { en: 'Blue', fa: 'آبی', de: 'Blau' });
     expect(updated?.value.en).toBe('Blue');
 
     expect(attributes.deleteValue(attributeId, added!.id)).toBe(true);
@@ -118,7 +118,7 @@ describe('AttributesService', () => {
   });
 
   it('returns undefined when toggling non-existent attribute value', () => {
-    expect(attributes.updateValue('non-existent', 'value-id', { en: 'X', fa: 'ی', de: 'X', ar: 'س' })).toBeUndefined();
+    expect(attributes.updateValue('non-existent', 'value-id', { en: 'X', fa: 'ی', de: 'X' })).toBeUndefined();
     expect(attributes.deleteValue('non-existent', 'value-id')).toBe(false);
   });
 });

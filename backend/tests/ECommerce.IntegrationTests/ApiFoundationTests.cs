@@ -4,13 +4,6 @@ namespace ECommerce.IntegrationTests;
 
 public class ApiFoundationTests : IClassFixture<WebApplicationFactory<Program>>
 {
-    static ApiFoundationTests()
-    {
-        Environment.SetEnvironmentVariable("Authentication__Jwt__Issuer", "https://localhost:5000");
-        Environment.SetEnvironmentVariable("Authentication__Jwt__Audience", "https://localhost:5000");
-        Environment.SetEnvironmentVariable("Authentication__Jwt__Key", "test-signing-key-that-is-at-least-32-chars-long");
-    }
-
     public ApiFoundationTests(WebApplicationFactory<Program> factory)
     {
         Factory = factory;

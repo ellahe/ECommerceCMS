@@ -1,7 +1,7 @@
-<main class="product-list-page cms-form-page" [attr.dir]="i18n.direction()">
-  <header class="page-heading cms-page-heading">
+<main class="product-list-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
     <div>
-      <nav class="breadcrumbs cms-breadcrumbs" [attr.aria-label]="text('title')">
+      <nav class="breadcrumbs" [attr.aria-label]="text('title')">
         <a routerLink="/">CMS</a><span aria-hidden="true">/</span><span>{{ text('title') }}</span>
       </nav>
       <h1>{{ text('title') }}</h1>
@@ -105,13 +105,13 @@
                 </td>
                 <td>
                   <div class="row-actions">
-                    <button class="icon-action cms-icon-action" type="button" [attr.aria-label]="text('view')" [title]="text('view')" (click)="selectedProduct.set(product)">
+                    <button class="icon-action" type="button" [attr.aria-label]="text('view')" [title]="text('view')" (click)="selectedProduct.set(product)">
                       <svg lucideEye [size]="16" aria-hidden="true"></svg>
                     </button>
-                    <a class="icon-action cms-icon-action" [routerLink]="['/products', product.id, 'edit']" *appHasPermission="'Products.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')">
+                    <a class="icon-action" [routerLink]="['/products', product.id, 'edit']" *appHasPermission="'Products.Edit'" [attr.aria-label]="text('edit')" [title]="text('edit')">
                       <svg lucidePencil [size]="15" aria-hidden="true"></svg>
                     </a>
-                    <button class="icon-action cms-icon-action cms-danger-action" type="button" *appHasPermission="'Products.Delete'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="pendingDelete.set(product)">
+                    <button class="icon-action danger-action" type="button" *appHasPermission="'Products.Delete'" [attr.aria-label]="text('delete')" [title]="text('delete')" (click)="pendingDelete.set(product)">
                       <svg lucideTrash2 [size]="15" aria-hidden="true"></svg>
                     </button>
                   </div>
@@ -122,8 +122,8 @@
         </table>
       </div>
     } @else {
-      <div class="empty-state cms-empty-state">
-        <span class="empty-icon cms-empty-icon"><svg lucidePackageSearch [size]="23" aria-hidden="true"></svg></span>
+      <div class="empty-state">
+        <span class="empty-icon"><svg lucidePackageSearch [size]="23" aria-hidden="true"></svg></span>
         <h2>{{ products().length ? text('emptyTitle') : text('noProducts') }}</h2>
         @if (products().length) {
           <p>{{ text('emptyDescription') }}</p>
@@ -134,9 +134,9 @@
       </div>
     }
 
-    <footer class="pagination-bar cms-pagination-bar">
+    <footer class="pagination-bar">
       <span>{{ text('showing') }} {{ firstVisible() }}–{{ lastVisible() }} {{ text('of') }} {{ filteredProducts().length }}</span>
-      <div class="pagination-controls cms-pagination-controls">
+      <div class="pagination-controls">
         <button type="button" [disabled]="page() <= 1" [attr.aria-label]="text('previous')" (click)="goToPage(page() - 1)">‹</button>
         <span>{{ text('pageCount') }} {{ page() }} / {{ totalPages() }}</span>
         <button type="button" [disabled]="page() >= totalPages()" [attr.aria-label]="text('next')" (click)="goToPage(page() + 1)">›</button>
@@ -145,8 +145,8 @@
   </section>
 
   @if (selectedProduct(); as product) {
-    <div class="details-backdrop cms-details-backdrop" (click)="selectedProduct.set(null)">
-      <section class="details-dialog cms-details-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('detailsTitle')" [attr.dir]="i18n.direction()" (click)="$event.stopPropagation()">
+    <div class="details-backdrop" (click)="selectedProduct.set(null)">
+      <section class="details-dialog" role="dialog" aria-modal="true" [attr.aria-label]="text('detailsTitle')" [attr.dir]="i18n.direction()" (click)="$event.stopPropagation()">
         <header>
           @if (imageUrl(product); as url) { <img class="details-image" [src]="url" [alt]="product.name" /> }
           @else { <span class="details-image image-placeholder"><svg lucideImage [size]="20" aria-hidden="true"></svg></span> }

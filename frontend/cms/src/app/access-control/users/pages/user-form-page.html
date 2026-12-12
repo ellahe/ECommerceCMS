@@ -1,42 +1,42 @@
-<main class="cms-form-page access-page" [attr.dir]="i18n.direction()">
-  <header class="cms-page-heading">
+<main class="access-page" [attr.dir]="i18n.direction()">
+  <header class="page-heading">
     <div>
-      <nav class="cms-breadcrumbs" aria-label="{{ text('users') }}"><a routerLink="/users">{{ text('users') }}</a><span>/</span><span>{{ text(isEditing ? 'editUser' : 'createUser') }}</span></nav>
+      <nav class="breadcrumbs" aria-label="{{ text('users') }}"><a routerLink="/users">{{ text('users') }}</a><span>/</span><span>{{ text(isEditing ? 'editUser' : 'createUser') }}</span></nav>
       <h1>{{ text(isEditing ? 'editUserTitle' : 'createUserTitle') }}</h1>
     </div>
   </header>
 
-  <form class="cms-form user-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <section class="cms-form-section">
-      <header class="cms-section-heading">
-        <span class="cms-section-icon"><svg lucideUserRound [size]="18" aria-hidden="true"></svg></span>
+  <form class="user-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideUserRound [size]="18" aria-hidden="true"></svg></span>
         <div><h2>{{ text('userInformation') }}</h2><p>{{ text('fullName') }}, {{ text('email') }}, {{ text('phoneNumber') }}</p></div>
       </header>
 
-      <div class="cms-fields-grid">
-        <div class="cms-field">
+      <div class="fields-grid">
+        <div class="field">
           <label for="full-name">{{ text('fullName') }} <b>*</b></label>
           <input id="full-name" type="text" formControlName="fullName" [placeholder]="text('fullNamePlaceholder')" autocomplete="name" />
-          @if (hasError('fullName', 'required')) { <small class="cms-field-error">{{ text('fullNameRequired') }}</small> }
-          @else if (hasError('fullName', 'minlength')) { <small class="cms-field-error">{{ text('fullNameMin') }}</small> }
-          @else if (hasError('fullName', 'maxlength')) { <small class="cms-field-error">{{ text('fullNameMax') }}</small> }
+          @if (hasError('fullName', 'required')) { <small class="field-error">{{ text('fullNameRequired') }}</small> }
+          @else if (hasError('fullName', 'minlength')) { <small class="field-error">{{ text('fullNameMin') }}</small> }
+          @else if (hasError('fullName', 'maxlength')) { <small class="field-error">{{ text('fullNameMax') }}</small> }
         </div>
 
-        <div class="cms-field">
+        <div class="field">
           <label for="email">{{ text('email') }} <b>*</b></label>
           <input id="email" type="email" formControlName="email" dir="ltr" [placeholder]="text('emailPlaceholder')" autocomplete="email" />
-          @if (hasError('email', 'required')) { <small class="cms-field-error">{{ text('emailRequired') }}</small> }
-          @else if (hasError('email', 'email')) { <small class="cms-field-error">{{ text('emailInvalid') }}</small> }
+          @if (hasError('email', 'required')) { <small class="field-error">{{ text('emailRequired') }}</small> }
+          @else if (hasError('email', 'email')) { <small class="field-error">{{ text('emailInvalid') }}</small> }
         </div>
 
-        <div class="cms-field">
+        <div class="field">
           <label for="phone-number">{{ text('phoneNumber') }}</label>
           <input id="phone-number" type="tel" formControlName="phoneNumber" dir="ltr" [placeholder]="text('phonePlaceholder')" autocomplete="tel" />
         </div>
 
-        <div class="cms-field">
+        <div class="field">
           <label for="user-status">{{ text('accountStatus') }}</label>
-          <div class="cms-select-wrap">
+          <div class="select-wrap">
             <select id="user-status" formControlName="isActive">
               <option [ngValue]="true">{{ text('active') }}</option>
               <option [ngValue]="false">{{ text('inactive') }}</option>
@@ -47,9 +47,9 @@
       </div>
     </section>
 
-    <section class="cms-form-section">
-      <header class="cms-section-heading">
-        <span class="cms-section-icon"><svg lucideShield [size]="18" aria-hidden="true"></svg></span>
+    <section class="form-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideShield [size]="18" aria-hidden="true"></svg></span>
         <div><h2>{{ text('assignedRoles') }}</h2><p>{{ text('chooseRoles') }}</p></div>
       </header>
 
@@ -71,12 +71,12 @@
           </label>
         }
       </div>
-      @if (hasError('roleIds', 'required')) { <small class="cms-field-error role-error">{{ text('rolesRequired') }}</small> }
+      @if (hasError('roleIds', 'required')) { <small class="field-error role-error">{{ text('rolesRequired') }}</small> }
     </section>
 
-    <section class="cms-form-section security-section">
-      <header class="cms-section-heading">
-        <span class="cms-section-icon"><svg lucideShield [size]="18" aria-hidden="true"></svg></span>
+    <section class="form-section security-section">
+      <header class="section-heading">
+        <span class="section-icon"><svg lucideShield [size]="18" aria-hidden="true"></svg></span>
         <div><h2>{{ text('security') }}</h2><p>{{ isEditing ? text('editPasswordHint') : text('passwordRequired') }}</p></div>
       </header>
 
@@ -88,26 +88,26 @@
       }
 
       @if (passwordEntryVisible()) {
-        <div class="cms-fields-grid password-grid">
-          <div class="cms-field">
+        <div class="fields-grid password-grid">
+          <div class="field">
             <label for="password">{{ text('password') }} {{ isEditing ? '' : '*' }}</label>
             <input id="password" type="password" formControlName="password" [placeholder]="text('passwordPlaceholder')" autocomplete="new-password" dir="ltr" />
-            @if (hasPasswordError('required')) { <small class="cms-field-error">{{ text('passwordRequired') }}</small> }
-            @else if (hasPasswordError('minlength')) { <small class="cms-field-error">{{ text('passwordMin') }}</small> }
+            @if (hasPasswordError('required')) { <small class="field-error">{{ text('passwordRequired') }}</small> }
+            @else if (hasPasswordError('minlength')) { <small class="field-error">{{ text('passwordMin') }}</small> }
           </div>
-          <div class="cms-field">
+          <div class="field">
             <label for="confirm-password">{{ text('confirmPassword') }} {{ isEditing ? '' : '*' }}</label>
             <input id="confirm-password" type="password" formControlName="confirmPassword" [placeholder]="text('confirmPasswordPlaceholder')" autocomplete="new-password" dir="ltr" />
-            @if (hasError('confirmPassword', 'required') || (form.hasError('confirmPasswordRequired') && (form.controls.confirmPassword.touched || submitted()))) { <small class="cms-field-error">{{ text('confirmPasswordRequired') }}</small> }
-            @else if (form.hasError('passwordsDoNotMatch') && (form.controls.confirmPassword.touched || submitted())) { <small class="cms-field-error">{{ text('passwordsDoNotMatch') }}</small> }
+            @if (hasError('confirmPassword', 'required') || (form.hasError('confirmPasswordRequired') && (form.controls.confirmPassword.touched || submitted()))) { <small class="field-error">{{ text('confirmPasswordRequired') }}</small> }
+            @else if (form.hasError('passwordsDoNotMatch') && (form.controls.confirmPassword.touched || submitted())) { <small class="field-error">{{ text('passwordsDoNotMatch') }}</small> }
           </div>
         </div>
       }
     </section>
 
-    <footer class="cms-form-actions">
-      <a class="cms-cancel-button" routerLink="/users">{{ text('cancelAction') }}</a>
-      <button class="cms-save-button" type="submit"><svg lucideCheck [size]="16" aria-hidden="true"></svg>{{ text('saveChanges') }}</button>
+    <footer class="form-actions">
+      <a class="cancel-button" routerLink="/users">{{ text('cancelAction') }}</a>
+      <button class="save-button" type="submit"><svg lucideCheck [size]="16" aria-hidden="true"></svg>{{ text('saveChanges') }}</button>
     </footer>
   </form>
 </main>

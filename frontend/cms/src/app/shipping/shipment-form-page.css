@@ -1,7 +1,0 @@
-.shipment-form-page {
-  width: min(100%, 1120px);
-}
-
-.shipment-form-page input[type='date'] {
-  text-align: start;
-}

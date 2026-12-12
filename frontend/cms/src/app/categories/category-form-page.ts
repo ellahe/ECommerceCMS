@@ -89,8 +89,7 @@ export class CategoryFormPage {
       name: {
         en: values.nameEn.trim(),
         fa: values.nameFa.trim(),
-        de: values.nameDe.trim(),
-        ar: values.nameEn.trim()
+        de: values.nameDe.trim()
       }
     };
 
